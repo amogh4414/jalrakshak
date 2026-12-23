@@ -42,6 +42,15 @@ __pycache__/
 .coverage
 htmlcov/
 
+# Private runtime directories and SQLite account/job databases
+.private/
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
+*.db
+*.db-*
+
 # Temporary files, logs, and OS/IDE/agent-local configuration
 *.log
 *.tmp

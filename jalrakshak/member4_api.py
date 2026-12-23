@@ -14,6 +14,8 @@ from fastapi import FastAPI, HTTPException, Request
 from fastapi.staticfiles import StaticFiles
 from starlette.concurrency import run_in_threadpool
 
+from .analyst_api import attach_analyst, read_evaluation
+from .gemini_analyst import GeminiAnalyst
 from .schema import FEATURES, LIMITATION, NULLABLE, PH_FEATURES
 from .training import ARTIFACTS, ROOT
 
@@ -213,20 +215,32 @@ def screen_csv(models, body):
         try:
             sample, missing = validate(fields)
             result = screen(models, sample_id, sample, missing)
-            results.append({"record": record, "sample_id": sample_id, "result": result, "errors": []})
+            results.append({"record": record, "sample_id": sample_id, "measurements": sample,
+                            "result": result, "errors": []})
         except HTTPException as error:
             detail = error.detail if isinstance(error.detail, list) else [{"field": "sample", "message": error.detail}]
-            results.append({"record": record, "sample_id": sample_id, "result": None, "errors": detail})
+            results.append({"record": record, "sample_id": sample_id, "measurements": None,
+                            "result": None, "errors": detail})
     return {"schema_version": "1", "rows": results, "limitation": LIMITATION}
 
 
-def create_app(artifact_dir=ARTIFACTS):
+def create_app(artifact_dir=ARTIFACTS, workspace=None):
     @asynccontextmanager
     async def lifespan(app):
+        if workspace is not None:
+            await run_in_threadpool(workspace.store.initialize)
         app.state.models = load_models(artifact_dir)
-        yield
+        app.state.analyst_metrics = read_evaluation()
+        app.state.analyst = GeminiAnalyst()
+        try:
+            yield
+        finally:
+            await app.state.analyst.close()
 
-    app = FastAPI(title="JalRakshak", version="1", description=LIMITATION, lifespan=lifespan)
+    app = FastAPI(title="JalRakshak", version="1", description=LIMITATION, lifespan=lifespan,
+                  **({"docs_url": None, "redoc_url": None, "openapi_url": None} if workspace else {}))
+    if workspace:
+        workspace.install(app)
 
     @app.get("/health")
     def health(request: Request):
@@ -237,12 +251,21 @@ def create_app(artifact_dir=ARTIFACTS):
 
     @app.post("/api/v1/screen")
     async def analyze(request: Request):
+        content = bytearray()
+        async for chunk in request.stream():
+            if len(content) + len(chunk) > 4096:
+                raise HTTPException(413, "Maximum sample request size is 4 KiB.")
+            content.extend(chunk)
         try:
-            payload = await request.json()
+            payload = json.loads(content)
         except (ValueError, UnicodeError):
             raise HTTPException(422, [{"field": "body", "message": "Expected valid JSON."}]) from None
         sample, missing = validate(payload)
-        return await run_in_threadpool(screen, request.app.state.models, payload.get("sample_id"), sample, missing)
+        result = await run_in_threadpool(screen, request.app.state.models, payload.get("sample_id"), sample, missing)
+        if workspace:
+            await run_in_threadpool(workspace.store.save_samples, request.state.job["id"],
+                                    request.state.identity["id"], [(sample, result)])
+        return result
 
     @app.post("/api/v1/screen-csv")
     async def analyze_csv(request: Request):
@@ -253,8 +276,14 @@ def create_app(artifact_dir=ARTIFACTS):
             content.extend(chunk)
             if len(content) > 256 * 1024:
                 raise HTTPException(413, "Maximum CSV size is 256 KiB.")
-        return await run_in_threadpool(screen_csv, request.app.state.models, bytes(content))
+        result = await run_in_threadpool(screen_csv, request.app.state.models, bytes(content))
+        if workspace:
+            pairs = [(row["measurements"], row["result"]) for row in result["rows"] if row["result"] is not None]
+            await run_in_threadpool(workspace.store.save_samples, request.state.job["id"],
+                                    request.state.identity["id"], pairs)
+        return result
 
+    attach_analyst(app, validate, screen)
     app.mount("/", StaticFiles(directory=ROOT / "frontend", html=True, check_dir=False), name="frontend")
     return app
 

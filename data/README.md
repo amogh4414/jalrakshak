@@ -45,4 +45,5 @@ Verify the generated `data/cleaned.csv` matches `split_id` (`44a7bf61ee90a80f498
 - Label counts: class `0` = `1,998`, class `1` = `1,278`.
 - No site ID, date, sampling method, or lab adjudication metadata is present.
 - Some source units (`Chloramines`, `Organic_carbon`, `Trihalomethanes`, `Solids`) remain ambiguous; no unit conversion is applied.
-- Do not commit `data/*.csv` or row-level evaluation CSVs to Git.
+- Do not commit `data/*.csv`, row-level evaluation CSVs, or `frontend/evaluation_snapshot.json` (which contains all 656 holdout feature vectors) to Git.
+- Note: The v3 dashboard (`frontend/app.js`) requests `/evaluation_snapshot.json` to render the Overview, Disagreements, and Analytics views. Place a locally generated copy in `frontend/evaluation_snapshot.json` (gitignored) when running the full dashboard locally; core screening, login, job workspace, CSV upload, and Analyst API endpoints operate without it.

@@ -58,3 +58,4 @@ python -m unittest -v test_mvp
 - Keep all preprocessing (imputation, scaling) fitted on the training partition only, matching `split_id`: `44a7bf61ee90a80f498421e4d46af285b3b122e084063a31089fa28298a4e6ad`.
 - A missing observed `ph` must still return a finite `estimate` with `residual: null`.
 - Commit your work on `member-1-regression` under your own Git identity and open a PR to `main` after `test_mvp` passes.
+- Downstream integration: `jalrakshak/member4_api.py` serves `regression` outputs through both loopback and authenticated `public_app.py` routes, and `jalrakshak/analyst_api.py` reads `evaluation/regression.json` and live `regression` predictions for grounded explanations.

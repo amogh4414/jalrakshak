@@ -147,17 +147,21 @@ class MVPTests(unittest.TestCase):
         buffer = io.StringIO(newline="")
         writer = csv.DictWriter(buffer, fieldnames=["sample_id", *FEATURES])
         writer.writeheader()
-        writer.writerow(self.sample)
+        quoted_sample = {**self.sample, "sample_id": "field, one"}
+        writer.writerow(quoted_sample)
         writer.writerow({**self.sample, "ph": "invalid"})
         with TestClient(app) as client:
-            single = client.post("/api/v1/screen", json=self.sample).json()
+            single = client.post("/api/v1/screen", json=quoted_sample).json()
             response = client.post("/api/v1/screen-csv", content=buffer.getvalue(),
                                    headers={"Content-Type": "text/csv"})
             self.assertEqual(response.status_code, 200, response.text)
             first, second = response.json()["rows"]
             self.assertEqual(first["result"], single)
+            self.assertEqual(first["sample_id"], quoted_sample["sample_id"])
+            self.assertEqual(first["measurements"], {key: self.sample[key] for key in FEATURES})
             self.assertEqual(second["record"], 2)
             self.assertIsNone(second["result"])
+            self.assertIsNone(second["measurements"])
             self.assertEqual(second["errors"][0]["field"], "ph")
             self.assertEqual(client.post("/api/v1/screen-csv", content="bad").status_code, 415)
             for status_code, content in ((422, "unknown\n42"), (413, "x" * (256 * 1024 + 1))):

@@ -1,5 +1,7 @@
 # JalRakshak on a Windows Wi-Fi network
 
+Historical LAN verification notes. Use the [authenticated public HTTPS guide](PUBLIC_HTTPS.md) for the current deployment.
+
 Run the dashboard and inference API from the same Uvicorn process on **TCP 8000**. Antigravity's health, data, manual inference and CSV upload requests are relative to the dashboard origin. No frontend dev server or CORS configuration is needed for this setup.
 
 ## Startup
@@ -47,4 +49,4 @@ Refresh the rule's address and alias when the interface changes. A Public except
 2. In Sample analysis, manually enter measurements from one row of [the held-out demo CSV](../evaluation/demo_samples.csv), then submit. WQ-0047 is a classifier-only flag and WQ-0113 is an anomaly-only flag.
 3. In Batch screening, upload the same file. Expect two live responses and zero validation errors. Devices can submit at the same time.
 
-The host reached the actual Wi-Fi-bound socket. The dashboard and JavaScript loaded over HTTP, two single requests and both raw CSV rows agreed, and all 16 simultaneous requests returned complete results. The lifecycle test checks eight overlapping requests, one artifact-load call, identical fitted model objects before and after, and zero calls to fit. A second physical device was not available. The active Public profile prevents treating the host-side test as proof of peer connectivity.
+The host reached the actual Wi-Fi-bound socket. Desktop and mobile-sized Edge browser sessions used manual entry and uploaded the demo CSV concurrently. Both flows displayed live results and returned matching evidence for the shared sample. The dashboard, API, and Analyst used the same LAN origin. A separate HTTP check sent 16 simultaneous requests and all returned complete results. The lifecycle test checks eight overlapping requests, one artifact-load call, identical fitted model objects before and after, and zero calls to fit. A second physical device was not available. The active Public profile prevents treating the host-side test as proof of peer connectivity.

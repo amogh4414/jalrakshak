@@ -1,56 +1,738 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>JalRakshak — Screening API Foundation</title>
-  <style>
-    :root { color-scheme: light; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
-    body { margin: 0; background: #f2f5f8; color: #0b1f33; line-height: 1.55; }
-    header { background: #071926; color: #fff; padding: 1.25rem 1.5rem; }
-    header h1 { margin: 0; font-size: 1.25rem; letter-spacing: 0.01em; }
-    header p { margin: 0.25rem 0 0; opacity: 0.82; font-size: 0.9rem; }
-    main { max-width: 760px; margin: 1.5rem auto; padding: 0 1.25rem 2.5rem; }
-    .notice { background: #fff; border-left: 4px solid #0a7b74; padding: 0.9rem 1rem; border-radius: 4px; margin-bottom: 1.25rem; }
-    .panel { background: #fff; border: 1px solid #d5dfe8; border-radius: 6px; padding: 1.1rem 1.25rem; margin-bottom: 1rem; }
-    .panel h2 { margin: 0 0 0.5rem; font-size: 1rem; }
-    a { color: #0a7b74; }
-    code { background: #eef3f7; padding: 0.1rem 0.35rem; border-radius: 3px; font-size: 0.88em; }
-    ul { margin: 0.4rem 0 0; padding-left: 1.25rem; }
-    img { max-width: 100%; height: auto; border: 1px solid #d5dfe8; border-radius: 4px; margin-top: 0.5rem; }
-  </style>
+  <title>JalRakshak — Water Quality Screening Platform</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=IBM+Plex+Mono:wght@400;500;600&family=Manrope:wght@500;600;700&display=swap">
+  <link rel="stylesheet" href="/style.css">
+  <script defer src="/charts.js"></script>
+  <script defer src="/analyst.js"></script>
+  <script defer src="/portal.js"></script>
+  <script defer src="/app.js"></script>
 </head>
 <body>
-  <header>
-    <h1>JalRakshak — Shared API Foundation</h1>
-    <p>Water-quality screening prototype (Phase 3 verified backend contract)</p>
-  </header>
-  <main>
-    <div class="notice">
-      <strong>Screening prototype only.</strong> Confirm findings with appropriate laboratory testing.
-      This tool cannot certify drinking water.
+  <!-- ==================== PORTAL: LOGIN (auth mode only) ==================== -->
+  <section class="portal-login" id="portal-login" hidden aria-label="Sign in to JalRakshak">
+    <div class="login-visual" aria-hidden="true">
+      <div class="login-visual-caption">
+        <span class="login-brand">JalRakshak</span>
+        <p>Environmental water screening workstation for local administrations and laboratory operators.</p>
+      </div>
     </div>
-    <div class="panel">
-      <h2>Frontend Status</h2>
-      <p>
-        This minimal page keeps the FastAPI root route operational while the redesigned Instrument v2
-        dashboard and optional AI Analyst drawer are under active development and pending pull request review.
-      </p>
+    <div class="login-pane">
+      <div class="login-form-wrap">
+        <span class="login-mobile-brand">JalRakshak</span>
+        <h1 class="login-title">Sign in</h1>
+        <p class="login-sub">Enter your assigned operator or administrator credentials to access screening jobs.</p>
+        <form id="portal-login-form" class="portal-form" novalidate>
+          <div class="p-field">
+            <label for="login-user">User ID</label>
+            <input id="login-user" name="user_id" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" required placeholder="operator-one">
+          </div>
+          <div class="p-field">
+            <label for="login-pass">Password</label>
+            <input id="login-pass" name="password" type="password" autocomplete="current-password" required>
+          </div>
+          <p class="portal-status" id="login-status" role="status" aria-live="polite"></p>
+          <button class="btn btn-primary btn-block btn-lg" type="submit" id="login-submit">Sign in</button>
+        </form>
+        <p class="login-foot">Screening prototype only. Confirm findings with appropriate laboratory testing. This tool cannot certify drinking water.</p>
+      </div>
     </div>
-    <div class="panel">
-      <h2>Available Endpoints</h2>
-      <ul>
-        <li><a href="/health"><code>GET /health</code></a> — Model bundle readiness and limitation text</li>
-        <li><code>POST /api/v1/screen</code> — Single-sample JSON screening request</li>
-        <li><code>POST /api/v1/screen-csv</code> — Raw UTF-8 <code>text/csv</code> batch screening (max 100 rows / 256 KiB)</li>
-        <li><a href="/docs"><code>GET /docs</code></a> — Interactive FastAPI OpenAPI explorer</li>
-      </ul>
+  </section>
+
+  <!-- ==================== PORTAL: JOB ENTRY (auth mode, no active job) ==================== -->
+  <section class="portal-job" id="portal-job" hidden aria-label="Select a screening job">
+    <header class="portal-topbar">
+      <span class="portal-brand">JalRakshak</span>
+      <div class="portal-topbar-right">
+        <span class="portal-user" id="job-user-label"></span>
+        <button class="btn btn-ghost-light btn-sm" type="button" id="job-signout-btn">Sign out</button>
+      </div>
+    </header>
+    <div class="job-stage">
+      <div class="job-panel">
+        <h1 class="job-title">Open a screening job</h1>
+        <p class="job-desc">Enter the Job ID assigned to you. Every screening result, batch upload, and Analyst briefing stays scoped to that job.</p>
+        <form id="portal-job-form" class="job-open-row" novalidate>
+          <div class="p-field" style="flex:1;margin:0;">
+            <label for="job-id-input">Job ID</label>
+            <input id="job-id-input" name="job_id" type="text" class="mono" autocomplete="off" spellcheck="false" required placeholder="Paste assigned Job ID">
+          </div>
+          <button class="btn btn-primary btn-lg" type="submit" id="job-open-btn">Open job</button>
+        </form>
+        <p class="portal-status" id="job-status" role="status" aria-live="polite"></p>
+
+        <div class="job-recent" id="job-recent-wrap" hidden>
+          <h2 class="job-subhead">Authorized jobs opened in this session</h2>
+          <div class="table-wrap">
+            <table class="tbl tbl-compact" id="job-recent-table">
+              <thead>
+                <tr><th>Job name</th><th>Job ID</th><th class="r">Action</th></tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="job-admin-quick" id="job-admin-quick" hidden>
+          <h2 class="job-subhead">Create a new screening job</h2>
+          <form id="job-quick-create" class="job-open-row" novalidate>
+            <div class="p-field" style="flex:1;margin:0;">
+              <label for="job-create-name">Job name</label>
+              <input id="job-create-name" name="name" type="text" maxlength="100" required placeholder="e.g. Ward 14 Borewell Check">
+            </div>
+            <button class="btn btn-secondary btn-lg" type="submit">Create job</button>
+          </form>
+          <p class="portal-status" id="job-create-status" role="status" aria-live="polite"></p>
+        </div>
+
+        <p class="login-foot" style="margin-top:28px;">Screening prototype only. Confirm findings with appropriate laboratory testing. This tool cannot certify drinking water.</p>
+      </div>
     </div>
-    <div class="panel">
-      <h2>Validation PCA Profile View</h2>
-      <p>Train-fitted PCA projection of the retained K-Means (k=2) validation assignments (PC1 + PC2 = 26.5% variance).</p>
-      <img src="/validation_profiles.png" alt="Validation PCA cluster profile projection">
+  </section>
+
+  <!-- ==================== MAIN APPLICATION SHELL ==================== -->
+  <div class="app-shell" id="app-shell">
+    <!-- Mobile top header (<=900px) -->
+    <div class="mobile-bar">
+      <button class="mobile-menu-btn" type="button" id="mobile-menu-btn" aria-label="Open navigation menu" aria-expanded="false" aria-controls="sidebar">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true">
+          <path d="M4 7h16M4 12h16M4 17h16"/>
+        </svg>
+      </button>
+      <span class="mobile-brand">JalRakshak</span>
+      <button class="mobile-analyst-btn" type="button" id="mobile-analyst-btn" aria-label="Open AI Analyst">Analyst</button>
     </div>
-  </main>
+
+    <div class="sidebar-backdrop" id="sidebar-backdrop" aria-hidden="true"></div>
+
+    <!-- Compact Vertical Pine-Slate Navigation -->
+    <aside class="sidebar" id="sidebar" aria-label="Workspace navigation">
+      <div class="sidebar-head">
+        <button class="brand" type="button" data-goto="overview" aria-label="JalRakshak overview">
+          <span class="brand-word">JalRakshak</span>
+          <span class="brand-sub">Water screening lab</span>
+        </button>
+        <button class="sidebar-close-btn" type="button" id="sidebar-close-btn" aria-label="Close menu">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <path d="M18 6 6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <nav class="side-nav" aria-label="Primary navigation">
+        <button class="nav-item" type="button" data-view="overview" aria-current="page">
+          <span>Overview</span>
+        </button>
+        <button class="nav-item" type="button" data-view="entry">
+          <span>Manual entry</span>
+        </button>
+        <button class="nav-item" type="button" data-view="results" id="nav-results">
+          <span>Results</span>
+          <span class="nav-meta mono" id="nav-results-meta"></span>
+        </button>
+        <button class="nav-item" type="button" data-view="disagreements">
+          <span>Disagreements</span>
+          <span class="nav-meta mono" id="nav-dis-count">292</span>
+        </button>
+        <button class="nav-item" type="button" data-view="analytics">
+          <span>Model analytics</span>
+        </button>
+        <button class="nav-item" type="button" data-view="batch">
+          <span>Batch CSV</span>
+        </button>
+        <button class="nav-item" type="button" data-view="admin" id="nav-admin" hidden>
+          <span>Admin</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-foot">
+        <div class="sidebar-job" id="sidebar-job-box">
+          <span class="sidebar-meta-label">Workspace</span>
+          <span class="sidebar-job-name" id="sidebar-job-name">Local session</span>
+          <span class="sidebar-job-id mono" id="sidebar-job-id">No login required</span>
+          <button class="sidebar-text-btn" type="button" id="sidebar-switch-job" hidden>Switch job</button>
+        </div>
+
+        <div class="sidebar-account" id="sidebar-account-box" hidden>
+          <span class="sidebar-user" id="sidebar-user-id"></span>
+          <button class="sidebar-text-btn" type="button" id="sidebar-signout">Sign out</button>
+        </div>
+
+        <div class="sidebar-api" id="api-status" title="Live FastAPI backend readiness">
+          <span class="status-dot" id="api-dot" aria-hidden="true"></span>
+          <span id="api-text">Checking API</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Analytical Canvas -->
+    <div class="workspace">
+      <header class="topbar">
+        <p class="limitation-bar" role="note" aria-label="Screening limitation notice">
+          <span id="limitation-text">Screening prototype only. Confirm findings with appropriate laboratory testing. This tool cannot certify drinking water.</span>
+        </p>
+        <div class="topbar-actions">
+          <span class="topbar-meta mono" id="notice-meta">split 44a7bf61 · n=3,276</span>
+          <button class="btn btn-secondary btn-sm" type="button" id="open-analyst-btn" aria-label="Open JalRakshak AI Analyst">AI Analyst</button>
+        </div>
+      </header>
+
+      <main class="canvas">
+        <!-- ==================== VIEW 1: OVERVIEW ==================== -->
+        <section class="view is-active" id="view-overview" aria-labelledby="ov-title">
+          <div class="page-head">
+            <div>
+              <h1 class="page-title" id="ov-title">Water screening overview</h1>
+              <p class="page-desc">Four independent screening signals across 656 held-out water records. Samples where the classifier and anomaly detector disagree are separated for laboratory review.</p>
+            </div>
+            <div class="head-actions">
+              <button class="btn btn-secondary" type="button" data-goto="disagreements">Review disagreements</button>
+              <button class="btn btn-primary" type="button" data-goto="entry">New sample entry</button>
+            </div>
+          </div>
+
+          <!-- Editorial Ledger Strip (replaces 4-card KPI grid) -->
+          <div class="ledger-strip" id="ov-metrics" aria-label="Held-out screening summary"></div>
+
+          <!-- Primary Operational Visualization + Signal Breakdown Rail -->
+          <div class="overview-stage">
+            <div class="stage-main">
+              <div class="block-head">
+                <div>
+                  <h2 class="block-title">Classification vs. anomaly decision space</h2>
+                  <p class="block-sub">656 held-out records plotted by Random Forest class-0 review score and Isolation Forest rarity score. Select any point to run live screening.</p>
+                </div>
+              </div>
+              <div class="chart-frame" id="ov-scatter"></div>
+              <div class="chart-legend">
+                <span><i class="dot-sq" style="background:#7A2020"></i>Dual flagged (14)</span>
+                <span><i class="dot-sq" style="background:#B7791F"></i>Classifier only (235)</span>
+                <span><i class="dot-sq" style="background:#C34444"></i>Anomaly only (57)</span>
+                <span><i class="dot-sq" style="background:#087F73"></i>Below cutoffs (350)</span>
+              </div>
+            </div>
+
+            <aside class="stage-rail" id="ov-breakdowns" aria-label="Signal distribution summary"></aside>
+          </div>
+
+          <!-- Prioritized Sample Review Table -->
+          <section class="sheet-section">
+            <div class="block-head">
+              <div>
+                <h2 class="block-title">Priority laboratory follow-up queue</h2>
+                <p class="block-sub">Includes Phase 3 disagreement references (<span class="mono">WQ-0047</span>, <span class="mono">WQ-0113</span>). Select any record to run live screening and open its full dossier.</p>
+              </div>
+              <div class="tabs-inline" id="ov-queue-filter" role="tablist" aria-label="Filter follow-up queue">
+                <button type="button" data-q="priority" aria-pressed="true">Dual flagged</button>
+                <button type="button" data-q="cls_only" aria-pressed="false">Classifier only</button>
+                <button type="button" data-q="ano_only" aria-pressed="false">Anomaly only</button>
+              </div>
+            </div>
+            <div class="table-wrap table-ruled">
+              <table class="tbl" id="ov-queue-table">
+                <thead>
+                  <tr>
+                    <th>Sample ID</th>
+                    <th>Signal</th>
+                    <th class="r">Class-0 score</th>
+                    <th class="r">Anomaly score</th>
+                    <th>Profile</th>
+                    <th class="r">pH</th>
+                    <th class="r">Solids (ppm)</th>
+                    <th class="r">Action</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </section>
+        </section>
+
+        <!-- ==================== VIEW 2: MANUAL SAMPLE ENTRY (Lab Worksheet) ==================== -->
+        <section class="view" id="view-entry" aria-labelledby="en-title">
+          <div class="page-head">
+            <div>
+              <h1 class="page-title" id="en-title">Manual sample entry</h1>
+              <p class="page-desc">Laboratory measurement worksheet submitted directly to <code class="mono">POST /api/v1/screen</code>. Enter values in the units listed; no automatic unit conversion is performed.</p>
+            </div>
+            <div class="head-actions">
+              <button class="btn btn-secondary btn-sm" type="button" id="btn-load-demo">Load demo sample</button>
+              <button class="btn btn-ghost btn-sm" type="button" id="btn-clear-form">Clear form</button>
+            </div>
+          </div>
+
+          <div class="worksheet-shell">
+            <div class="preset-strip">
+              <span class="preset-caption">Reference records</span>
+              <div class="preset-tabs" id="preset-row" role="group" aria-label="Verified demo sample presets"></div>
+            </div>
+
+            <form id="entry-form" class="worksheet" novalidate>
+              <div class="ws-identity">
+                <div class="ws-field ws-field-id">
+                  <div class="ws-field-head">
+                    <label for="in-sample-id">Sample identifier</label>
+                    <span class="ws-unit">optional</span>
+                  </div>
+                  <input id="in-sample-id" name="sample_id" type="text" class="mono" placeholder="e.g. WQ-0113 or FIELD-104" autocomplete="off">
+                  <span class="ws-hint">Echoed in the screening report and saved to the active job when authenticated.</span>
+                </div>
+                <p class="ws-rule">Missing-value rule: at most one nullable parameter (<span class="mono">ph</span>, <span class="mono">Sulfate</span>, or <span class="mono">Trihalomethanes</span>) may be left blank per request.</p>
+              </div>
+
+              <div id="entry-groups"></div>
+
+              <div class="ws-footer">
+                <div class="ws-footer-actions">
+                  <button class="btn btn-primary btn-lg" type="submit" id="btn-analyse">Analyse Sample</button>
+                  <button class="btn btn-secondary btn-lg" type="button" id="btn-clear-bottom">Clear Form</button>
+                </div>
+                <span class="form-status" id="entry-status" role="status" aria-live="polite"></span>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <!-- ==================== VIEW 3: ANALYSIS RESULTS (Flagship Demo Screen) ==================== -->
+        <section class="view" id="view-results" aria-labelledby="res-title">
+          <div id="results-host" aria-live="polite">
+            <div class="empty-state">
+              <h1 id="res-title" class="page-title">Analysis results</h1>
+              <p>No live sample has been screened in this view yet. Enter measurements on the laboratory worksheet or load a reference record to inspect all four model outputs and relationship plots.</p>
+              <div class="head-actions">
+                <button class="btn btn-primary" type="button" id="empty-demo-btn">Run reference sample (WQ-0113)</button>
+                <button class="btn btn-secondary" type="button" data-goto="entry">Open manual entry</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== VIEW 4: DISAGREEMENTS ==================== -->
+        <section class="view" id="view-disagreements" aria-labelledby="dis-title">
+          <div class="page-head">
+            <div>
+              <h1 class="page-title" id="dis-title">Classification–anomaly disagreement analysis</h1>
+              <p class="page-desc">292 of 656 held-out records (44.5%) trigger one screening model without the other. Inspecting both independently guards against false reassurance.</p>
+            </div>
+          </div>
+
+          <div class="disagree-stage">
+            <div class="disagree-matrix-pane">
+              <div class="block-head">
+                <div>
+                  <h2 class="block-title">Agreement matrix</h2>
+                  <p class="block-sub">Select a cell to filter the explorer below.</p>
+                </div>
+              </div>
+              <div class="matrix-grid" id="dis-matrix"></div>
+              <p class="inline-note">The Random Forest classifier learns historical <code class="mono">Potability = 0</code> label associations. Isolation Forest ignores labels and detects rare joint measurement patterns.</p>
+            </div>
+
+            <div class="disagree-inspector">
+              <div class="block-head">
+                <div>
+                  <h2 class="block-title" id="dis-insp-title">Deviation inspector</h2>
+                  <p class="block-sub">Observed distance from training distribution (±σ).</p>
+                </div>
+                <div class="head-actions" style="flex-wrap:nowrap;">
+                  <button class="btn btn-secondary btn-sm" type="button" id="dis-explain-btn" hidden>Explain disagreement</button>
+                  <button class="btn btn-primary btn-sm" type="button" id="dis-run-live" hidden>Analyse live</button>
+                </div>
+              </div>
+              <div id="dis-insp-meta" class="insp-meta"></div>
+              <div class="chart-frame" id="dis-dev-chart"></div>
+            </div>
+          </div>
+
+          <section class="sheet-section">
+            <div class="block-head">
+              <div>
+                <h2 class="block-title">Held-out sample explorer</h2>
+                <p class="block-sub">Sorted by normalized score divergence so the sharpest contradictions surface first.</p>
+              </div>
+              <div class="head-actions">
+                <input class="search-input" id="dis-search" type="search" placeholder="Search sample ID (e.g. WQ-0113)" aria-label="Search sample ID">
+                <button class="btn btn-secondary btn-sm" type="button" id="dis-reset">All disagreements</button>
+              </div>
+            </div>
+            <div class="table-wrap table-ruled">
+              <table class="tbl" id="dis-table">
+                <thead>
+                  <tr>
+                    <th>Sample ID</th>
+                    <th>Category</th>
+                    <th class="r"><button class="sort-btn" type="button" data-sort="cs">Class-0 score</button></th>
+                    <th class="r"><button class="sort-btn" type="button" data-sort="as">Anomaly score</button></th>
+                    <th class="r"><button class="sort-btn" type="button" data-sort="gap">Divergence</button></th>
+                    <th>Profile</th>
+                    <th>Interpretation</th>
+                    <th class="r">Action</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+            <div class="pagination" id="dis-pagination"></div>
+          </section>
+        </section>
+
+        <!-- ==================== VIEW 5: MODEL ANALYTICS ==================== -->
+        <section class="view" id="view-analytics" aria-labelledby="an-title">
+          <div class="page-head">
+            <div>
+              <h1 class="page-title" id="an-title">Model validation &amp; evaluation</h1>
+              <p class="page-desc">Genuine holdout and Phase 3 validation metrics from frozen artifacts. Weak signals are labelled candidly alongside reliable ranking metrics.</p>
+            </div>
+            <div class="tabs-inline" id="split-toggle" role="tablist" aria-label="Select evaluation split">
+              <button type="button" data-split="test" aria-pressed="true">Holdout test (n=656)</button>
+              <button type="button" data-split="validation" aria-pressed="false">Validation (n=655)</button>
+            </div>
+          </div>
+
+          <div class="split-two sheet-section">
+            <div>
+              <div class="block-head">
+                <div>
+                  <h2 class="block-title">Regression · target pH</h2>
+                  <p class="block-sub">Selected: Ridge (lowest validation MAE). Residual escalation is disabled.</p>
+                </div>
+                <span class="mono meta-note" id="reg-n-tag">n = 548</span>
+              </div>
+              <div class="table-wrap table-ruled">
+                <table class="tbl tbl-compact" id="reg-table">
+                  <thead>
+                    <tr><th>Model</th><th class="r">MAE</th><th class="r">RMSE</th><th class="r">R²</th></tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+              <div class="chart-frame" id="reg-bar-chart" style="margin-top:16px;"></div>
+              <p class="caution-note">Weak signal: across all five Phase 3 candidates, no model outperformed the median baseline meaningfully. Holdout pH R² is <span class="mono">0.007</span>.</p>
+            </div>
+
+            <div>
+              <div class="block-head">
+                <div>
+                  <h2 class="block-title">Observed vs. predicted pH (test)</h2>
+                  <p class="block-sub">All 548 test records with measured pH plotted against Ridge estimates.</p>
+                </div>
+              </div>
+              <div class="chart-frame" id="reg-scatter"></div>
+              <div class="chart-legend">
+                <span><i class="dot-sq" style="background:#087F73"></i>Ridge estimate</span>
+                <span><i class="line-sq" style="background:#142823"></i>Ideal y = x</span>
+                <span><i class="line-sq" style="background:#B7791F"></i>Median (7.03)</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="split-two sheet-section">
+            <div>
+              <div class="block-head">
+                <div>
+                  <h2 class="block-title">Classification · class-0 review detection</h2>
+                  <p class="block-sub">Selected: Random Forest (40% validation review cap; cutoff <span class="mono">0.655</span>). Score is a class-0 review score, not calibrated probability.</p>
+                </div>
+              </div>
+              <div class="table-wrap table-ruled">
+                <table class="tbl tbl-compact" id="cls-table">
+                  <thead>
+                    <tr><th>Model</th><th class="r">Precision</th><th class="r">Recall</th><th class="r">F1</th><th class="r">AP</th><th class="r">ROC-AUC</th></tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div>
+              <div class="block-head">
+                <div>
+                  <h2 class="block-title">Confusion matrix (labels 0 / 1)</h2>
+                  <p class="block-sub">Actual dataset labels (rows) vs. screening flag (columns).</p>
+                </div>
+                <div class="tabs-inline" id="cm-toggle" role="tablist" aria-label="Confusion matrix model">
+                  <button type="button" data-cm="random_forest" aria-pressed="true">RF</button>
+                  <button type="button" data-cm="logistic" aria-pressed="false">Logistic</button>
+                  <button type="button" data-cm="prior" aria-pressed="false">Prior</button>
+                </div>
+              </div>
+              <div id="cm-host"></div>
+            </div>
+          </div>
+
+          <div class="split-two sheet-section">
+            <div>
+              <div class="block-head">
+                <div>
+                  <h2 class="block-title">Phase 3 · 7-classifier comparison (40% cap)</h2>
+                  <p class="block-sub">Incumbent Random Forest retained because no challenger met registered validation gain rules.</p>
+                </div>
+              </div>
+              <div class="table-wrap table-ruled">
+                <table class="tbl tbl-compact" id="p3-cls-table">
+                  <thead>
+                    <tr><th>Candidate</th><th class="r">Precision</th><th class="r">Recall</th><th class="r">AP</th></tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div>
+              <div class="block-head">
+                <div>
+                  <h2 class="block-title">Review-budget sensitivity (incumbent RF)</h2>
+                  <p class="block-sub">Precision and class-0 recall trade-off across validation review caps.</p>
+                </div>
+              </div>
+              <div class="table-wrap table-ruled">
+                <table class="tbl tbl-compact" id="p3-budget-table">
+                  <thead>
+                    <tr><th>Cap</th><th class="r">Cutoff</th><th class="r">Precision</th><th class="r">Recall</th><th class="r">F1</th></tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <section class="sheet-section">
+            <div class="split-two">
+              <div>
+                <div class="block-head">
+                  <div>
+                    <h2 class="block-title">Silhouette &amp; seed stability (k = 2..6)</h2>
+                    <p class="block-sub">Low silhouette (~0.074) reflects overlapping chemical distributions.</p>
+                  </div>
+                  <span class="mono meta-note" id="clu-sil-tag">Test 0.075</span>
+                </div>
+                <div class="chart-frame" id="clu-k-chart"></div>
+                <div class="chart-legend">
+                  <span><i class="dot-sq" style="background:#087F73"></i>Validation silhouette</span>
+                  <span><i class="dot-sq" style="background:#3F5B58"></i>Alternate-seed ARI</span>
+                </div>
+              </div>
+
+              <div>
+                <div class="block-head">
+                  <div>
+                    <h2 class="block-title">Cluster feature space (test set)</h2>
+                    <p class="block-sub">Descriptive K-Means groupings only; no cluster carries a safety rating.</p>
+                  </div>
+                  <div class="tabs-inline" id="clu-axis-toggle" role="tablist" aria-label="Cluster scatter axes">
+                    <button type="button" data-ax="solids_sulfate" aria-pressed="true">Solids × Sulfate</button>
+                    <button type="button" data-ax="solids_ph" aria-pressed="false">Solids × pH</button>
+                    <button type="button" data-ax="cond_hard" aria-pressed="false">Cond. × Hard.</button>
+                  </div>
+                </div>
+                <div class="chart-frame" id="clu-scatter"></div>
+                <div class="chart-legend" id="clu-legend"></div>
+              </div>
+            </div>
+
+            <figure class="pca-figure">
+              <img src="/validation_profiles.png" alt="Validation water profiles projected into train-fitted PC1 and PC2 comparing production K-Means and robust-scaled K-Means">
+              <figcaption>Validation water profiles in train-fitted PCA space (PC1 + PC2 explain 26.5% of variance). Production StandardScaler K-Means (ARI 0.765, sil. 0.074) vs. RobustScaler K-Means (ARI 0.899, std-space sil. 0.068). Descriptive only.</figcaption>
+            </figure>
+          </section>
+        </section>
+
+        <!-- ==================== VIEW 6: BATCH CSV ==================== -->
+        <section class="view" id="view-batch" aria-labelledby="bt-title">
+          <div class="page-head">
+            <div>
+              <h1 class="page-title" id="bt-title">Batch CSV analysis</h1>
+              <p class="page-desc">Upload UTF-8 CSV data to <code class="mono">POST /api/v1/screen-csv</code> (up to 100 rows, 256 KiB). Valid and invalid rows are returned in source order.</p>
+            </div>
+            <div class="head-actions">
+              <button class="btn btn-secondary btn-sm" type="button" id="bt-template">Download template</button>
+              <button class="btn btn-primary btn-sm" type="button" id="bt-demo">Run 12-sample demo CSV</button>
+            </div>
+          </div>
+
+          <div class="dropzone" id="bt-drop" tabindex="0" role="button" aria-label="Upload CSV file">
+            <strong>Drop a CSV file here or select from device</strong>
+            <p>Required: <span class="mono">Hardness, Solids, Chloramines, Conductivity, Organic_carbon, Turbidity</span>. Nullable (max 1 blank/row): <span class="mono">ph, Sulfate, Trihalomethanes</span>. Optional: <span class="mono">sample_id</span>.</p>
+            <input type="file" id="bt-file" accept=".csv,text/csv" class="sr-only">
+          </div>
+          <p id="bt-status" class="form-status" style="margin:10px 0 0;" role="status" aria-live="polite"></p>
+
+          <div id="bt-results" hidden>
+            <div class="ledger-strip" id="bt-metrics" style="margin-top:24px;"></div>
+
+            <section class="sheet-section">
+              <div class="block-head">
+                <div>
+                  <h2 class="block-title">Screened batch records</h2>
+                  <p class="block-sub">Select any valid row to open its full Analysis Results view.</p>
+                </div>
+                <div class="head-actions">
+                  <div class="tabs-inline" id="bt-filter" role="tablist" aria-label="Filter batch rows">
+                    <button type="button" data-bf="all" aria-pressed="true">All</button>
+                    <button type="button" data-bf="flagged" aria-pressed="false">Flagged</button>
+                    <button type="button" data-bf="disagree" aria-pressed="false">Disagree</button>
+                    <button type="button" data-bf="error" aria-pressed="false">Errors</button>
+                  </div>
+                  <button class="btn btn-secondary btn-sm" type="button" id="bt-explain">Explain batch</button>
+                  <button class="btn btn-secondary btn-sm" type="button" id="bt-export">Export CSV</button>
+                </div>
+              </div>
+              <div class="table-wrap table-ruled">
+                <table class="tbl" id="bt-table">
+                  <thead>
+                    <tr>
+                      <th>#</th>
+                      <th>Sample ID</th>
+                      <th>Signal</th>
+                      <th class="r">pH est.</th>
+                      <th class="r">Class-0</th>
+                      <th class="r">Anomaly</th>
+                      <th>Profile</th>
+                      <th>Priority</th>
+                    </tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </section>
+          </div>
+        </section>
+
+        <!-- ==================== VIEW 7: ADMIN (authenticated admin only) ==================== -->
+        <section class="view" id="view-admin" aria-labelledby="adm-title">
+          <div class="page-head">
+            <div>
+              <h1 class="page-title" id="adm-title">Job administration</h1>
+              <p class="page-desc">Create isolated screening jobs, assign operator access, and inspect saved activity within the active job.</p>
+            </div>
+            <div class="head-actions">
+              <button class="btn btn-secondary btn-sm" type="button" id="adm-refresh-history">Refresh activity</button>
+              <button class="btn btn-primary btn-sm" type="button" id="adm-export-json">Export job JSON</button>
+            </div>
+          </div>
+
+          <div class="admin-forms sheet-section">
+            <form id="adm-create-form" class="admin-inline-form" novalidate>
+              <div class="p-field" style="flex:1;margin:0;">
+                <label for="adm-job-name">New job name</label>
+                <input id="adm-job-name" name="name" type="text" maxlength="100" required placeholder="e.g. Zone B Municipal Audit">
+              </div>
+              <button class="btn btn-primary" type="submit">Create job</button>
+            </form>
+
+            <form id="adm-assign-form" class="admin-inline-form" novalidate>
+              <div class="p-field" style="flex:1.2;margin:0;">
+                <label for="adm-assign-job">Job ID</label>
+                <input id="adm-assign-job" name="job_id" type="text" class="mono" required placeholder="Paste Job ID">
+              </div>
+              <div class="p-field" style="flex:1;margin:0;">
+                <label for="adm-assign-user">Operator user ID</label>
+                <input id="adm-assign-user" name="user_id" type="text" autocapitalize="none" required placeholder="operator-one">
+              </div>
+              <button class="btn btn-secondary" type="submit">Assign user</button>
+            </form>
+            <p class="portal-status" id="adm-status" role="status" aria-live="polite"></p>
+          </div>
+
+          <section class="sheet-section">
+            <div class="block-head">
+              <div>
+                <h2 class="block-title">Jobs managed in this session</h2>
+                <p class="block-sub">The backend keeps authorization checks per Job ID without exposing a global job listing endpoint. Created and opened jobs appear here for quick switching and assignment.</p>
+              </div>
+            </div>
+            <div class="table-wrap table-ruled">
+              <table class="tbl tbl-compact" id="adm-jobs-table">
+                <thead>
+                  <tr><th>Job name</th><th>Job ID</th><th>Assigned operators (session)</th><th class="r">Actions</th></tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="sheet-section">
+            <div class="block-head">
+              <div>
+                <h2 class="block-title">Active job sample &amp; Analyst activity</h2>
+                <p class="block-sub" id="adm-history-sub">Saved screening records and AI Analyst requests for the current job.</p>
+              </div>
+            </div>
+            <div class="split-two">
+              <div>
+                <h3 class="sub-label">Saved samples</h3>
+                <div class="table-wrap table-ruled">
+                  <table class="tbl tbl-compact" id="adm-samples-table">
+                    <thead>
+                      <tr><th>Sample ID</th><th>Operator</th><th>Signal</th><th class="r">Time</th></tr>
+                    </thead>
+                    <tbody></tbody>
+                  </table>
+                </div>
+              </div>
+              <div>
+                <h3 class="sub-label">Analyst requests</h3>
+                <div class="table-wrap table-ruled">
+                  <table class="tbl tbl-compact" id="adm-analyst-table">
+                    <thead>
+                      <tr><th>Mode</th><th>Operator</th><th>Source</th><th class="r">Time</th></tr>
+                    </thead>
+                    <tbody></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </section>
+        </section>
+      </main>
+
+      <footer class="site-footer">
+        <span>JalRakshak — Screening prototype only. Cannot certify drinking water.</span>
+        <span class="mono">Same-origin API</span>
+      </footer>
+    </div>
+  </div>
+
+  <div class="chart-tooltip" id="chart-tooltip" role="tooltip" aria-hidden="true"></div>
+
+  <!-- JalRakshak Contextual AI Analyst Drawer -->
+  <div class="analyst-backdrop" id="analyst-backdrop" aria-hidden="true"></div>
+  <aside class="analyst-drawer" id="analyst-drawer" role="dialog" aria-modal="false" aria-labelledby="analyst-heading" aria-hidden="true">
+    <div class="analyst-head">
+      <div>
+        <h2 class="analyst-title" id="analyst-heading">AI Analyst</h2>
+        <p class="analyst-subtitle">
+          <span class="status-dot" id="analyst-mode-dot" aria-hidden="true"></span>
+          <span id="analyst-mode-text">Evidence briefing · same-origin</span>
+        </p>
+      </div>
+      <button class="analyst-close" type="button" id="analyst-close-btn" aria-label="Close AI Analyst">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <path d="M18 6 6 18M6 6l12 12"/>
+        </svg>
+      </button>
+    </div>
+
+    <div class="analyst-ctx" id="analyst-ctx"></div>
+
+    <div class="analyst-stream" id="analyst-stream" aria-live="polite"></div>
+
+    <form class="analyst-compose" id="analyst-form">
+      <div class="analyst-suggest" id="analyst-suggest" aria-label="Suggested questions"></div>
+      <div class="compose-row">
+        <textarea class="compose-input" id="analyst-input" rows="1" placeholder="Ask about this sample’s signals, deviations, or lab follow-up…" aria-label="Ask the AI Analyst a question"></textarea>
+        <button class="btn btn-primary" type="submit" id="analyst-send-btn">Send</button>
+      </div>
+      <div class="compose-foot">
+        <span>Routed via backend API only</span>
+        <button class="btn btn-link" type="button" id="analyst-clear-btn">Clear thread</button>
+      </div>
+    </form>
+  </aside>
 </body>
 </html>

@@ -33,6 +33,32 @@ Component status is `ok` or `unavailable`. An unavailable component has a reason
 
 **POST /api/v1/screen-csv** accepts raw UTF-8 CSV with `Content-Type: text/csv`, canonical column names, optional `sample_id`, and empty cells for supported missing values. Maximum 100 records and 256 KiB. File-level errors use 413, 415, 422 or 503 as appropriate. A valid file returns `{schema_version, limitation, rows}`. Each row contains `record` (1-based data-record number), `sample_id`, `result` (same shape as single sample, or null) and `errors` (array of field/message). Successful and invalid rows are returned in source order.
 
+Each successful CSV row also includes `measurements`, the canonical input map used for inference. It is null on row errors. Use this map for the Analyst or manual-entry click-through instead of splitting the original CSV in the browser.
+
 Follow-up categories are workflow rules. Verify missing, extrapolated, or unavailable evidence first. For complete inputs, either model flag requests review for possible lab follow-up. Cluster assignment and pH estimate supply context. The categories carry no safety rating or estimated health risk.
 
 Phase 3 adds optional `anomaly.deviations` to v1. On flagged samples it lists up to three observed measurements by absolute distance from the training median, measured in training interquartile ranges. Entries have `feature`, `observed`, `training_median`, `training_q1`, `training_q3`, and signed `offset_in_iqrs`. Missing measurements are excluded. Unflagged results return an empty array. An unavailable detector can return null. These descriptive differences are distinct from detector feature attribution.
+
+## AI Analyst
+
+**POST /api/v1/analyst** accepts a JSON request with one of these modes:
+
+| Mode | Input |
+|---|---|
+| `sample` | `sample` with canonical measurements |
+| `question` | `sample` and `question` of 1–500 characters |
+| `disagreement` | `sample` to compare the two independent screening signals |
+| `batch` | `samples` array with 1–100 validated sample objects |
+| `lab_report` | `sample` for a laboratory follow-up screening report |
+
+Optional `use_gemini` defaults to true. Set it to false for local-only interpretation. Reuse the raw canonical input object from screening, including optional `sample_id` (up to 128 printable characters here). The server runs the established fitted pipelines and computes its own evidence. Requests containing client-supplied estimates, scores, or model labels are rejected. Submit valid rows from the batch CSV response. A 422 identifies invalid fields and may include an indexed batch path. Requests over 64 KiB return 413.
+
+Responses include `schema_version`, `mode`, `title`, `source` (`gemini` or `deterministic`), `model` (provider model or null), `fallback_reason` (null on successful provider selection), `sample_ids`, ordered `sections` (objects with `id` and plain-text `text`), and `limitation`. Gemini selects approved section IDs. The server renders all factual content. Provider failure returns HTTP 200 with local evidence and a fallback code. Existing v1 screening and health response shapes are unchanged.
+
+Use the existing Antigravity Analyst drawer and relative path. Render sections as text, always show the limitation, and use the source badge to distinguish online assistance from local interpretation. A lab report can be downloaded by composing the returned title, evidence sections and limitation. See [AI Analyst handoff](handoff/AI_ANALYST.md).
+
+## Authenticated hosting
+
+On `jalrakshak.public_app:app`, send `X-Jalrakshak-Request: 1` on write requests and use the same-origin session cookie. `POST /api/v1/login` accepts `user_id` and `password`, `GET /api/v1/session` returns the current identity and role, and `POST /api/v1/logout` revokes that session. Admin routes are `POST /api/v1/admin/jobs` with `name` and `POST /api/v1/admin/assignments` with `job_id` and `user_id`.
+
+Send the active Job ID as `X-Jalrakshak-Job` for screening, CSV, Analyst, and `GET /api/v1/jobs/{current,history,export}`. Unknown or unauthorized jobs return the same 403. History and export support independent `sample_after` and `analyst_after` cursors. Hosted Analyst requests resolve previously saved sample IDs and exact canonical input values inside the authorized job. If a matching result is missing, it returns 409 and asks the operator to screen the sample first. The existing response payloads remain compatible. [Public hosting guide](handoff/PUBLIC_HTTPS.md)

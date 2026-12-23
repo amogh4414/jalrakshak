@@ -66,3 +66,4 @@ python -m unittest -v test_mvp
 - Never commit `data/water_potability.csv` or `data/cleaned.csv` until redistribution licensing is verified.
 - Keep cluster labels purely descriptive; clusters never trigger safety ratings or follow-up decisions on their own.
 - Commit your work on `member-3-clustering` under your own Git identity and open a PR to `main` after tests pass.
+- Downstream integration: `jalrakshak/analyst_api.py` summarizes `cluster` profile medians and holdout silhouette from `evaluation/cluster.json`. Keep `frontend/evaluation_snapshot.json` (derived from holdout rows) gitignored alongside `data/*.csv` until dataset redistribution rights are verified.

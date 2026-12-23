@@ -1,63 +1,74 @@
-# Member 4 — API Integration, Testing & Frontend Handoff
+# Member 4 — API Integration, Auth, AI Analyst, Tests & Frontend
 
 **Branch:** `member-4-integration`  
-**Owned files:** [`jalrakshak/member4_api.py`](../../jalrakshak/member4_api.py), [`test_mvp.py`](../../test_mvp.py), [`API_CONTRACT.md`](../../API_CONTRACT.md), `frontend/`, [`handoff/LAN_ACCESS.md`](../../handoff/LAN_ACCESS.md)
+**Owned files:**
+- Backend & Auth: [`jalrakshak/member4_api.py`](../../jalrakshak/member4_api.py), [`jalrakshak/public_app.py`](../../jalrakshak/public_app.py), [`jalrakshak/workspace.py`](../../jalrakshak/workspace.py)
+- AI Analyst: [`jalrakshak/analyst_api.py`](../../jalrakshak/analyst_api.py), [`jalrakshak/gemini_analyst.py`](../../jalrakshak/gemini_analyst.py), [`requirements-analyst.txt`](../../requirements-analyst.txt)
+- Frontend (v3 Editorial Scientific Redesign): `frontend/index.html`, `frontend/style.css`, `frontend/app.js`, `frontend/charts.js`, `frontend/portal.js`, `frontend/analyst.js`, `frontend/phase3_snapshot.json`, `frontend/validation_profiles.png`
+- Contracts & Deployment: [`API_CONTRACT.md`](../../API_CONTRACT.md), [`handoff/PUBLIC_HTTPS.md`](../../handoff/PUBLIC_HTTPS.md), [`handoff/AI_ANALYST.md`](../../handoff/AI_ANALYST.md), [`handoff/FRONTEND_STATUS.md`](../../handoff/FRONTEND_STATUS.md), [`handoff/LAN_ACCESS.md`](../../handoff/LAN_ACCESS.md)
+- Automated Tests: [`test_mvp.py`](../../test_mvp.py), [`test_analyst.py`](../../test_analyst.py), [`test_public.py`](../../test_public.py)
 
 ## Assigned Task
 
-Own the FastAPI inference service, strict input validation, partial-failure degradation, batch CSV screening, automated contract test suite, LAN deployment hygiene, and frontend integration against [`API_CONTRACT.md`](../../API_CONTRACT.md).
-
-> **Note:** On `main`, the verified Phase 3 API contract is active with a minimal `frontend/index.html` shell. The redesigned Instrument v2 dashboard and optional Gemini AI Analyst integration are in active local development and should be submitted via PR on `member-4-integration` (or dedicated feature branches) once complete and tested.
+Own the FastAPI inference service, authenticated multi-user job workspace (`public_app.py` + `workspace.py`), grounded AI Analyst (`analyst_api.py` + optional Gemini evidence selector), v3 static frontend dashboard, automated test suite, and VS Code Dev Tunnels HTTPS deployment workflow.
 
 ## Required Inputs and Expected Outputs
 
-- **Endpoints:**
-  - `GET /health` → `{status: "ready"|"partial"|"unavailable", components: {...}, limitation}`
-  - `POST /api/v1/screen` → single JSON sample (`sample_id` optional + 9 canonical numeric keys; at most one nullable field in `ph`, `Sulfate`, `Trihalomethanes`; no `Potability`). Returns `schema_version: "1"`, `status`, `regression`, `classification`, `anomaly`, `cluster`, `summary`.
-  - `POST /api/v1/screen-csv` → raw UTF-8 `Content-Type: text/csv` body (max `100` rows, max `256 KiB`). Returns `{schema_version, rows: [{record, sample_id, result, errors}], limitation}`.
-- **Error contract:** `422` field-level validation list, `413` payload too large, `415` unsupported media type, `503` when all components are unavailable.
+### Core Screening (Loopback & Authenticated)
+- `GET /health` → `{status: "ready"|"partial"|"unavailable", components: {...}, limitation}` (session-protected on `public_app:app`)
+- `POST /api/v1/screen` → single JSON sample (`<= 4 KiB`, `sample_id` optional + 9 canonical keys; at most one nullable field in `ph`, `Sulfate`, `Trihalomethanes`; no `Potability`).
+- `POST /api/v1/screen-csv` → raw UTF-8 `Content-Type: text/csv` (`<= 100` rows, `<= 256 KiB`). Returns `{schema_version, rows: [{record, sample_id, measurements, result, errors}], limitation}`.
+
+### AI Analyst (`POST /api/v1/analyst`, `<= 64 KiB`)
+- Modes: `sample`, `question` (`1–500` chars), `disagreement`, `batch` (`1–100` samples), `lab_report`.
+- Optional `use_gemini` (default `true`). Gemini selects approved backend section IDs only; factual text and `limitation` are rendered deterministically. Provider failure returns HTTP 200 with deterministic fallback and `fallback_reason`.
+- On `public_app:app`, requests resolve previously saved sample IDs and canonical inputs inside the active authorized job; unscreened samples return `409`.
+
+### Authenticated Hosting (`jalrakshak.public_app:app`)
+- Requires same-origin session cookie (`__Host-jal_session`, `Secure; HttpOnly; SameSite=Strict`) and `X-Jalrakshak-Request: 1` on write requests.
+- Auth routes: `POST /api/v1/login`, `GET /api/v1/session`, `POST /api/v1/logout`.
+- Admin routes (`role == "admin"`): `POST /api/v1/admin/jobs`, `POST /api/v1/admin/assignments`.
+- Job-scoped routes (require `X-Jalrakshak-Job`): `/api/v1/screen`, `/api/v1/screen-csv`, `/api/v1/analyst`, `GET /api/v1/jobs/{current,history,export}`. Unauthorized/unknown jobs return `403`.
+- Accounts and job history persist in SQLite (`JALRAKSHAK_DB`, default `.private/workspace.sqlite`, **strictly gitignored**).
 
 ## Model Artifact Names Loaded at Startup
 
-Loaded read-only from `artifacts/` (all must match `sklearn_version`, `version: "1"`, feature schema, and identical `split_id`):
+Loaded read-only from `artifacts/` (must match `sklearn_version`, `version: "1"`, feature schema, and identical `split_id`):
 - `artifacts/regression.joblib` + `artifacts/regression.json`
 - `artifacts/classification.joblib` + `artifacts/classification.json`
 - `artifacts/anomaly.joblib` + `artifacts/anomaly.json`
 - `artifacts/cluster.joblib` + `artifacts/cluster.json`
 
-The API **never** calls `.fit()` and requires no internet access for core screening.
+## Relevant Verification Suites
 
-## Relevant Evaluation / Verification Metrics
-
-All checks in [`test_mvp.py`](../../test_mvp.py) must pass (after acquiring `data/water_potability.csv` and regenerating `data/cleaned.csv` and row-level CSV exports):
-- `test_dataset_and_partitions` — raw SHA-256 and duplicate-free split integrity
-- `test_training_only_transformers` — train-only median/scaler parity across all 4 artifacts
-- `test_screening_api_against_saved_predictions` — exact live API parity with saved predictions & disagreement cases
-- `test_input_validation_and_missing_ph` — field-level 422 errors & missing-pH handling
-- `test_comparison_pipelines_are_reusable` — all comparator artifacts load and predict cleanly
-- `test_degraded_artifacts` — `503` unavailable and `partial` response behavior
-- `test_batch_csv_keeps_good_rows_and_explains_errors` — row-order preservation, 413/415/422 enforcement
-- `test_phase3_anomaly_explanation_matches_training_reference` — IQR deviations match training quartiles (`WQ-0113` vs `WQ-0047`) & PCA PNG serves cleanly
-- `test_concurrent_requests_reuse_one_startup_bundle_without_fitting` — thread-safe reuse without refitting
+- [`test_mvp.py`](../../test_mvp.py) — split integrity, train-only transformers, live API parity, 422/413/415/503 handling, comparator loading, IQR deviations, thread-safe concurrency.
+- [`test_analyst.py`](../../test_analyst.py) — deterministic fallback across all 5 modes, mocked Gemini evidence selection & secret redaction, timeout/error resilience, rejection of client-supplied predictions.
+- [`test_public.py`](../../test_public.py) — unauthenticated `401`, CSRF header `403`, rate limits `429`, logout revocation, role & cross-job isolation, persistence, `409` on unscreened Analyst requests, no refit/rerun during Analyst lookup.
 
 ## Execution Instructions
 
 ```powershell
 python -m pip install -r requirements.txt
+python -m pip install -r requirements-analyst.txt  # Optional, for Gemini
 
-# Start API locally
-python -m uvicorn jalrakshak.member4_api:app --host 127.0.0.1 --port 8000
+# Run full test suite (requires data/water_potability.csv + regenerated exports)
+$env:OMP_NUM_THREADS = '2'
+$env:OPENBLAS_NUM_THREADS = '2'
+python -m unittest -v test_public test_mvp test_analyst
 
-# Run full MVP test suite (requires data/water_potability.csv + regenerated exports)
-python -m unittest -v test_mvp
+# Provision accounts & start authenticated HTTPS backend on loopback
+python -m jalrakshak.workspace demo-admin admin
+python -m jalrakshak.workspace operator-one operator
+python -m uvicorn jalrakshak.public_app:app --host 127.0.0.1 --port 8000 --workers 1 --limit-concurrency 64 --no-proxy-headers
 ```
 
-For multi-device Wi-Fi/hotspot testing, see [`handoff/LAN_ACCESS.md`](../../handoff/LAN_ACCESS.md).
+See [`handoff/PUBLIC_HTTPS.md`](../../handoff/PUBLIC_HTTPS.md) for VS Code Dev Tunnels setup and [`handoff/AI_ANALYST.md`](../../handoff/AI_ANALYST.md) for hidden `GEMINI_API_KEY` configuration.
 
 ## Integration Contract
 
-- Preserve [`API_CONTRACT.md`](../../API_CONTRACT.md) (`schema_version: "1"`). Coordinate breaking changes with Members 1–3.
-- Render `summary.limitation` (`"...cannot certify drinking water."`) in every result state and avoid `"safe"` as a display label.
-- Keep optional external LLM keys (e.g., `GEMINI_API_KEY`) strictly in environment variables or gitignored `.env` files; never commit keys or leak raw provider errors to clients.
-- Use same-origin relative routes (`/api/...`, `/health`) in static frontend assets; avoid hardcoded `localhost` / `127.0.0.1`.
+- Preserve [`API_CONTRACT.md`](../../API_CONTRACT.md) (`schema_version: "1"`).
+- Always display `summary.limitation` (`"...cannot certify drinking water."`) and never use `"safe"` as a display label.
+- Keep `GEMINI_API_KEY`, passwords, `.env` files, and `.private/*.sqlite` strictly out of Git, frontend code, logs, and URLs.
+- Use same-origin relative routes (`/api/...`, `/health`) in `frontend/*`.
+- Note: `frontend/evaluation_snapshot.json` is gitignored pending dataset license verification; keep a local copy when testing full Overview/Disagreements/Analytics charts.
 - Commit your work on `member-4-integration` under your own Git identity and open a PR to `main` after tests pass.

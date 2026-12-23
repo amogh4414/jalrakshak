@@ -68,3 +68,4 @@ python -m unittest -v test_mvp
 - Never label outputs as `"safe"` or present scores as health-risk probabilities.
 - Keep `anomaly.deviations` descriptive (training median/IQR offsets), distinct from feature attribution.
 - Commit your work on `member-2-classification-anomaly` under your own Git identity and open a PR to `main` after tests pass.
+- Downstream integration: `jalrakshak/analyst_api.py` and `test_analyst.py` consume live `classification`, `anomaly`, and `anomaly.deviations` evidence to explain single-sample disagreements and batch results. In `public_app.py`, Analyst requests look up previously screened job records rather than rerunning inference.
