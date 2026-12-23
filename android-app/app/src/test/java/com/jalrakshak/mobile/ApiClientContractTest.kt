@@ -138,4 +138,106 @@ class ApiClientContractTest {
         assertTrue(encoded.contains("\"use_gemini\":false"))
         assertTrue(encoded.contains("\"mode\":\"question\""))
     }
+
+    @Test
+    fun parsesComplaintWithPublishedSummaryObjectAndUnixTimestamps() = runTest {
+        val body = """
+            {
+              "id":"CMP-00000001",
+              "village_user_id":"village-a",
+              "village_name":"North ward",
+              "location_details":"School street",
+              "affected_area":"North",
+              "description":"Cloudy water reported.",
+              "observations":"Morning supply",
+              "submission_date":"2026-12-23",
+              "status":"summary_published",
+              "limitation":"Screening prototype only. Confirm findings with appropriate laboratory testing. This tool cannot certify drinking water.",
+              "review_reason":null,
+              "reviewed_by":"admin",
+              "reviewed_at":1766470000,
+              "job_id":null,
+              "created":1766460000,
+              "updated":1766470000,
+              "published_summary":{
+                "text":"Confirm the reported change through laboratory screening.",
+                "reviewed_by":"admin",
+                "reviewed_at":1766470000,
+                "limitation":"Screening prototype only. Confirm findings with appropriate laboratory testing. This tool cannot certify drinking water."
+              }
+            }
+        """.trimIndent()
+        server.enqueue(MockResponse().setResponseCode(200).setBody(body))
+
+        val res = client.getVillageComplaintDetail("CMP-00000001")
+        assertTrue(res is ApiResult.Success)
+        val complaint = (res as ApiResult.Success).data
+        assertEquals("CMP-00000001", complaint.id)
+        assertEquals(ComplaintStatus.SUMMARY_PUBLISHED, complaint.parsedStatus)
+        assertEquals("Confirm the reported change through laboratory screening.", complaint.effectivePublishedSummary)
+        assertEquals(1766460000L, complaint.created)
+    }
+
+    @Test
+    fun parsesJobHistoryWithSamplesNextAndAnalystNextCursors() = runTest {
+        val body = """
+            {
+              "job_id":"job-123",
+              "samples":[{"id":10,"sample_id":"FIELD-104","user_id":"operator-0","created":1766461000,"measurements":{"ph":7.2,"Hardness":180,"Solids":18000,"Chloramines":7.1,"Sulfate":330,"Conductivity":420,"Organic_carbon":14,"Trihalomethanes":65,"Turbidity":4.2},"result":{"sample_id":"FIELD-104","schema_version":"1","status":"complete","regression":{"status":"ok","target":"ph","unit":"pH","estimate":7.04,"observed":7.2,"residual":0.16},"classification":{"status":"ok","dataset_label":0,"score":0.71,"threshold":0.6553},"anomaly":{"status":"ok","score":0.52,"cutoff":0.4884,"flag":true,"deviations":[]},"cluster":{"status":"ok","id":1,"label":"Lower dissolved solids profile","comparisons":[]},"summary":{"action":"Review","priority":"review_for_followup","reasons":[],"data_quality_flags":[],"limitation":"Screening only."}}}],
+              "analyst":[{"id":5,"user_id":"operator-0","created":1766462000,"question":"Why?","result":{"schema_version":"1","mode":"sample","title":"Sample explanation","source":"deterministic","model":null,"fallback_reason":"gemini_disabled_for_request","sample_ids":["FIELD-104"],"sections":[{"id":"review","text":"Review flagged sample."}],"limitation":"Screening only."}}],
+              "samples_next":10,
+              "analyst_next":5
+            }
+        """.trimIndent()
+        server.enqueue(MockResponse().setResponseCode(200).setBody(body))
+
+        val res = client.getJobHistory("job-123")
+        assertTrue(res is ApiResult.Success)
+        val history = (res as ApiResult.Success).data
+        assertEquals("job-123", history.jobId)
+        assertEquals(10L, history.samplesNext)
+        assertEquals(5L, history.analystNext)
+        assertEquals("Sample explanation", history.analyst.first().effectiveResponse?.title)
+    }
+
+    @Test
+    fun parsesAdminOverviewAndOperatorRequestsExactFields() = runTest {
+        val overviewBody = """
+            {
+              "pending_village_registrations":2,
+              "approved_villages":4,
+              "rejected_villages":1,
+              "active_operators":3,
+              "disabled_operators":0,
+              "operational_jobs":5,
+              "demo_jobs":1,
+              "operational_samples":12,
+              "demo_samples":5,
+              "complaints_by_status":{"submitted":2,"under_review":1,"approved":1},
+              "operator_requests_by_status":{"open":3,"in_review":1,"resolved":2},
+              "demo_job_id":"demo-default-water-screening",
+              "limitation":"Screening only."
+            }
+        """.trimIndent()
+        server.enqueue(MockResponse().setResponseCode(200).setBody(overviewBody))
+        val overviewRes = client.getAdminOverview()
+        assertTrue(overviewRes is ApiResult.Success)
+        val overview = (overviewRes as ApiResult.Success).data
+        assertEquals(2, overview.pendingVillageRegistrations)
+        assertEquals(3, overview.openComplaintsCount)
+        assertEquals(6, overview.totalJobsCount)
+        assertEquals(4, overview.pendingRequestsCount)
+
+        val reqBody = """
+            {
+              "requests":[
+                {"id":"REQ-0001","job_id":"job-123","job_name":"North Ward","job_is_demo":false,"user_id":"operator-0","category":"additional_lab_testing","title":"Confirm Sulfate","details":"Need lab check","status":"approved","admin_response":"Approved for lab","responded_by":"admin","responded_at":1766471000,"created":1766465000}
+              ]
+            }
+        """.trimIndent()
+        server.enqueue(MockResponse().setResponseCode(200).setBody(reqBody))
+        val reqRes = client.getAdminOperatorRequests()
+        assertTrue(reqRes is ApiResult.Success)
+        assertEquals("Approved for lab", (reqRes as ApiResult.Success).data.requests.first().effectiveResponse)
+    }
 }

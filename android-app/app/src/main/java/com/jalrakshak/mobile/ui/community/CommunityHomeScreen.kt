@@ -226,7 +226,7 @@ fun ComplaintCard(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    text = complaint.submissionDate ?: complaint.createdAt?.take(10) ?: "—",
+                    text = complaint.formattedCreatedDate,
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

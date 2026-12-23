@@ -65,7 +65,7 @@ fun AdminRequestsScreen(
                             }
                             Text(req.title, style = MaterialTheme.typography.titleMedium)
                             Text(req.details, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            req.response?.takeIf { it.isNotBlank() }?.let {
+                            req.effectiveResponse?.let {
                                 Text("Response: $it", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.secondary)
                             }
                             Button(onClick = { respondTarget = req }) {
@@ -89,7 +89,7 @@ fun AdminRequestsScreen(
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         FilterChip(selected = status == "approved", onClick = { status = "approved" }, label = { Text("Approved") })
                         FilterChip(selected = status == "rejected", onClick = { status = "rejected" }, label = { Text("Rejected") })
-                        FilterChip(selected = status == "completed", onClick = { status = "completed" }, label = { Text("Completed") })
+                        FilterChip(selected = status == "resolved", onClick = { status = "resolved" }, label = { Text("Resolved") })
                     }
                     OutlinedTextField(
                         value = text,

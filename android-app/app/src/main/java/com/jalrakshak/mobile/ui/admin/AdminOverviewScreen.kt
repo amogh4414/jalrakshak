@@ -30,12 +30,12 @@ fun AdminOverviewScreen(
 ) {
     LaunchedEffect(Unit) { onRefresh() }
 
-    val pendingRegs = uiState.overview?.pendingRegistrations ?: uiState.pendingRegistrations.size
-    val openComplaints = uiState.overview?.openComplaints
+    val pendingRegs = uiState.overview?.pendingVillageRegistrations ?: uiState.pendingRegistrations.size
+    val openComplaints = uiState.overview?.openComplaintsCount
         ?: uiState.complaints.count { it.status == "submitted" || it.status == "under_review" }
-    val totalJobs = uiState.overview?.totalJobs ?: uiState.jobs.size
-    val pendingReqs = uiState.overview?.pendingRequests
-        ?: uiState.requests.count { it.status.equals("pending", ignoreCase = true) }
+    val totalJobs = uiState.overview?.totalJobsCount ?: uiState.jobs.size
+    val pendingReqs = uiState.overview?.pendingRequestsCount
+        ?: uiState.requests.count { it.status.equals("open", ignoreCase = true) || it.status.equals("in_review", ignoreCase = true) }
 
     Scaffold(containerColor = MaterialTheme.colorScheme.background) { padding ->
         LazyColumn(

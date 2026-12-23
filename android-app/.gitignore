@@ -3,6 +3,8 @@ local.properties
 *.iml
 .idea/
 .gradle/
+.cheburnexus/
+gradle/gradle-daemon-jvm.properties
 
 # Build outputs
 build/

@@ -359,7 +359,7 @@ object SampleValidator {
 data class SavedSampleEntry(
     val id: Long? = null,
     @SerialName("sample_id") val sampleId: String? = null,
-    @SerialName("created_at") val createdAt: String? = null,
+    val created: Long? = null,
     @SerialName("user_id") val userId: String? = null,
     val measurements: SampleInput? = null,
     val input: SampleInput? = null,
@@ -367,14 +367,18 @@ data class SavedSampleEntry(
     val raw: JsonObject? = null,
 ) {
     val effectiveInput: SampleInput? get() = measurements ?: input
+    val formattedCreated: String get() = created?.let(::formatUnixSeconds) ?: ""
 }
 
 @Serializable
 data class SavedAnalystEntry(
     val id: Long? = null,
-    @SerialName("created_at") val createdAt: String? = null,
+    val created: Long? = null,
     @SerialName("user_id") val userId: String? = null,
     val question: String? = null,
+    val result: AnalystResponse? = null,
     val response: AnalystResponse? = null,
     val raw: JsonElement? = null,
-)
+) {
+    val effectiveResponse: AnalystResponse? get() = result ?: response
+}

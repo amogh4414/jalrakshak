@@ -84,7 +84,7 @@ fun ComplaintDetailScreen(
                         ) {
                             Text("Administrator Update", style = MaterialTheme.typography.titleSmall)
                             Text(note, style = MaterialTheme.typography.bodyMedium)
-                            complaint.reviewedAt?.let {
+                            complaint.formattedReviewedAt?.let {
                                 Text("Updated: $it", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                         }
@@ -109,7 +109,7 @@ fun ComplaintDetailScreen(
                                 Text("Published Community Finding", style = MaterialTheme.typography.titleMedium)
                             }
                             Text(summary, style = MaterialTheme.typography.bodyMedium)
-                            complaint.publishedAt?.let {
+                            complaint.formattedPublishedAt?.let {
                                 Text("Published: $it", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                         }
@@ -154,7 +154,7 @@ private fun ComplaintHeaderCard(complaint: Complaint) {
                 Text(obs, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             Text(
-                text = "Submitted: ${complaint.submissionDate ?: complaint.createdAt ?: "—"}",
+                text = "Submitted: ${complaint.formattedCreatedDate}",
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

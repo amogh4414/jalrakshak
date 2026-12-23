@@ -79,7 +79,7 @@ fun PublicFindingsScreen(
                                 text = item.effectivePublishedSummary ?: "Summary published by administrator.",
                                 style = MaterialTheme.typography.bodyMedium,
                             )
-                            item.publishedAt?.let {
+                            item.formattedPublishedAt?.let {
                                 Text("Published: $it", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                         }

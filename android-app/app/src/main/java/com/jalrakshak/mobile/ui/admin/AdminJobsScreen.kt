@@ -131,7 +131,7 @@ fun AdminJobsScreen(
     }
 
     publishTarget?.let { job ->
-        var summary by remember { mutableStateOf(job.publishedSummary ?: job.summaryText ?: "") }
+        var summary by remember { mutableStateOf(job.effectiveSummaryText ?: "") }
         AlertDialog(
             onDismissRequest = { publishTarget = null },
             title = { Text("Publish Public Finding") },

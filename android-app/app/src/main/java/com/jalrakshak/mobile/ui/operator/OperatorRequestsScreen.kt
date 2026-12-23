@@ -76,7 +76,7 @@ fun OperatorRequestsScreen(
                                 StatusBadge(
                                     label = req.status.uppercase(),
                                     tone = when (req.status.lowercase()) {
-                                        "approved", "resolved", "completed" -> BadgeTone.TEAL
+                                        "approved", "resolved" -> BadgeTone.TEAL
                                         "rejected" -> BadgeTone.CORAL
                                         else -> BadgeTone.AMBER
                                     },
@@ -84,7 +84,7 @@ fun OperatorRequestsScreen(
                             }
                             Text(req.title, style = MaterialTheme.typography.titleMedium)
                             Text(req.details, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            req.response?.takeIf { it.isNotBlank() }?.let { resp ->
+                            req.effectiveResponse?.let { resp ->
                                 HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.4f))
                                 Text("Admin response: $resp", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.secondary)
                             }
@@ -96,7 +96,7 @@ fun OperatorRequestsScreen(
     }
 
     if (showDialog) {
-        var category by remember { mutableStateOf("lab_testing") }
+        var category by remember { mutableStateOf("additional_lab_testing") }
         var title by remember { mutableStateOf("") }
         var details by remember { mutableStateOf("") }
         AlertDialog(
@@ -106,13 +106,13 @@ fun OperatorRequestsScreen(
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         FilterChip(
-                            selected = category == "lab_testing",
-                            onClick = { category = "lab_testing" },
+                            selected = category == "additional_lab_testing",
+                            onClick = { category = "additional_lab_testing" },
                             label = { Text("Lab Testing") },
                         )
                         FilterChip(
-                            selected = category == "investigation",
-                            onClick = { category = "investigation" },
+                            selected = category == "additional_investigation",
+                            onClick = { category = "additional_investigation" },
                             label = { Text("Investigation") },
                         )
                     }

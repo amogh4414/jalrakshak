@@ -250,7 +250,7 @@ fun ScreeningResultsScreen(
                         ) {
                             Column {
                                 Text(entry.sampleId ?: entry.result?.sampleId ?: "Sample #${entry.id ?: "?"}", style = MaterialTheme.typography.labelLarge)
-                                Text(entry.createdAt ?: "", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text(entry.formattedCreated, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                             StatusBadge(entry.result?.summary?.priority?.take(6)?.uppercase() ?: "OPEN", BadgeTone.OCEAN)
                         }

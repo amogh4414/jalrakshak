@@ -96,15 +96,18 @@ fun AdminRegistrationsScreen(
                 OutlinedTextField(
                     value = reason,
                     onValueChange = { reason = it },
-                    label = { Text("Reason (optional)") },
+                    label = { Text("Reason * (required)") },
                     modifier = Modifier.fillMaxWidth(),
                 )
             },
             confirmButton = {
-                Button(onClick = {
-                    onReview(target.id, "reject", reason)
-                    rejectTarget = null
-                }) { Text("Reject") }
+                Button(
+                    enabled = reason.isNotBlank(),
+                    onClick = {
+                        onReview(target.id, "reject", reason.trim())
+                        rejectTarget = null
+                    },
+                ) { Text("Reject") }
             },
             dismissButton = { TextButton(onClick = { rejectTarget = null }) { Text("Cancel") } },
         )
