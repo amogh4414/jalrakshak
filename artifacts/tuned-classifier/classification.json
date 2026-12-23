@@ -1,0 +1,73 @@
+{
+  "component": "classification",
+  "version": "1",
+  "features": [
+    "ph",
+    "Hardness",
+    "Solids",
+    "Chloramines",
+    "Sulfate",
+    "Conductivity",
+    "Organic_carbon",
+    "Trihalomethanes",
+    "Turbidity"
+  ],
+  "sklearn_version": "1.9.1",
+  "split_id": "44a7bf61ee90a80f498421e4d46af285b3b122e084063a31089fa28298a4e6ad",
+  "training_ranges": {
+    "ph": [
+      0.22749905020219874,
+      13.541240236567981
+    ],
+    "Hardness": [
+      47.432,
+      323.124
+    ],
+    "Solids": [
+      320.942611274359,
+      61227.19600771213
+    ],
+    "Chloramines": [
+      1.6839925807280034,
+      13.043806107761025
+    ],
+    "Sulfate": [
+      129.00000000000003,
+      481.03064230599716
+    ],
+    "Conductivity": [
+      181.483753985146,
+      708.2263644667531
+    ],
+    "Organic_carbon": [
+      4.371898608441143,
+      27.00670661116601
+    ],
+    "Trihalomethanes": [
+      8.175876384274268,
+      120.03007700530675
+    ],
+    "Turbidity": [
+      1.4922066153042484,
+      6.739
+    ]
+  },
+  "limitation": "Screening prototype only. Confirm findings with appropriate laboratory testing. This tool cannot certify drinking water.",
+  "selected": "random_forest",
+  "threshold": 0.667818280732547,
+  "event_class": 0,
+  "tuning": {
+    "iterations": 16,
+    "parameters": {
+      "model__n_estimators": 144,
+      "model__min_samples_leaf": 5,
+      "model__max_features": 0.7,
+      "model__max_depth": 8,
+      "model__class_weight": "balanced",
+      "impute__add_indicator": true
+    },
+    "cv_average_precision_class_0": 0.7553607474995703,
+    "cv_std": 0.029843264826462983,
+    "mean_train_average_precision_class_0": 0.9655063436027629
+  }
+}

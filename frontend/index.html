@@ -3,10 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>JalRakshak — Water Quality Screening Platform</title>
+  <title>JalRakshak — Environmental Water Screening &amp; Complaint Platform</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=IBM+Plex+Mono:wght@400;500;600&family=Manrope:wght@500;600;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap">
   <link rel="stylesheet" href="/style.css">
   <script defer src="/charts.js"></script>
   <script defer src="/analyst.js"></script>
@@ -14,723 +14,994 @@
   <script defer src="/app.js"></script>
 </head>
 <body>
-  <!-- ==================== PORTAL: LOGIN (auth mode only) ==================== -->
-  <section class="portal-login" id="portal-login" hidden aria-label="Sign in to JalRakshak">
-    <div class="login-visual" aria-hidden="true">
-      <div class="login-visual-caption">
-        <span class="login-brand">JalRakshak</span>
-        <p>Environmental water screening workstation for local administrations and laboratory operators.</p>
-      </div>
-    </div>
-    <div class="login-pane">
-      <div class="login-form-wrap">
-        <span class="login-mobile-brand">JalRakshak</span>
-        <h1 class="login-title">Sign in</h1>
-        <p class="login-sub">Enter your assigned operator or administrator credentials to access screening jobs.</p>
-        <form id="portal-login-form" class="portal-form" novalidate>
-          <div class="p-field">
-            <label for="login-user">User ID</label>
-            <input id="login-user" name="user_id" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" required placeholder="operator-one">
-          </div>
-          <div class="p-field">
-            <label for="login-pass">Password</label>
-            <input id="login-pass" name="password" type="password" autocomplete="current-password" required>
-          </div>
-          <p class="portal-status" id="login-status" role="status" aria-live="polite"></p>
-          <button class="btn btn-primary btn-block btn-lg" type="submit" id="login-submit">Sign in</button>
-        </form>
-        <p class="login-foot">Screening prototype only. Confirm findings with appropriate laboratory testing. This tool cannot certify drinking water.</p>
-      </div>
-    </div>
-  </section>
+  <a class="skip-link" href="#main-canvas">Skip to content</a>
 
-  <!-- ==================== PORTAL: JOB ENTRY (auth mode, no active job) ==================== -->
-  <section class="portal-job" id="portal-job" hidden aria-label="Select a screening job">
-    <header class="portal-topbar">
-      <span class="portal-brand">JalRakshak</span>
-      <div class="portal-topbar-right">
-        <span class="portal-user" id="job-user-label"></span>
-        <button class="btn btn-ghost-light btn-sm" type="button" id="job-signout-btn">Sign out</button>
+  <!-- ==================== PUBLIC LANDING (unauthenticated public_app) ==================== -->
+  <section id="portal-landing" hidden aria-label="JalRakshak overview">
+    <header class="public-nav">
+      <button class="wordmark" type="button" data-portal-nav="landing">
+        <span class="wordmark-mark" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M12 3c-3.8 5-6.5 8.2-6.5 11.4a6.5 6.5 0 0 0 13 0C18.5 11.2 15.8 8 12 3Z"/>
+          </svg>
+        </span>
+        <span>
+          JalRakshak
+          <small>Environmental Intelligence</small>
+        </span>
+      </button>
+      <div class="public-links">
+        <a href="#landing-evidence" class="nav-link-btn">Evidence</a>
+        <button class="nav-link-btn" type="button" data-portal-nav="login">Sign in</button>
+        <button class="btn light small" type="button" data-portal-nav="register">Create Village Account</button>
       </div>
     </header>
-    <div class="job-stage">
-      <div class="job-panel">
-        <h1 class="job-title">Open a screening job</h1>
-        <p class="job-desc">Enter the Job ID assigned to you. Every screening result, batch upload, and Analyst briefing stays scoped to that job.</p>
-        <form id="portal-job-form" class="job-open-row" novalidate>
-          <div class="p-field" style="flex:1;margin:0;">
-            <label for="job-id-input">Job ID</label>
-            <input id="job-id-input" name="job_id" type="text" class="mono" autocomplete="off" spellcheck="false" required placeholder="Paste assigned Job ID">
+
+    <div class="hero">
+      <img class="hero-img" src="/hero-river.webp" alt="Misty river beside a rural settlement at dawn">
+      <div class="hero-content">
+        <span class="eyebrow">Water-quality screening · laboratory follow-up</span>
+        <h1>See the signal before the <em>sample</em> reaches the lab.</h1>
+        <p class="hero-lede">JalRakshak connects village water concerns, field measurements, and four independent screening models—so limited laboratory capacity goes first to the samples that need a closer look.</p>
+        <div class="hero-actions">
+          <button class="btn light lg" type="button" data-portal-nav="register">Create Village Account →</button>
+          <button class="btn ghost-light lg" type="button" data-portal-nav="login">Sign in</button>
+          <a class="btn ghost-light lg" href="#landing-pathways">How roles work</a>
+        </div>
+        <div class="hero-meta">
+          <div>
+            <strong>3,276</strong>
+            <span>records in the audited prototype dataset</span>
           </div>
-          <button class="btn btn-primary btn-lg" type="submit" id="job-open-btn">Open job</button>
+          <div>
+            <strong>656</strong>
+            <span>held-out records used for offline evaluation</span>
+          </div>
+          <div>
+            <strong>57</strong>
+            <span>anomaly-only disagreements requiring review</span>
+          </div>
+          <div>
+            <strong>4</strong>
+            <span>independent signals: regression, classification, anomaly, profile</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <section class="landing-section" id="landing-pathways">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">Three accountable roles</span>
+          <h2>One workflow from concern to lab follow-up.</h2>
+        </div>
+        <p>Every newly created operational job starts strictly empty. Preloaded reference samples live inside a clearly labelled Default Demo Job, separated from live field screening and offline evaluation metrics.</p>
+      </div>
+      <div class="pathways">
+        <div class="pathway">
+          <span class="pathway-num">01 / VILLAGE REPRESENTATIVE</span>
+          <h3>Raise a water concern.</h3>
+          <p>Apply publicly for verification, submit location-linked complaints with observations, and track administrator-reviewed summaries once published.</p>
+          <button class="text-btn" type="button" data-portal-nav="register">Apply for village account</button>
+        </div>
+        <div class="pathway">
+          <span class="pathway-num">02 / ADMINISTRATOR</span>
+          <h3>Verify, assign, review.</h3>
+          <p>Approve village registrations, create operator accounts, convert approved complaints into blank screening jobs, respond to requests, and publish reviewed summaries.</p>
+          <button class="text-btn" type="button" data-portal-nav="login">Admin sign in</button>
+        </div>
+        <div class="pathway">
+          <span class="pathway-num">03 / LABORATORY OPERATOR</span>
+          <h3>Screen and escalate.</h3>
+          <p>Work only on assigned jobs using manual entry, batch CSV screening, the grounded AI Analyst, and job-linked requests for additional lab testing.</p>
+          <button class="text-btn" type="button" data-portal-nav="login">Operator sign in</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="evidence-band" id="landing-evidence">
+      <div class="landing-section">
+        <div class="evidence-grid">
+          <div>
+            <span class="eyebrow">Offline model evidence · candid limits</span>
+            <h2>Independent signals—never a fake safety score.</h2>
+            <p class="evidence-copy">Holdout evaluation metrics remain strictly separate from operational job counts. Where predictive signals are weak—such as pH regression (R² 0.007) and cluster separation (silhouette 0.075)—JalRakshak states that plainly alongside reliable ranking observations.</p>
+            <p class="evidence-copy" style="font-size:13px;opacity:.75;">Screening prototype only. Confirm findings with appropriate laboratory testing. This tool cannot certify drinking water.</p>
+          </div>
+          <div class="metric-ledger">
+            <div class="metric-row"><span>Random Forest class-0 precision (40% cap, holdout)</span><strong>73.5%</strong></div>
+            <div class="metric-row"><span>Classifier–anomaly disagreement rate (292 of 656)</span><strong>44.5%</strong></div>
+            <div class="metric-row"><span>Ridge pH holdout R² (weak — always measure pH)</span><strong>0.007</strong></div>
+            <div class="metric-row"><span>K-Means holdout silhouette (descriptive only)</span><strong>0.075</strong></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="public-footer">
+      <span>JalRakshak — Screening prototype only. Confirm findings with appropriate laboratory testing. This tool cannot certify drinking water.</span>
+      <span class="mono">SQLite-persisted multi-role API</span>
+    </footer>
+  </section>
+
+  <!-- ==================== AUTH: SIGN IN ==================== -->
+  <section class="auth-page" id="portal-login" hidden aria-label="Sign in to JalRakshak">
+    <div class="auth-visual">
+      <img src="/hero-river.webp" alt="">
+      <div class="auth-visual-copy">
+        <span class="eyebrow">Verified access</span>
+        <h1>Accountable screening, scoped by role.</h1>
+        <p>Administrators, laboratory operators, and verified village representatives share one evidence workflow without crossing job or village boundaries.</p>
+      </div>
+    </div>
+    <div class="auth-pane">
+      <div class="auth-top">
+        <button class="wordmark" type="button" data-portal-nav="landing" style="color:var(--ink);">
+          <span>JalRakshak<small style="color:var(--muted);">Environmental Intelligence</small></span>
+        </button>
+        <button class="text-btn" type="button" data-portal-nav="landing">Back to overview</button>
+      </div>
+      <div class="auth-form">
+        <span class="eyebrow">Sign in</span>
+        <h2>Welcome back.</h2>
+        <p>Enter your user ID and password. Pending, rejected, or disabled accounts cannot enter the active workspace.</p>
+        <form id="portal-login-form" novalidate>
+          <div class="field">
+            <label for="login-user">User ID</label>
+            <input class="input mono" id="login-user" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" required placeholder="demo-admin">
+          </div>
+          <div class="field">
+            <label for="login-pass">Password</label>
+            <input class="input" id="login-pass" type="password" autocomplete="current-password" required>
+          </div>
+          <p class="status-msg" id="login-status" role="status" aria-live="polite"></p>
+          <button class="btn lg block" type="submit" id="login-submit">Sign in</button>
         </form>
-        <p class="portal-status" id="job-status" role="status" aria-live="polite"></p>
-
-        <div class="job-recent" id="job-recent-wrap" hidden>
-          <h2 class="job-subhead">Authorized jobs opened in this session</h2>
-          <div class="table-wrap">
-            <table class="tbl tbl-compact" id="job-recent-table">
-              <thead>
-                <tr><th>Job name</th><th>Job ID</th><th class="r">Action</th></tr>
-              </thead>
-              <tbody></tbody>
-            </table>
-          </div>
+        <div class="auth-switch">
+          <span>Representing a village?</span>
+          <button class="text-btn" type="button" data-portal-nav="register">Apply for verification</button>
         </div>
-
-        <div class="job-admin-quick" id="job-admin-quick" hidden>
-          <h2 class="job-subhead">Create a new screening job</h2>
-          <form id="job-quick-create" class="job-open-row" novalidate>
-            <div class="p-field" style="flex:1;margin:0;">
-              <label for="job-create-name">Job name</label>
-              <input id="job-create-name" name="name" type="text" maxlength="100" required placeholder="e.g. Ward 14 Borewell Check">
-            </div>
-            <button class="btn btn-secondary btn-lg" type="submit">Create job</button>
-          </form>
-          <p class="portal-status" id="job-create-status" role="status" aria-live="polite"></p>
-        </div>
-
-        <p class="login-foot" style="margin-top:28px;">Screening prototype only. Confirm findings with appropriate laboratory testing. This tool cannot certify drinking water.</p>
+        <p class="auth-disclaimer">Operators do not have public self-registration—administrators provision operator accounts directly. Screening prototype only; this tool cannot certify drinking water.</p>
       </div>
     </div>
   </section>
 
-  <!-- ==================== MAIN APPLICATION SHELL ==================== -->
-  <div class="app-shell" id="app-shell">
-    <!-- Mobile top header (<=900px) -->
-    <div class="mobile-bar">
-      <button class="mobile-menu-btn" type="button" id="mobile-menu-btn" aria-label="Open navigation menu" aria-expanded="false" aria-controls="sidebar">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true">
-          <path d="M4 7h16M4 12h16M4 17h16"/>
-        </svg>
-      </button>
-      <span class="mobile-brand">JalRakshak</span>
-      <button class="mobile-analyst-btn" type="button" id="mobile-analyst-btn" aria-label="Open AI Analyst">Analyst</button>
+  <!-- ==================== AUTH: VILLAGE REGISTRATION ==================== -->
+  <section class="auth-page" id="portal-register" hidden aria-label="Village representative registration">
+    <div class="auth-visual">
+      <img src="/hero-river.webp" alt="">
+      <div class="auth-visual-copy">
+        <span class="eyebrow">Public application</span>
+        <h1>Verified voices from every village.</h1>
+        <p>New village representative accounts remain pending until an administrator confirms authority and approves portal access.</p>
+      </div>
     </div>
-
-    <div class="sidebar-backdrop" id="sidebar-backdrop" aria-hidden="true"></div>
-
-    <!-- Compact Vertical Pine-Slate Navigation -->
-    <aside class="sidebar" id="sidebar" aria-label="Workspace navigation">
-      <div class="sidebar-head">
-        <button class="brand" type="button" data-goto="overview" aria-label="JalRakshak overview">
-          <span class="brand-word">JalRakshak</span>
-          <span class="brand-sub">Water screening lab</span>
+    <div class="auth-pane">
+      <div class="auth-top">
+        <button class="wordmark" type="button" data-portal-nav="landing" style="color:var(--ink);">
+          <span>JalRakshak<small style="color:var(--muted);">Environmental Intelligence</small></span>
         </button>
-        <button class="sidebar-close-btn" type="button" id="sidebar-close-btn" aria-label="Close menu">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-            <path d="M18 6 6 18M6 6l12 12"/>
-          </svg>
+        <button class="text-btn" type="button" data-portal-nav="login">Sign in</button>
+      </div>
+      <div class="auth-form">
+        <span class="eyebrow">Village registration</span>
+        <h2>Apply for an account.</h2>
+        <p>Your registration will remain pending until an administrator reviews and approves it.</p>
+        <form id="portal-register-form" novalidate>
+          <div class="form-grid">
+            <div class="field">
+              <label for="reg-user">User ID</label>
+              <input class="input mono" id="reg-user" type="text" autocapitalize="none" required placeholder="kaveri-rep">
+              <small>Lowercase, 3–48 chars</small>
+            </div>
+            <div class="field">
+              <label for="reg-pass">Password</label>
+              <input class="input" id="reg-pass" type="password" autocomplete="new-password" required placeholder="Min. 12 characters">
+              <small>12–128 characters</small>
+            </div>
+            <div class="field">
+              <label for="reg-village">Village name</label>
+              <input class="input" id="reg-village" type="text" required placeholder="e.g. Kaveri East">
+            </div>
+            <div class="field">
+              <label for="reg-name">Representative name</label>
+              <input class="input" id="reg-name" type="text" placeholder="Optional full name">
+            </div>
+            <div class="field">
+              <label for="reg-location">Location / ward / district</label>
+              <input class="input" id="reg-location" type="text" placeholder="e.g. Ward 3, Mandya">
+            </div>
+            <div class="field">
+              <label for="reg-contact">Contact (phone or email)</label>
+              <input class="input" id="reg-contact" type="text" placeholder="Optional">
+            </div>
+          </div>
+          <p class="status-msg" id="reg-status" role="status" aria-live="polite"></p>
+          <button class="btn lg block" type="submit" id="reg-submit">Submit village application</button>
+        </form>
+        <div class="auth-switch">
+          <span>Already approved?</span>
+          <button class="text-btn" type="button" data-portal-nav="login">Sign in</button>
+        </div>
+        <p class="auth-disclaimer">Screening prototype only. Confirm findings with appropriate laboratory testing. This tool cannot certify drinking water.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== AUTH: PENDING VERIFICATION ==================== -->
+  <section class="auth-page" id="portal-pending" hidden aria-label="Registration pending verification">
+    <div class="auth-visual">
+      <img src="/hero-river.webp" alt="">
+      <div class="auth-visual-copy">
+        <span class="eyebrow">Awaiting review</span>
+        <h1>Verification protects community records.</h1>
+        <p>Once an administrator approves your village account, you can sign in to submit water-quality complaints and view published screening summaries.</p>
+      </div>
+    </div>
+    <div class="auth-pane">
+      <div class="auth-top">
+        <button class="wordmark" type="button" data-portal-nav="landing" style="color:var(--ink);">
+          <span>JalRakshak<small style="color:var(--muted);">Environmental Intelligence</small></span>
         </button>
       </div>
-
-      <nav class="side-nav" aria-label="Primary navigation">
-        <button class="nav-item" type="button" data-view="overview" aria-current="page">
-          <span>Overview</span>
-        </button>
-        <button class="nav-item" type="button" data-view="entry">
-          <span>Manual entry</span>
-        </button>
-        <button class="nav-item" type="button" data-view="results" id="nav-results">
-          <span>Results</span>
-          <span class="nav-meta mono" id="nav-results-meta"></span>
-        </button>
-        <button class="nav-item" type="button" data-view="disagreements">
-          <span>Disagreements</span>
-          <span class="nav-meta mono" id="nav-dis-count">292</span>
-        </button>
-        <button class="nav-item" type="button" data-view="analytics">
-          <span>Model analytics</span>
-        </button>
-        <button class="nav-item" type="button" data-view="batch">
-          <span>Batch CSV</span>
-        </button>
-        <button class="nav-item" type="button" data-view="admin" id="nav-admin" hidden>
-          <span>Admin</span>
-        </button>
-      </nav>
-
-      <div class="sidebar-foot">
-        <div class="sidebar-job" id="sidebar-job-box">
-          <span class="sidebar-meta-label">Workspace</span>
-          <span class="sidebar-job-name" id="sidebar-job-name">Local session</span>
-          <span class="sidebar-job-id mono" id="sidebar-job-id">No login required</span>
-          <button class="sidebar-text-btn" type="button" id="sidebar-switch-job" hidden>Switch job</button>
+      <div class="auth-form">
+        <div class="pending-orbit" aria-hidden="true">
+          <span class="mono" style="font-size:11px;color:var(--mineral);font-weight:600;">PENDING</span>
         </div>
-
-        <div class="sidebar-account" id="sidebar-account-box" hidden>
-          <span class="sidebar-user" id="sidebar-user-id"></span>
-          <button class="sidebar-text-btn" type="button" id="sidebar-signout">Sign out</button>
+        <span class="eyebrow">Registration submitted</span>
+        <h2>Awaiting administrator approval.</h2>
+        <p id="pending-detail">Your village representative application has been saved with status <strong>pending</strong>. Sign in will remain blocked until verified by an administrator.</p>
+        <div class="head-actions">
+          <button class="btn" type="button" data-portal-nav="login">Go to sign in</button>
+          <button class="btn secondary" type="button" data-portal-nav="landing">Return home</button>
         </div>
+      </div>
+    </div>
+  </section>
 
-        <div class="sidebar-api" id="api-status" title="Live FastAPI backend readiness">
-          <span class="status-dot" id="api-dot" aria-hidden="true"></span>
+  <!-- ==================== MAIN AUTHENTICATED / LOCAL SHELL ==================== -->
+  <div class="shell" id="app-shell">
+    <div class="rail-backdrop" id="rail-backdrop" aria-hidden="true"></div>
+
+    <aside class="rail" id="rail" aria-label="Workspace navigation">
+      <div class="rail-head">
+        <button class="wordmark" type="button" id="rail-brand-btn">
+          <span class="wordmark-mark" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M12 3c-3.8 5-6.5 8.2-6.5 11.4a6.5 6.5 0 0 0 13 0C18.5 11.2 15.8 8 12 3Z"/>
+            </svg>
+          </span>
+          <span>
+            JalRakshak
+            <small id="rail-role-sub">Environmental Intelligence</small>
+          </span>
+        </button>
+        <button class="rail-close" type="button" id="rail-close-btn" aria-label="Close navigation">✕</button>
+      </div>
+
+      <!-- Dynamic role-scoped navigation populated by portal.js / app.js -->
+      <div id="rail-nav-host"></div>
+
+      <div class="rail-job-card" id="rail-job-card" hidden>
+        <span class="rail-job-name" id="rail-job-name">—</span>
+        <span class="rail-job-meta" id="rail-job-meta"></span>
+        <span class="rail-job-scope" id="rail-job-scope"></span>
+      </div>
+
+      <div class="rail-foot">
+        <div class="api-line">
+          <span class="api-dot" id="api-dot" aria-hidden="true"></span>
           <span id="api-text">Checking API</span>
         </div>
+        <div id="rail-account-info" class="mono" style="font-size:11px;"></div>
+        <button class="rail-action-btn" type="button" id="rail-signout-btn" hidden>Sign out</button>
+        <p style="margin:4px 0 0;font-size:11px;opacity:.72;">Screening only. Cannot certify drinking water.</p>
       </div>
     </aside>
 
-    <!-- Main Analytical Canvas -->
     <div class="workspace">
-      <header class="topbar">
-        <p class="limitation-bar" role="note" aria-label="Screening limitation notice">
-          <span id="limitation-text">Screening prototype only. Confirm findings with appropriate laboratory testing. This tool cannot certify drinking water.</span>
-        </p>
-        <div class="topbar-actions">
-          <span class="topbar-meta mono" id="notice-meta">split 44a7bf61 · n=3,276</span>
-          <button class="btn btn-secondary btn-sm" type="button" id="open-analyst-btn" aria-label="Open JalRakshak AI Analyst">AI Analyst</button>
+      <header class="workspace-top">
+        <button class="mobile-menu" type="button" id="mobile-menu-btn" aria-expanded="false" aria-controls="rail">Menu</button>
+        <p><strong>Screening prototype only.</strong> <span id="limitation-text">Confirm findings with appropriate laboratory testing. This tool cannot certify drinking water.</span></p>
+        <div class="top-right">
+          <button class="btn secondary small" type="button" id="open-analyst-btn">AI Analyst</button>
         </div>
       </header>
 
-      <main class="canvas">
-        <!-- ==================== VIEW 1: OVERVIEW ==================== -->
-        <section class="view is-active" id="view-overview" aria-labelledby="ov-title">
+      <main class="canvas" id="main-canvas">
+        <!-- ========== VILLAGE: MY COMPLAINTS ========== -->
+        <section class="view" id="view-v-complaints" aria-labelledby="vc-title">
           <div class="page-head">
             <div>
-              <h1 class="page-title" id="ov-title">Water screening overview</h1>
-              <p class="page-desc">Four independent screening signals across 656 held-out water records. Samples where the classifier and anomaly detector disagree are separated for laboratory review.</p>
+              <span class="eyebrow">Village portal</span>
+              <h1 id="vc-title">My complaints</h1>
+              <p>Track water-quality concerns raised by your village account. Only administrator-reviewed and published summaries appear here.</p>
             </div>
             <div class="head-actions">
-              <button class="btn btn-secondary" type="button" data-goto="disagreements">Review disagreements</button>
-              <button class="btn btn-primary" type="button" data-goto="entry">New sample entry</button>
+              <button class="btn" type="button" data-view="v-submit">Submit complaint</button>
             </div>
           </div>
-
-          <!-- Editorial Ledger Strip (replaces 4-card KPI grid) -->
-          <div class="ledger-strip" id="ov-metrics" aria-label="Held-out screening summary"></div>
-
-          <!-- Primary Operational Visualization + Signal Breakdown Rail -->
-          <div class="overview-stage">
-            <div class="stage-main">
-              <div class="block-head">
+          <div class="ledger" id="vc-ledger"></div>
+          <div class="split">
+            <div class="panel">
+              <div class="panel-head">
                 <div>
-                  <h2 class="block-title">Classification vs. anomaly decision space</h2>
-                  <p class="block-sub">656 held-out records plotted by Random Forest class-0 review score and Isolation Forest rarity score. Select any point to run live screening.</p>
+                  <h2>Submitted records</h2>
+                  <p class="panel-sub">Select any complaint to view its verification timeline and published summary.</p>
                 </div>
               </div>
-              <div class="chart-frame" id="ov-scatter"></div>
-              <div class="chart-legend">
-                <span><i class="dot-sq" style="background:#7A2020"></i>Dual flagged (14)</span>
-                <span><i class="dot-sq" style="background:#B7791F"></i>Classifier only (235)</span>
-                <span><i class="dot-sq" style="background:#C34444"></i>Anomaly only (57)</span>
-                <span><i class="dot-sq" style="background:#087F73"></i>Below cutoffs (350)</span>
+              <div class="table-wrap">
+                <table id="vc-table">
+                  <thead>
+                    <tr><th>ID</th><th>Location</th><th>Submitted</th><th>Status</th><th class="r">Action</th></tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
               </div>
             </div>
-
-            <aside class="stage-rail" id="ov-breakdowns" aria-label="Signal distribution summary"></aside>
+            <div class="panel" id="vc-detail-host">
+              <h3>Select a complaint</h3>
+              <p class="panel-sub">Details, review notes, and published screening summaries appear here.</p>
+            </div>
           </div>
+        </section>
 
-          <!-- Prioritized Sample Review Table -->
-          <section class="sheet-section">
-            <div class="block-head">
-              <div>
-                <h2 class="block-title">Priority laboratory follow-up queue</h2>
-                <p class="block-sub">Includes Phase 3 disagreement references (<span class="mono">WQ-0047</span>, <span class="mono">WQ-0113</span>). Select any record to run live screening and open its full dossier.</p>
+        <!-- ========== VILLAGE: SUBMIT COMPLAINT ========== -->
+        <section class="view" id="view-v-submit" aria-labelledby="vs-title">
+          <div class="page-head">
+            <div>
+              <span class="eyebrow">Village portal</span>
+              <h1 id="vs-title">Submit complaint</h1>
+              <p>Report a water-quality concern for administrator review. Each complaint receives a unique identifier and status timeline.</p>
+            </div>
+          </div>
+          <form id="village-complaint-form" class="panel" novalidate style="max-width:780px;">
+            <div class="form-grid">
+              <div class="field">
+                <label for="vc-village">Village name</label>
+                <input class="input" id="vc-village" type="text" required>
               </div>
-              <div class="tabs-inline" id="ov-queue-filter" role="tablist" aria-label="Filter follow-up queue">
-                <button type="button" data-q="priority" aria-pressed="true">Dual flagged</button>
-                <button type="button" data-q="cls_only" aria-pressed="false">Classifier only</button>
-                <button type="button" data-q="ano_only" aria-pressed="false">Anomaly only</button>
+              <div class="field">
+                <label for="vc-date">Submission date</label>
+                <input class="input mono" id="vc-date" type="date" required>
+              </div>
+              <div class="field">
+                <label for="vc-location">Location details</label>
+                <input class="input" id="vc-location" type="text" required placeholder="e.g. East handpump near primary school">
+              </div>
+              <div class="field">
+                <label for="vc-area">Affected area / households</label>
+                <input class="input" id="vc-area" type="text" required placeholder="e.g. Ward 3, ~35 households">
+              </div>
+              <div class="field wide">
+                <label for="vc-desc">Complaint description</label>
+                <textarea class="input" id="vc-desc" required placeholder="Describe the water issue noticed (color, odor, taste, timing, rainfall link)…"></textarea>
+              </div>
+              <div class="field wide">
+                <label for="vc-obs">Relevant observations (optional)</label>
+                <textarea class="input" id="vc-obs" style="min-height:76px;" placeholder="Optional context such as recent pipe repairs or seasonal changes."></textarea>
               </div>
             </div>
-            <div class="table-wrap table-ruled">
-              <table class="tbl" id="ov-queue-table">
-                <thead>
-                  <tr>
-                    <th>Sample ID</th>
-                    <th>Signal</th>
-                    <th class="r">Class-0 score</th>
-                    <th class="r">Anomaly score</th>
-                    <th>Profile</th>
-                    <th class="r">pH</th>
-                    <th class="r">Solids (ppm)</th>
-                    <th class="r">Action</th>
-                  </tr>
-                </thead>
+            <div class="ws-actions">
+              <button class="btn lg" type="submit" id="vc-submit-btn">Submit complaint</button>
+              <p class="status-msg" id="vc-form-status" role="status" aria-live="polite"></p>
+            </div>
+          </form>
+        </section>
+
+        <!-- ========== VILLAGE: ACCOUNT STATUS ========== -->
+        <section class="view" id="view-v-account" aria-labelledby="va-title">
+          <div class="page-head">
+            <div>
+              <span class="eyebrow">Village portal</span>
+              <h1 id="va-title">Account status</h1>
+              <p>Your account is verified for submitting complaints and reading administrator-published screening summaries.</p>
+            </div>
+          </div>
+          <div class="panel" id="va-profile-host" style="max-width:640px;"></div>
+        </section>
+
+        <!-- ========== ADMIN: MANAGE OVERVIEW ========== -->
+        <section class="view" id="view-adm-overview" aria-labelledby="ao-title">
+          <div class="page-head">
+            <div>
+              <span class="eyebrow">Admin management centre</span>
+              <h1 id="ao-title">Manage centre</h1>
+              <p>Govern village verification, review complaints, create blank screening jobs, assign operators, and publish reviewed summaries.</p>
+            </div>
+            <div class="head-actions">
+              <button class="btn secondary" type="button" id="adm-refresh-all">Refresh data</button>
+              <button class="btn" type="button" data-view="adm-jobs">Create or assign job</button>
+            </div>
+          </div>
+          <div class="banner is-mineral">
+            <span><strong>Operational scope separated.</strong> Counts below come strictly from live SQLite records—distinct from global offline model evaluation metrics (see <em>Model evidence</em>).</span>
+            <span class="tag">LIVE SQLITE</span>
+          </div>
+          <div class="ledger" id="adm-ov-ledger"></div>
+          <div class="split">
+            <div class="panel">
+              <h2>Operational jobs snapshot</h2>
+              <p class="panel-sub">Operational jobs remain empty until operators submit samples. The Default Demo Job is explicitly separated.</p>
+              <div class="table-wrap" style="margin-top:14px;">
+                <table id="adm-ov-jobs-table">
+                  <thead><tr><th>Job</th><th>Scope</th><th>Status</th><th class="r">Samples</th><th class="r">Action</th></tr></thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+            <div class="panel">
+              <h2>Decision queue</h2>
+              <p class="panel-sub">Next accountable actions across queues.</p>
+              <div class="action-list" id="adm-decision-queue"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========== ADMIN: VILLAGE APPROVALS ========== -->
+        <section class="view" id="view-adm-approvals" aria-labelledby="aa-title">
+          <div class="page-head">
+            <div>
+              <span class="eyebrow">Admin management centre</span>
+              <h1 id="aa-title">Village approvals</h1>
+              <p>Verify public village representative applications before granting portal access. Rejections require a clear reason.</p>
+            </div>
+          </div>
+          <div class="tabs" id="adm-reg-tabs">
+            <button class="tab" type="button" data-rs="pending" aria-pressed="true">Pending</button>
+            <button class="tab" type="button" data-rs="active" aria-pressed="false">Approved</button>
+            <button class="tab" type="button" data-rs="rejected" aria-pressed="false">Rejected</button>
+            <button class="tab" type="button" data-rs="all" aria-pressed="false">All</button>
+          </div>
+          <div class="table-wrap">
+            <table id="adm-reg-table">
+              <thead><tr><th>User ID</th><th>Village</th><th>Representative / location</th><th>Status</th><th class="r">Decision</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ========== ADMIN: COMPLAINTS ========== -->
+        <section class="view" id="view-adm-complaints" aria-labelledby="ac-title">
+          <div class="page-head">
+            <div>
+              <span class="eyebrow">Admin management centre</span>
+              <h1 id="ac-title">Village complaints</h1>
+              <p>Approve or reject complaints with reasons, create a blank operational screening job from approved reports, and assign an operator.</p>
+            </div>
+          </div>
+          <div class="tabs" id="adm-comp-tabs">
+            <button class="tab" type="button" data-cs="" aria-pressed="true">All</button>
+            <button class="tab" type="button" data-cs="submitted" aria-pressed="false">Submitted</button>
+            <button class="tab" type="button" data-cs="approved" aria-pressed="false">Approved</button>
+            <button class="tab" type="button" data-cs="assigned" aria-pressed="false">Assigned</button>
+            <button class="tab" type="button" data-cs="summary_published" aria-pressed="false">Published</button>
+            <button class="tab" type="button" data-cs="rejected" aria-pressed="false">Rejected</button>
+          </div>
+          <div class="split">
+            <div class="table-wrap">
+              <table id="adm-comp-table">
+                <thead><tr><th>ID</th><th>Village &amp; location</th><th>Submitted</th><th>Status</th><th class="r">Review</th></tr></thead>
                 <tbody></tbody>
               </table>
             </div>
-          </section>
+            <div class="panel" id="adm-comp-detail">
+              <h3>Select a complaint</h3>
+              <p class="panel-sub">Review details, record an approve/reject decision, or convert an approved complaint into a blank screening job.</p>
+            </div>
+          </div>
         </section>
 
-        <!-- ==================== VIEW 2: MANUAL SAMPLE ENTRY (Lab Worksheet) ==================== -->
-        <section class="view" id="view-entry" aria-labelledby="en-title">
+        <!-- ========== ADMIN: JOBS & OPERATORS ========== -->
+        <section class="view" id="view-adm-jobs" aria-labelledby="aj-title">
           <div class="page-head">
             <div>
-              <h1 class="page-title" id="en-title">Manual sample entry</h1>
-              <p class="page-desc">Laboratory measurement worksheet submitted directly to <code class="mono">POST /api/v1/screen</code>. Enter values in the units listed; no automatic unit conversion is performed.</p>
-            </div>
-            <div class="head-actions">
-              <button class="btn btn-secondary btn-sm" type="button" id="btn-load-demo">Load demo sample</button>
-              <button class="btn btn-ghost btn-sm" type="button" id="btn-clear-form">Clear form</button>
+              <span class="eyebrow">Admin management centre</span>
+              <h1 id="aj-title">Jobs &amp; operators</h1>
+              <p>Create blank operational jobs, provision laboratory operator accounts, manage assignments, and publish reviewed screening summaries.</p>
             </div>
           </div>
 
-          <div class="worksheet-shell">
-            <div class="preset-strip">
-              <span class="preset-caption">Reference records</span>
-              <div class="preset-tabs" id="preset-row" role="group" aria-label="Verified demo sample presets"></div>
-            </div>
-
-            <form id="entry-form" class="worksheet" novalidate>
-              <div class="ws-identity">
-                <div class="ws-field ws-field-id">
-                  <div class="ws-field-head">
-                    <label for="in-sample-id">Sample identifier</label>
-                    <span class="ws-unit">optional</span>
-                  </div>
-                  <input id="in-sample-id" name="sample_id" type="text" class="mono" placeholder="e.g. WQ-0113 or FIELD-104" autocomplete="off">
-                  <span class="ws-hint">Echoed in the screening report and saved to the active job when authenticated.</span>
-                </div>
-                <p class="ws-rule">Missing-value rule: at most one nullable parameter (<span class="mono">ph</span>, <span class="mono">Sulfate</span>, or <span class="mono">Trihalomethanes</span>) may be left blank per request.</p>
+          <div class="split-even">
+            <form id="adm-create-job-form" class="panel" novalidate>
+              <h3>Create blank operational job</h3>
+              <p class="panel-sub">Starts with zero samples, zero predictions, and no preloaded history.</p>
+              <div class="field" style="margin-top:14px;">
+                <label for="adm-job-name">Job name</label>
+                <input class="input" id="adm-job-name" type="text" maxlength="100" required placeholder="e.g. Ward 14 Borewell Audit">
               </div>
+              <div class="ws-actions">
+                <button class="btn" type="submit">Create blank job</button>
+                <p class="status-msg" id="adm-job-status"></p>
+              </div>
+            </form>
 
-              <div id="entry-groups"></div>
-
-              <div class="ws-footer">
-                <div class="ws-footer-actions">
-                  <button class="btn btn-primary btn-lg" type="submit" id="btn-analyse">Analyse Sample</button>
-                  <button class="btn btn-secondary btn-lg" type="button" id="btn-clear-bottom">Clear Form</button>
+            <form id="adm-create-op-form" class="panel" novalidate>
+              <h3>Create operator account</h3>
+              <p class="panel-sub">Operators cannot self-register publicly. Passwords must be 12–128 characters.</p>
+              <div class="form-grid" style="margin-top:14px;">
+                <div class="field">
+                  <label for="adm-op-id">Operator user ID</label>
+                  <input class="input mono" id="adm-op-id" type="text" autocapitalize="none" required placeholder="operator-two">
                 </div>
-                <span class="form-status" id="entry-status" role="status" aria-live="polite"></span>
+                <div class="field">
+                  <label for="adm-op-name">Display name</label>
+                  <input class="input" id="adm-op-name" type="text" placeholder="Lab Tech Name">
+                </div>
+                <div class="field wide">
+                  <label for="adm-op-pass">Initial password</label>
+                  <input class="input" id="adm-op-pass" type="password" required placeholder="Min. 12 characters">
+                </div>
+              </div>
+              <div class="ws-actions">
+                <button class="btn" type="submit">Create operator</button>
+                <p class="status-msg" id="adm-op-status"></p>
               </div>
             </form>
           </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h2>All jobs</h2>
+                <p class="panel-sub">Default Demo Job is explicitly labelled. Click <em>Manage / publish</em> to assign operators, inspect samples, or publish a village-safe summary.</p>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table id="adm-jobs-table">
+                <thead><tr><th>Job name</th><th>Scope</th><th>Assigned</th><th class="r">Samples</th><th>Summary</th><th class="r">Actions</th></tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div id="adm-job-inspector" class="panel" hidden></div>
+
+          <div class="panel">
+            <h2>User accounts</h2>
+            <p class="panel-sub">Disabling an account revokes active sessions immediately.</p>
+            <div class="table-wrap" style="margin-top:12px;">
+              <table id="adm-users-table">
+                <thead><tr><th>User ID</th><th>Role</th><th>Details</th><th>Status</th><th class="r">Action</th></tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
         </section>
 
-        <!-- ==================== VIEW 3: ANALYSIS RESULTS (Flagship Demo Screen) ==================== -->
-        <section class="view" id="view-results" aria-labelledby="res-title">
-          <div id="results-host" aria-live="polite">
-            <div class="empty-state">
-              <h1 id="res-title" class="page-title">Analysis results</h1>
-              <p>No live sample has been screened in this view yet. Enter measurements on the laboratory worksheet or load a reference record to inspect all four model outputs and relationship plots.</p>
-              <div class="head-actions">
-                <button class="btn btn-primary" type="button" id="empty-demo-btn">Run reference sample (WQ-0113)</button>
-                <button class="btn btn-secondary" type="button" data-goto="entry">Open manual entry</button>
+        <!-- ========== ADMIN: OPERATOR REQUESTS ========== -->
+        <section class="view" id="view-adm-requests" aria-labelledby="ar-title">
+          <div class="page-head">
+            <div>
+              <span class="eyebrow">Admin management centre</span>
+              <h1 id="ar-title">Operator requests</h1>
+              <p>Review job-linked escalations for additional lab testing, investigations, resources, or clarifications.</p>
+            </div>
+          </div>
+          <div class="tabs" id="adm-req-tabs">
+            <button class="tab" type="button" data-rq="" aria-pressed="true">All</button>
+            <button class="tab" type="button" data-rq="open" aria-pressed="false">Open</button>
+            <button class="tab" type="button" data-rq="in_review" aria-pressed="false">In review</button>
+            <button class="tab" type="button" data-rq="approved" aria-pressed="false">Approved</button>
+            <button class="tab" type="button" data-rq="resolved" aria-pressed="false">Resolved</button>
+            <button class="tab" type="button" data-rq="rejected" aria-pressed="false">Rejected</button>
+          </div>
+          <div class="table-wrap">
+            <table id="adm-req-table">
+              <thead><tr><th>ID / Job</th><th>Category</th><th>Request</th><th>Status</th><th class="r">Respond</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ========== OPERATOR: ASSIGNED JOBS ========== -->
+        <section class="view" id="view-op-jobs" aria-labelledby="oj-title">
+          <div class="page-head">
+            <div>
+              <span class="eyebrow">Operator workspace</span>
+              <h1 id="oj-title">Assigned jobs</h1>
+              <p>Open any assigned operational job or the separated Default Demo Job. Switching jobs clears previous sample state immediately.</p>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table id="op-jobs-table">
+              <thead><tr><th>Job name</th><th>Scope</th><th>Linked complaint</th><th class="r">Samples</th><th>Status</th><th class="r">Action</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ========== OPERATOR: OPERATIONAL REQUESTS ========== -->
+        <section class="view" id="view-op-requests" aria-labelledby="or-title">
+          <div class="page-head">
+            <div>
+              <span class="eyebrow">Operator workspace</span>
+              <h1 id="or-title">Requests to administrator</h1>
+              <p>Raise job-linked requests for additional laboratory testing, field investigation, resources, or clarifications.</p>
+            </div>
+          </div>
+          <div class="split">
+            <form id="op-req-form" class="panel" novalidate>
+              <h3>New job-linked request</h3>
+              <p class="panel-sub" id="op-req-job-note">Attached to the currently open job.</p>
+              <div class="field" style="margin-top:14px;">
+                <label for="op-req-cat">Category</label>
+                <select class="input" id="op-req-cat" required>
+                  <option value="additional_lab_testing">Additional laboratory testing</option>
+                  <option value="additional_investigation">Additional investigation</option>
+                  <option value="resource_requirement">Resource requirement</option>
+                  <option value="clarification">Clarification</option>
+                  <option value="other">Other</option>
+                </select>
+              </div>
+              <div class="field" style="margin-top:12px;">
+                <label for="op-req-title">Title</label>
+                <input class="input" id="op-req-title" type="text" maxlength="140" required placeholder="e.g. Request microbiological confirmation">
+              </div>
+              <div class="field" style="margin-top:12px;">
+                <label for="op-req-details">Details</label>
+                <textarea class="input" id="op-req-details" required placeholder="Explain the screening observation and support needed…"></textarea>
+              </div>
+              <div class="ws-actions">
+                <button class="btn" type="submit">Submit request</button>
+                <p class="status-msg" id="op-req-status"></p>
+              </div>
+            </form>
+            <div class="panel">
+              <h3>Submitted requests</h3>
+              <div class="table-wrap" style="margin-top:12px;">
+                <table id="op-req-table">
+                  <thead><tr><th>ID</th><th>Category / title</th><th>Status</th><th>Admin response</th></tr></thead>
+                  <tbody></tbody>
+                </table>
               </div>
             </div>
           </div>
         </section>
 
-        <!-- ==================== VIEW 4: DISAGREEMENTS ==================== -->
+        <!-- ========== CURRENT JOB / OVERVIEW ========== -->
+        <section class="view is-active" id="view-overview" aria-labelledby="ov-title">
+          <div id="ov-dynamic-host"></div>
+        </section>
+
+        <!-- ========== MANUAL SAMPLE ENTRY (3-column Muse Worksheet) ========== -->
+        <section class="view" id="view-entry" aria-labelledby="en-title">
+          <div class="page-head">
+            <div>
+              <span class="eyebrow" id="entry-eyebrow">Laboratory worksheet</span>
+              <h1 id="en-title">Manual sample entry</h1>
+              <p>Submit canonical water-quality measurements directly to <code class="mono">POST /api/v1/screen</code> in source units. No automatic unit conversion is performed.</p>
+            </div>
+            <div class="head-actions">
+              <button class="btn secondary small" type="button" id="btn-load-demo">Load demo sample</button>
+              <button class="btn secondary small" type="button" id="btn-clear-form">Clear form</button>
+            </div>
+          </div>
+
+          <div class="preset-row">
+            <span class="eyebrow" style="color:var(--muted);">Reference records (demo only)</span>
+            <div id="preset-row" style="display:flex;flex-wrap:wrap;gap:6px 16px;"></div>
+          </div>
+
+          <form id="entry-form" novalidate>
+            <div class="ws-top-row">
+              <div class="field">
+                <label for="in-sample-id">Sample ID (optional)</label>
+                <input class="input mono" id="in-sample-id" type="text" placeholder="e.g. FIELD-104" autocomplete="off">
+              </div>
+              <p class="muted" style="margin:0 0 8px;font-size:12.5px;">Leave unavailable measurements blank. When the saved evidence cannot support a reliable estimate, the result directs you to laboratory testing.</p>
+            </div>
+
+            <div class="worksheet" id="entry-groups"></div>
+
+            <div class="ws-actions">
+              <div class="head-actions">
+                <button class="btn lg" type="submit" id="btn-analyse">Analyse Sample</button>
+                <button class="btn secondary lg" type="button" id="btn-clear-bottom">Clear Form</button>
+              </div>
+              <p class="status-msg" id="entry-status" role="status" aria-live="polite"></p>
+            </div>
+          </form>
+        </section>
+
+        <!-- ========== ANALYSIS RESULTS (Deep River Hero + Readout Ledger) ========== -->
+        <section class="view" id="view-results" aria-labelledby="res-title">
+          <div id="results-host" aria-live="polite">
+            <div class="empty">
+              <div class="empty-mark">≈</div>
+              <div>
+                <h3 id="res-title">No sample analysed yet</h3>
+                <p>Enter water measurements on the laboratory worksheet or run a reference record in Demo mode to inspect all four model outputs and cohort context.</p>
+              </div>
+              <button class="btn" type="button" data-view="entry">Open manual entry</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========== BATCH CSV ========== -->
+        <section class="view" id="view-batch" aria-labelledby="bt-title">
+          <div class="page-head">
+            <div>
+              <span class="eyebrow">Batch screening</span>
+              <h1 id="bt-title">Batch CSV analysis</h1>
+              <p>Upload UTF-8 CSV data to <code class="mono">POST /api/v1/screen-csv</code> (up to 100 rows, 256 KiB). Results save strictly to the active job.</p>
+            </div>
+            <div class="head-actions">
+              <button class="btn secondary small" type="button" id="bt-template">Download template</button>
+              <button class="btn small" type="button" id="bt-demo">Run 12-sample demo CSV</button>
+            </div>
+          </div>
+
+          <div class="dropzone" id="bt-drop" tabindex="0" role="button" aria-label="Upload CSV file">
+            <h3>Drop a CSV file or select from device</h3>
+            <p>Required: <span class="mono">Hardness, Solids, Chloramines, Conductivity, Organic_carbon, Turbidity</span>. Nullable (max 1 blank/row): <span class="mono">ph, Sulfate, Trihalomethanes</span>. Optional: <span class="mono">sample_id</span>.</p>
+            <input type="file" id="bt-file" accept=".csv,text/csv" class="sr-only">
+          </div>
+          <p id="bt-status" class="status-msg" style="margin-top:10px;" role="status" aria-live="polite"></p>
+
+          <div id="bt-results" hidden>
+            <div class="ledger" id="bt-metrics" style="margin-top:28px;"></div>
+            <div class="panel">
+              <div class="panel-head">
+                <div>
+                  <h2>Screened batch records</h2>
+                  <p class="panel-sub">Select any valid row to inspect its full Analysis Results view.</p>
+                </div>
+                <div class="head-actions">
+                  <button class="btn secondary small" type="button" id="bt-explain">Explain batch</button>
+                  <button class="btn secondary small" type="button" id="bt-export">Export CSV</button>
+                </div>
+              </div>
+              <div class="tabs" id="bt-filter">
+                <button class="tab" type="button" data-bf="all" aria-pressed="true">All</button>
+                <button class="tab" type="button" data-bf="flagged" aria-pressed="false">Flagged</button>
+                <button class="tab" type="button" data-bf="disagree" aria-pressed="false">Disagree</button>
+                <button class="tab" type="button" data-bf="error" aria-pressed="false">Errors</button>
+              </div>
+              <div class="table-wrap">
+                <table id="bt-table">
+                  <thead>
+                    <tr><th>#</th><th>Sample ID</th><th>Signal</th><th class="r">pH est.</th><th class="r">Class-0</th><th class="r">Anomaly</th><th>Profile</th><th>Priority</th></tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========== DISAGREEMENTS (GLOBAL OFFLINE REFERENCE) ========== -->
         <section class="view" id="view-disagreements" aria-labelledby="dis-title">
           <div class="page-head">
             <div>
-              <h1 class="page-title" id="dis-title">Classification–anomaly disagreement analysis</h1>
-              <p class="page-desc">292 of 656 held-out records (44.5%) trigger one screening model without the other. Inspecting both independently guards against false reassurance.</p>
+              <span class="eyebrow">Global offline reference · n=656</span>
+              <h1 id="dis-title">Model disagreements</h1>
+              <p>292 of 656 held-out records (44.5%) trigger one screening model without the other. Inspecting both independently guards against false reassurance.</p>
             </div>
           </div>
-
-          <div class="disagree-stage">
-            <div class="disagree-matrix-pane">
-              <div class="block-head">
-                <div>
-                  <h2 class="block-title">Agreement matrix</h2>
-                  <p class="block-sub">Select a cell to filter the explorer below.</p>
-                </div>
-              </div>
-              <div class="matrix-grid" id="dis-matrix"></div>
-              <p class="inline-note">The Random Forest classifier learns historical <code class="mono">Potability = 0</code> label associations. Isolation Forest ignores labels and detects rare joint measurement patterns.</p>
+          <div class="banner">
+            <span><strong>Global evaluation dataset.</strong> Records below come from the offline holdout audit—not from an empty operational job.</span>
+            <span class="tag pending">OFFLINE AUDIT</span>
+          </div>
+          <div class="split-even">
+            <div class="panel">
+              <h3>Agreement matrix</h3>
+              <p class="panel-sub">Select a cell to filter the explorer.</p>
+              <div class="matrix-grid" id="dis-matrix" style="margin-top:16px;"></div>
             </div>
-
-            <div class="disagree-inspector">
-              <div class="block-head">
+            <div class="panel">
+              <div class="panel-head">
                 <div>
-                  <h2 class="block-title" id="dis-insp-title">Deviation inspector</h2>
-                  <p class="block-sub">Observed distance from training distribution (±σ).</p>
+                  <h3 id="dis-insp-title">Deviation inspector</h3>
+                  <p class="panel-sub">Observed distance from training distribution (±σ).</p>
                 </div>
-                <div class="head-actions" style="flex-wrap:nowrap;">
-                  <button class="btn btn-secondary btn-sm" type="button" id="dis-explain-btn" hidden>Explain disagreement</button>
-                  <button class="btn btn-primary btn-sm" type="button" id="dis-run-live" hidden>Analyse live</button>
+                <div class="head-actions">
+                  <button class="btn secondary small" type="button" id="dis-explain-btn" hidden>Explain disagreement</button>
+                  <button class="btn small" type="button" id="dis-run-live" hidden>Analyse live</button>
                 </div>
               </div>
-              <div id="dis-insp-meta" class="insp-meta"></div>
+              <div id="dis-insp-meta" style="margin-bottom:12px;"></div>
               <div class="chart-frame" id="dis-dev-chart"></div>
             </div>
           </div>
-
-          <section class="sheet-section">
-            <div class="block-head">
+          <div class="panel">
+            <div class="panel-head">
               <div>
-                <h2 class="block-title">Held-out sample explorer</h2>
-                <p class="block-sub">Sorted by normalized score divergence so the sharpest contradictions surface first.</p>
+                <h2>Held-out sample explorer</h2>
+                <p class="panel-sub">Sorted by normalized score divergence.</p>
               </div>
               <div class="head-actions">
-                <input class="search-input" id="dis-search" type="search" placeholder="Search sample ID (e.g. WQ-0113)" aria-label="Search sample ID">
-                <button class="btn btn-secondary btn-sm" type="button" id="dis-reset">All disagreements</button>
+                <input class="input" id="dis-search" type="search" style="min-width:220px;min-height:36px;" placeholder="Search ID (e.g. WQ-0113)">
+                <button class="btn secondary small" type="button" id="dis-reset">All disagreements</button>
               </div>
             </div>
-            <div class="table-wrap table-ruled">
-              <table class="tbl" id="dis-table">
+            <div class="table-wrap">
+              <table id="dis-table">
                 <thead>
-                  <tr>
-                    <th>Sample ID</th>
-                    <th>Category</th>
-                    <th class="r"><button class="sort-btn" type="button" data-sort="cs">Class-0 score</button></th>
-                    <th class="r"><button class="sort-btn" type="button" data-sort="as">Anomaly score</button></th>
-                    <th class="r"><button class="sort-btn" type="button" data-sort="gap">Divergence</button></th>
-                    <th>Profile</th>
-                    <th>Interpretation</th>
-                    <th class="r">Action</th>
-                  </tr>
+                  <tr><th>Sample ID</th><th>Category</th><th class="r">Class-0</th><th class="r">Anomaly</th><th class="r">Divergence</th><th>Profile</th><th class="r">Action</th></tr>
                 </thead>
                 <tbody></tbody>
               </table>
             </div>
-            <div class="pagination" id="dis-pagination"></div>
-          </section>
+            <div class="ws-actions" id="dis-pagination" style="font-size:12.5px;color:var(--muted);"></div>
+          </div>
         </section>
 
-        <!-- ==================== VIEW 5: MODEL ANALYTICS ==================== -->
+        <!-- ========== MODEL EVIDENCE (GLOBAL EVALUATION) ========== -->
         <section class="view" id="view-analytics" aria-labelledby="an-title">
           <div class="page-head">
             <div>
-              <h1 class="page-title" id="an-title">Model validation &amp; evaluation</h1>
-              <p class="page-desc">Genuine holdout and Phase 3 validation metrics from frozen artifacts. Weak signals are labelled candidly alongside reliable ranking metrics.</p>
+              <span class="eyebrow">Global offline model evaluation</span>
+              <h1 id="an-title">Model evidence</h1>
+              <p>Genuine holdout and Phase 3 validation evidence from frozen artifacts. Weak signals are labelled candidly alongside reliable ranking metrics.</p>
             </div>
-            <div class="tabs-inline" id="split-toggle" role="tablist" aria-label="Select evaluation split">
-              <button type="button" data-split="test" aria-pressed="true">Holdout test (n=656)</button>
-              <button type="button" data-split="validation" aria-pressed="false">Validation (n=655)</button>
+            <div class="tabs" id="split-toggle" style="margin:0;">
+              <button class="tab" type="button" data-split="test" aria-pressed="true">Holdout test (n=656)</button>
+              <button class="tab" type="button" data-split="validation" aria-pressed="false">Validation (n=655)</button>
             </div>
           </div>
 
-          <div class="split-two sheet-section">
-            <div>
-              <div class="block-head">
+          <div class="banner">
+            <span><strong>Not job-specific statistics.</strong> Metrics on this screen evaluate the trained models on the audited dataset splits. View <em>Current job</em> for live job counts.</span>
+            <span class="tag pending">GLOBAL EVALUATION</span>
+          </div>
+
+          <div class="split-even">
+            <div class="panel">
+              <div class="panel-head">
                 <div>
-                  <h2 class="block-title">Regression · target pH</h2>
-                  <p class="block-sub">Selected: Ridge (lowest validation MAE). Residual escalation is disabled.</p>
+                  <h2>Regression · pH target</h2>
+                  <p class="panel-sub">Selected: Ridge. Residual escalation disabled due to weak signal (test R² 0.007).</p>
                 </div>
-                <span class="mono meta-note" id="reg-n-tag">n = 548</span>
+                <span class="mono muted" id="reg-n-tag">n = 548</span>
               </div>
-              <div class="table-wrap table-ruled">
-                <table class="tbl tbl-compact" id="reg-table">
-                  <thead>
-                    <tr><th>Model</th><th class="r">MAE</th><th class="r">RMSE</th><th class="r">R²</th></tr>
-                  </thead>
+              <div class="table-wrap">
+                <table id="reg-table">
+                  <thead><tr><th>Model</th><th class="r">MAE</th><th class="r">RMSE</th><th class="r">R²</th></tr></thead>
                   <tbody></tbody>
                 </table>
               </div>
               <div class="chart-frame" id="reg-bar-chart" style="margin-top:16px;"></div>
-              <p class="caution-note">Weak signal: across all five Phase 3 candidates, no model outperformed the median baseline meaningfully. Holdout pH R² is <span class="mono">0.007</span>.</p>
             </div>
-
-            <div>
-              <div class="block-head">
-                <div>
-                  <h2 class="block-title">Observed vs. predicted pH (test)</h2>
-                  <p class="block-sub">All 548 test records with measured pH plotted against Ridge estimates.</p>
-                </div>
-              </div>
-              <div class="chart-frame" id="reg-scatter"></div>
+            <div class="panel">
+              <h2>Observed vs. predicted pH</h2>
+              <p class="panel-sub">548 test records with measured pH against Ridge estimates.</p>
+              <div class="chart-frame" id="reg-scatter" style="margin-top:16px;"></div>
               <div class="chart-legend">
-                <span><i class="dot-sq" style="background:#087F73"></i>Ridge estimate</span>
-                <span><i class="line-sq" style="background:#142823"></i>Ideal y = x</span>
-                <span><i class="line-sq" style="background:#B7791F"></i>Median (7.03)</span>
+                <span><i class="dot-sq" style="background:#16776b"></i>Ridge estimate</span>
+                <span><i class="line-sq" style="background:#10201c"></i>Ideal y = x</span>
+                <span><i class="line-sq" style="background:#b85c38"></i>Median (7.03)</span>
               </div>
             </div>
           </div>
 
-          <div class="split-two sheet-section">
-            <div>
-              <div class="block-head">
-                <div>
-                  <h2 class="block-title">Classification · class-0 review detection</h2>
-                  <p class="block-sub">Selected: Random Forest (40% validation review cap; cutoff <span class="mono">0.655</span>). Score is a class-0 review score, not calibrated probability.</p>
-                </div>
-              </div>
-              <div class="table-wrap table-ruled">
-                <table class="tbl tbl-compact" id="cls-table">
-                  <thead>
-                    <tr><th>Model</th><th class="r">Precision</th><th class="r">Recall</th><th class="r">F1</th><th class="r">AP</th><th class="r">ROC-AUC</th></tr>
-                  </thead>
+          <div class="split-even">
+            <div class="panel">
+              <h2>Classification · class-0 review</h2>
+              <p class="panel-sub">Selected: Random Forest (40% validation cap; cutoff <span class="mono">0.655</span>). Score is a class-0 review score, not calibrated probability.</p>
+              <div class="table-wrap" style="margin-top:14px;">
+                <table id="cls-table">
+                  <thead><tr><th>Model</th><th class="r">Precision</th><th class="r">Recall</th><th class="r">F1</th><th class="r">AP</th><th class="r">AUC</th></tr></thead>
                   <tbody></tbody>
                 </table>
               </div>
             </div>
-
-            <div>
-              <div class="block-head">
+            <div class="panel">
+              <div class="panel-head">
                 <div>
-                  <h2 class="block-title">Confusion matrix (labels 0 / 1)</h2>
-                  <p class="block-sub">Actual dataset labels (rows) vs. screening flag (columns).</p>
+                  <h2>Confusion matrix</h2>
+                  <p class="panel-sub">Actual dataset labels vs. screening flag.</p>
                 </div>
-                <div class="tabs-inline" id="cm-toggle" role="tablist" aria-label="Confusion matrix model">
-                  <button type="button" data-cm="random_forest" aria-pressed="true">RF</button>
-                  <button type="button" data-cm="logistic" aria-pressed="false">Logistic</button>
-                  <button type="button" data-cm="prior" aria-pressed="false">Prior</button>
+                <div class="tabs" id="cm-toggle" style="margin:0;">
+                  <button class="tab" type="button" data-cm="random_forest" aria-pressed="true">RF</button>
+                  <button class="tab" type="button" data-cm="logistic" aria-pressed="false">Logistic</button>
+                  <button class="tab" type="button" data-cm="prior" aria-pressed="false">Prior</button>
                 </div>
               </div>
               <div id="cm-host"></div>
             </div>
           </div>
 
-          <div class="split-two sheet-section">
-            <div>
-              <div class="block-head">
-                <div>
-                  <h2 class="block-title">Phase 3 · 7-classifier comparison (40% cap)</h2>
-                  <p class="block-sub">Incumbent Random Forest retained because no challenger met registered validation gain rules.</p>
-                </div>
-              </div>
-              <div class="table-wrap table-ruled">
-                <table class="tbl tbl-compact" id="p3-cls-table">
-                  <thead>
-                    <tr><th>Candidate</th><th class="r">Precision</th><th class="r">Recall</th><th class="r">AP</th></tr>
-                  </thead>
+          <div class="split-even">
+            <div class="panel">
+              <h3>Phase 3 · 7-classifier comparison (40% cap)</h3>
+              <p class="panel-sub">Incumbent Random Forest retained under registered gain rules.</p>
+              <div class="table-wrap" style="margin-top:12px;">
+                <table id="p3-cls-table">
+                  <thead><tr><th>Candidate</th><th class="r">Precision</th><th class="r">Recall</th><th class="r">AP</th></tr></thead>
                   <tbody></tbody>
                 </table>
               </div>
             </div>
-
-            <div>
-              <div class="block-head">
-                <div>
-                  <h2 class="block-title">Review-budget sensitivity (incumbent RF)</h2>
-                  <p class="block-sub">Precision and class-0 recall trade-off across validation review caps.</p>
-                </div>
-              </div>
-              <div class="table-wrap table-ruled">
-                <table class="tbl tbl-compact" id="p3-budget-table">
-                  <thead>
-                    <tr><th>Cap</th><th class="r">Cutoff</th><th class="r">Precision</th><th class="r">Recall</th><th class="r">F1</th></tr>
-                  </thead>
+            <div class="panel">
+              <h3>Review-budget sensitivity (incumbent RF)</h3>
+              <p class="panel-sub">Precision and class-0 recall trade-off across workload caps.</p>
+              <div class="table-wrap" style="margin-top:12px;">
+                <table id="p3-budget-table">
+                  <thead><tr><th>Cap</th><th class="r">Cutoff</th><th class="r">Precision</th><th class="r">Recall</th><th class="r">F1</th></tr></thead>
                   <tbody></tbody>
                 </table>
               </div>
             </div>
           </div>
 
-          <section class="sheet-section">
-            <div class="split-two">
+          <div class="panel">
+            <div class="split-even">
               <div>
-                <div class="block-head">
+                <div class="panel-head">
                   <div>
-                    <h2 class="block-title">Silhouette &amp; seed stability (k = 2..6)</h2>
-                    <p class="block-sub">Low silhouette (~0.074) reflects overlapping chemical distributions.</p>
+                    <h3>Silhouette &amp; stability (k = 2..6)</h3>
+                    <p class="panel-sub">Low silhouette (~0.074) reflects overlapping chemical distributions.</p>
                   </div>
-                  <span class="mono meta-note" id="clu-sil-tag">Test 0.075</span>
+                  <span class="mono muted" id="clu-sil-tag">Test 0.075</span>
                 </div>
                 <div class="chart-frame" id="clu-k-chart"></div>
                 <div class="chart-legend">
-                  <span><i class="dot-sq" style="background:#087F73"></i>Validation silhouette</span>
-                  <span><i class="dot-sq" style="background:#3F5B58"></i>Alternate-seed ARI</span>
+                  <span><i class="dot-sq" style="background:#16776b"></i>Validation silhouette</span>
+                  <span><i class="dot-sq" style="background:#b85c38"></i>Alternate-seed ARI</span>
                 </div>
               </div>
-
               <div>
-                <div class="block-head">
+                <div class="panel-head">
                   <div>
-                    <h2 class="block-title">Cluster feature space (test set)</h2>
-                    <p class="block-sub">Descriptive K-Means groupings only; no cluster carries a safety rating.</p>
+                    <h3>Cluster feature space</h3>
+                    <p class="panel-sub">Descriptive K-Means groupings only; no safety rating.</p>
                   </div>
-                  <div class="tabs-inline" id="clu-axis-toggle" role="tablist" aria-label="Cluster scatter axes">
-                    <button type="button" data-ax="solids_sulfate" aria-pressed="true">Solids × Sulfate</button>
-                    <button type="button" data-ax="solids_ph" aria-pressed="false">Solids × pH</button>
-                    <button type="button" data-ax="cond_hard" aria-pressed="false">Cond. × Hard.</button>
+                  <div class="tabs" id="clu-axis-toggle" style="margin:0;">
+                    <button class="tab" type="button" data-ax="solids_sulfate" aria-pressed="true">Solids × SO₄</button>
+                    <button class="tab" type="button" data-ax="solids_ph" aria-pressed="false">Solids × pH</button>
+                    <button class="tab" type="button" data-ax="cond_hard" aria-pressed="false">Cond × Hard</button>
                   </div>
                 </div>
                 <div class="chart-frame" id="clu-scatter"></div>
                 <div class="chart-legend" id="clu-legend"></div>
               </div>
             </div>
-
             <figure class="pca-figure">
               <img src="/validation_profiles.png" alt="Validation water profiles projected into train-fitted PC1 and PC2 comparing production K-Means and robust-scaled K-Means">
               <figcaption>Validation water profiles in train-fitted PCA space (PC1 + PC2 explain 26.5% of variance). Production StandardScaler K-Means (ARI 0.765, sil. 0.074) vs. RobustScaler K-Means (ARI 0.899, std-space sil. 0.068). Descriptive only.</figcaption>
             </figure>
-          </section>
-        </section>
-
-        <!-- ==================== VIEW 6: BATCH CSV ==================== -->
-        <section class="view" id="view-batch" aria-labelledby="bt-title">
-          <div class="page-head">
-            <div>
-              <h1 class="page-title" id="bt-title">Batch CSV analysis</h1>
-              <p class="page-desc">Upload UTF-8 CSV data to <code class="mono">POST /api/v1/screen-csv</code> (up to 100 rows, 256 KiB). Valid and invalid rows are returned in source order.</p>
-            </div>
-            <div class="head-actions">
-              <button class="btn btn-secondary btn-sm" type="button" id="bt-template">Download template</button>
-              <button class="btn btn-primary btn-sm" type="button" id="bt-demo">Run 12-sample demo CSV</button>
-            </div>
           </div>
-
-          <div class="dropzone" id="bt-drop" tabindex="0" role="button" aria-label="Upload CSV file">
-            <strong>Drop a CSV file here or select from device</strong>
-            <p>Required: <span class="mono">Hardness, Solids, Chloramines, Conductivity, Organic_carbon, Turbidity</span>. Nullable (max 1 blank/row): <span class="mono">ph, Sulfate, Trihalomethanes</span>. Optional: <span class="mono">sample_id</span>.</p>
-            <input type="file" id="bt-file" accept=".csv,text/csv" class="sr-only">
-          </div>
-          <p id="bt-status" class="form-status" style="margin:10px 0 0;" role="status" aria-live="polite"></p>
-
-          <div id="bt-results" hidden>
-            <div class="ledger-strip" id="bt-metrics" style="margin-top:24px;"></div>
-
-            <section class="sheet-section">
-              <div class="block-head">
-                <div>
-                  <h2 class="block-title">Screened batch records</h2>
-                  <p class="block-sub">Select any valid row to open its full Analysis Results view.</p>
-                </div>
-                <div class="head-actions">
-                  <div class="tabs-inline" id="bt-filter" role="tablist" aria-label="Filter batch rows">
-                    <button type="button" data-bf="all" aria-pressed="true">All</button>
-                    <button type="button" data-bf="flagged" aria-pressed="false">Flagged</button>
-                    <button type="button" data-bf="disagree" aria-pressed="false">Disagree</button>
-                    <button type="button" data-bf="error" aria-pressed="false">Errors</button>
-                  </div>
-                  <button class="btn btn-secondary btn-sm" type="button" id="bt-explain">Explain batch</button>
-                  <button class="btn btn-secondary btn-sm" type="button" id="bt-export">Export CSV</button>
-                </div>
-              </div>
-              <div class="table-wrap table-ruled">
-                <table class="tbl" id="bt-table">
-                  <thead>
-                    <tr>
-                      <th>#</th>
-                      <th>Sample ID</th>
-                      <th>Signal</th>
-                      <th class="r">pH est.</th>
-                      <th class="r">Class-0</th>
-                      <th class="r">Anomaly</th>
-                      <th>Profile</th>
-                      <th>Priority</th>
-                    </tr>
-                  </thead>
-                  <tbody></tbody>
-                </table>
-              </div>
-            </section>
-          </div>
-        </section>
-
-        <!-- ==================== VIEW 7: ADMIN (authenticated admin only) ==================== -->
-        <section class="view" id="view-admin" aria-labelledby="adm-title">
-          <div class="page-head">
-            <div>
-              <h1 class="page-title" id="adm-title">Job administration</h1>
-              <p class="page-desc">Create isolated screening jobs, assign operator access, and inspect saved activity within the active job.</p>
-            </div>
-            <div class="head-actions">
-              <button class="btn btn-secondary btn-sm" type="button" id="adm-refresh-history">Refresh activity</button>
-              <button class="btn btn-primary btn-sm" type="button" id="adm-export-json">Export job JSON</button>
-            </div>
-          </div>
-
-          <div class="admin-forms sheet-section">
-            <form id="adm-create-form" class="admin-inline-form" novalidate>
-              <div class="p-field" style="flex:1;margin:0;">
-                <label for="adm-job-name">New job name</label>
-                <input id="adm-job-name" name="name" type="text" maxlength="100" required placeholder="e.g. Zone B Municipal Audit">
-              </div>
-              <button class="btn btn-primary" type="submit">Create job</button>
-            </form>
-
-            <form id="adm-assign-form" class="admin-inline-form" novalidate>
-              <div class="p-field" style="flex:1.2;margin:0;">
-                <label for="adm-assign-job">Job ID</label>
-                <input id="adm-assign-job" name="job_id" type="text" class="mono" required placeholder="Paste Job ID">
-              </div>
-              <div class="p-field" style="flex:1;margin:0;">
-                <label for="adm-assign-user">Operator user ID</label>
-                <input id="adm-assign-user" name="user_id" type="text" autocapitalize="none" required placeholder="operator-one">
-              </div>
-              <button class="btn btn-secondary" type="submit">Assign user</button>
-            </form>
-            <p class="portal-status" id="adm-status" role="status" aria-live="polite"></p>
-          </div>
-
-          <section class="sheet-section">
-            <div class="block-head">
-              <div>
-                <h2 class="block-title">Jobs managed in this session</h2>
-                <p class="block-sub">The backend keeps authorization checks per Job ID without exposing a global job listing endpoint. Created and opened jobs appear here for quick switching and assignment.</p>
-              </div>
-            </div>
-            <div class="table-wrap table-ruled">
-              <table class="tbl tbl-compact" id="adm-jobs-table">
-                <thead>
-                  <tr><th>Job name</th><th>Job ID</th><th>Assigned operators (session)</th><th class="r">Actions</th></tr>
-                </thead>
-                <tbody></tbody>
-              </table>
-            </div>
-          </section>
-
-          <section class="sheet-section">
-            <div class="block-head">
-              <div>
-                <h2 class="block-title">Active job sample &amp; Analyst activity</h2>
-                <p class="block-sub" id="adm-history-sub">Saved screening records and AI Analyst requests for the current job.</p>
-              </div>
-            </div>
-            <div class="split-two">
-              <div>
-                <h3 class="sub-label">Saved samples</h3>
-                <div class="table-wrap table-ruled">
-                  <table class="tbl tbl-compact" id="adm-samples-table">
-                    <thead>
-                      <tr><th>Sample ID</th><th>Operator</th><th>Signal</th><th class="r">Time</th></tr>
-                    </thead>
-                    <tbody></tbody>
-                  </table>
-                </div>
-              </div>
-              <div>
-                <h3 class="sub-label">Analyst requests</h3>
-                <div class="table-wrap table-ruled">
-                  <table class="tbl tbl-compact" id="adm-analyst-table">
-                    <thead>
-                      <tr><th>Mode</th><th>Operator</th><th>Source</th><th class="r">Time</th></tr>
-                    </thead>
-                    <tbody></tbody>
-                  </table>
-                </div>
-              </div>
-            </div>
-          </section>
         </section>
       </main>
 
       <footer class="site-footer">
-        <span>JalRakshak — Screening prototype only. Cannot certify drinking water.</span>
+        <span>JalRakshak — Screening prototype only. Confirm findings with appropriate laboratory testing. This tool cannot certify drinking water.</span>
         <span class="mono">Same-origin API</span>
       </footer>
     </div>
   </div>
 
   <div class="chart-tooltip" id="chart-tooltip" role="tooltip" aria-hidden="true"></div>
+  <div id="toast-root" aria-live="polite"></div>
 
-  <!-- JalRakshak Contextual AI Analyst Drawer -->
-  <div class="analyst-backdrop" id="analyst-backdrop" aria-hidden="true"></div>
-  <aside class="analyst-drawer" id="analyst-drawer" role="dialog" aria-modal="false" aria-labelledby="analyst-heading" aria-hidden="true">
-    <div class="analyst-head">
+  <!-- ==================== AI ANALYST DRAWER (Muse Editorial Sheet) ==================== -->
+  <div class="drawer-backdrop" id="analyst-backdrop" aria-hidden="true"></div>
+  <aside class="drawer" id="analyst-drawer" role="dialog" aria-modal="false" aria-labelledby="analyst-heading" aria-hidden="true">
+    <div class="drawer-head">
       <div>
-        <h2 class="analyst-title" id="analyst-heading">AI Analyst</h2>
-        <p class="analyst-subtitle">
-          <span class="status-dot" id="analyst-mode-dot" aria-hidden="true"></span>
-          <span id="analyst-mode-text">Evidence briefing · same-origin</span>
-        </p>
+        <span class="eyebrow">Grounded evidence briefing</span>
+        <h2 id="analyst-heading">AI Analyst</h2>
+        <span class="tag" id="analyst-mode-tag">BACKEND EVIDENCE ONLY</span>
       </div>
-      <button class="analyst-close" type="button" id="analyst-close-btn" aria-label="Close AI Analyst">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-          <path d="M18 6 6 18M6 6l12 12"/>
-        </svg>
-      </button>
+      <button class="icon-btn" type="button" id="analyst-close-btn" aria-label="Close AI Analyst">✕</button>
     </div>
 
-    <div class="analyst-ctx" id="analyst-ctx"></div>
+    <div class="drawer-body" id="analyst-scroll">
+      <div class="analyst-context" id="analyst-ctx"></div>
+      <div class="chips" id="analyst-action-chips"></div>
+      <div id="analyst-stream" aria-live="polite"></div>
+    </div>
 
-    <div class="analyst-stream" id="analyst-stream" aria-live="polite"></div>
-
-    <form class="analyst-compose" id="analyst-form">
-      <div class="analyst-suggest" id="analyst-suggest" aria-label="Suggested questions"></div>
-      <div class="compose-row">
-        <textarea class="compose-input" id="analyst-input" rows="1" placeholder="Ask about this sample’s signals, deviations, or lab follow-up…" aria-label="Ask the AI Analyst a question"></textarea>
-        <button class="btn btn-primary" type="submit" id="analyst-send-btn">Send</button>
+    <form class="drawer-foot" id="analyst-form">
+      <div class="chips" id="analyst-suggest" style="margin:0 0 10px;"></div>
+      <div class="ask-row">
+        <input class="input" id="analyst-input" type="text" placeholder="Ask about this sample…" aria-label="Ask the AI Analyst a question">
+        <button class="btn" type="submit" id="analyst-send-btn">Ask</button>
       </div>
-      <div class="compose-foot">
-        <span>Routed via backend API only</span>
-        <button class="btn btn-link" type="button" id="analyst-clear-btn">Clear thread</button>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:11px;color:var(--muted);">
+        <span>Server-routed only · never calls Gemini from browser</span>
+        <button class="text-btn" type="button" id="analyst-clear-btn" style="font-size:11px;">Clear thread</button>
       </div>
     </form>
   </aside>

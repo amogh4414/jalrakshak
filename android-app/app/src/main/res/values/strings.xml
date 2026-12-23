@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">JalRakshak</string>
+    <string name="screening_disclaimer">Screening prototype only. Confirm findings with appropriate laboratory testing. This tool cannot certify drinking water.</string>
+</resources>

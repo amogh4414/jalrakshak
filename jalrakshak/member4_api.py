@@ -5,6 +5,7 @@ import json
 import logging
 import math
 from contextlib import asynccontextmanager
+from typing import Literal
 
 import joblib
 import numpy as np
@@ -19,6 +20,8 @@ from starlette.formparsers import MultiPartException, MultiPartParser
 
 from .analyst_api import attach_analyst, read_evaluation
 from .gemini_analyst import GeminiAnalyst
+from .missing_measurements import load_estimators, measurement_evidence
+from .regional_profile import load_regional, regional_profile
 from .schema import FEATURES, LIMITATION, NULLABLE, PH_FEATURES
 from .training import ARTIFACTS, ROOT
 
@@ -55,7 +58,7 @@ def load_models(directory):
     return models
 
 
-def validate(payload):
+def validate(payload, allow_unavailable=False):
     if not isinstance(payload, dict):
         raise HTTPException(422, [{"field": "body", "message": "Expected a JSON object."}])
     errors = [{"field": key, "message": "Unknown field."}
@@ -66,7 +69,7 @@ def validate(payload):
     missing = [field for field, value in sample.items() if value is None]
     for field, value in sample.items():
         if value is None:
-            if field not in NULLABLE or len(missing) > 1:
+            if not allow_unavailable and (field not in NULLABLE or len(missing) > 1):
                 errors.append({"field": field, "message": "Provide this measurement. At most one supported field may be blank."})
             continue
         try:
@@ -125,7 +128,19 @@ def profile(model, meta, frame, sample):
 PREDICTORS = {"regression": regress, "classification": classify, "anomaly": detect, "cluster": profile}
 
 
-def screen(models, sample_id, sample, missing):
+def screen(models, sample_id, sample, missing, estimation=None):
+    evidence = measurement_evidence(sample, missing, *estimation) if estimation is not None else None
+    if evidence and evidence["status"] == "insufficient":
+        message = evidence["message"]
+        return {
+            "sample_id": sample_id, "schema_version": "1", "status": "partial",
+            **{name: {**dict.fromkeys(fields), "status": "unavailable", "reason": message,
+                      "artifact_version": None} for name, fields in RESULT_FIELDS.items()},
+            "measurement_evidence": evidence,
+            "summary": {"action": message, "priority": "verify_measurements", "reasons": [],
+                        "data_quality_flags": ["Unavailable: " + ", ".join(missing)], "limitation": LIMITATION},
+        }
+    model_sample = {**sample, **{name: detail["value"] for name, detail in evidence["estimated"].items()}} if evidence else sample
     results, flags, reasons = {}, [], []
     outside = set()
     for name, fields in RESULT_FIELDS.items():
@@ -138,7 +153,7 @@ def screen(models, sample_id, sample, missing):
             for key, (lower, upper) in meta["training_ranges"].items():
                 if sample[key] is not None and not lower <= sample[key] <= upper:
                     outside.add(key)
-            frame = pd.DataFrame([[np.nan if sample[key] is None else sample[key] for key in columns]],
+            frame = pd.DataFrame([[np.nan if model_sample[key] is None else model_sample[key] for key in columns]],
                                  columns=columns, dtype=float)
             try:
                 result.update(PREDICTORS[name](model, meta, frame, sample))
@@ -149,7 +164,8 @@ def screen(models, sample_id, sample, missing):
         results[name] = {**result, "status": status, "reason": reason, "artifact_version": version}
 
     for key in missing:
-        flags.append(f"{key} is missing; models that use it apply their training median.")
+        flags.append(f"{key} is estimated; verify this value by laboratory testing." if evidence else
+                     f"{key} is missing; models that use it apply their training median.")
     for key in sorted(outside):
         flags.append(f"{key} is outside the observed training range. Verify its value and units.")
     classification_flag = results["classification"]["dataset_label"] == 0
@@ -182,20 +198,29 @@ def screen(models, sample_id, sample, missing):
     else:
         priority = "no_model_flag"
         action = "No model flag in this screen."
-    return {"sample_id": sample_id, "schema_version": "1", "status": "complete" if ready == len(results) else "partial",
-            **results, "summary": {"action": action, "priority": priority, "reasons": reasons,
+    screening_status = "complete" if ready == len(results) and not (evidence and missing) else "partial"
+    return {"sample_id": sample_id, "schema_version": "1", "status": screening_status,
+            **results, **({"measurement_evidence": evidence} if evidence else {}), "summary": {"action": action, "priority": priority, "reasons": reasons,
                                    "data_quality_flags": flags, "limitation": LIMITATION}}
 
 
-def screen_csv(models, body):
+def screen_with_context(models, sample_id, sample, missing, estimation, region, regional_model):
+    result = screen(models, sample_id, sample, missing, estimation)
+    if region == "karnataka":
+        result["groundwater_profile"] = regional_profile(regional_model, sample)
+    return result
+
+
+def screen_csv(models, body, estimation=None, region=None, regional_model=None):
     if not models:
         raise HTTPException(503, "No screening component is available.")
     try:
         reader = csv.DictReader(io.StringIO(body.decode("utf-8-sig"), newline=""), strict=True)
         headers = reader.fieldnames or []
-        required = set(FEATURES) - NULLABLE
+        required = set(FEATURES) - NULLABLE if estimation is None else set()
         allowed = {*FEATURES, "sample_id"}
-        if len(headers) != len(set(headers)) or set(headers) - allowed or required - set(headers):
+        if (len(headers) != len(set(headers)) or set(headers) - allowed or required - set(headers)
+                or not set(headers).intersection(FEATURES)):
             raise HTTPException(422, [{"field": "csv", "message": "Use unique canonical measurement headers and optional sample_id."}])
         rows = list(reader)
     except (UnicodeError, csv.Error):
@@ -216,8 +241,8 @@ def screen_csv(models, body):
             except ValueError:
                 fields[key] = value
         try:
-            sample, missing = validate(fields)
-            result = screen(models, sample_id, sample, missing)
+            sample, missing = validate(fields, estimation is not None)
+            result = screen_with_context(models, sample_id, sample, missing, estimation, region, regional_model)
             results.append({"record": record, "sample_id": sample_id, "measurements": sample,
                             "result": result, "errors": []})
         except HTTPException as error:
@@ -233,6 +258,9 @@ def create_app(artifact_dir=ARTIFACTS, workspace=None):
         if workspace is not None:
             await run_in_threadpool(workspace.store.initialize)
         app.state.models = load_models(artifact_dir)
+        app.state.regional_model = load_regional(artifact_dir)
+        split_ids = {meta["split_id"] for _, meta in app.state.models.values()}
+        app.state.measurement_estimators = load_estimators(artifact_dir / "missing-estimation", split_ids)
         if workspace is not None and hasattr(workspace, "seed_demo_job"):
             await run_in_threadpool(workspace.seed_demo_job, app.state.models)
         app.state.analyst_metrics = read_evaluation()
@@ -255,7 +283,8 @@ def create_app(artifact_dir=ARTIFACTS, workspace=None):
         return {"status": state, "components": components, "limitation": LIMITATION}
 
     @app.post("/api/v1/screen")
-    async def analyze(request: Request):
+    async def analyze(request: Request, missing_policy: Literal["legacy", "validated"] = "legacy",
+                      groundwater_profile: Literal["karnataka"] | None = None):
         content = bytearray()
         async for chunk in request.stream():
             if len(content) + len(chunk) > 4096:
@@ -265,8 +294,10 @@ def create_app(artifact_dir=ARTIFACTS, workspace=None):
             payload = json.loads(content)
         except (ValueError, UnicodeError):
             raise HTTPException(422, [{"field": "body", "message": "Expected valid JSON."}]) from None
-        sample, missing = validate(payload)
-        result = await run_in_threadpool(screen, request.app.state.models, payload.get("sample_id"), sample, missing)
+        estimation = request.app.state.measurement_estimators if missing_policy == "validated" else None
+        sample, missing = validate(payload, estimation is not None)
+        result = await run_in_threadpool(screen_with_context, request.app.state.models, payload.get("sample_id"),
+                                         sample, missing, estimation, groundwater_profile, request.app.state.regional_model)
         if workspace:
             await run_in_threadpool(workspace.store.save_samples, request.state.job["id"],
                                     request.state.identity["id"], [(sample, result)])
@@ -279,7 +310,8 @@ def create_app(artifact_dir=ARTIFACTS, workspace=None):
         }}}}},
     )
     @app.post("/api/v1/screen-csv")
-    async def analyze_csv(request: Request):
+    async def analyze_csv(request: Request, missing_policy: Literal["legacy", "validated"] = "legacy",
+                          groundwater_profile: Literal["karnataka"] | None = None):
         multipart = request.url.path.rstrip("/").endswith("/upload")
         media_type = request.headers.get("content-type", "").split(";", 1)[0].strip().lower()
         expected = "multipart/form-data" if multipart else "text/csv"
@@ -307,7 +339,9 @@ def create_app(artifact_dir=ARTIFACTS, workspace=None):
                     raise HTTPException(413, "Maximum CSV file size is 256 KiB.")
             finally:
                 await form.close()
-        result = await run_in_threadpool(screen_csv, request.app.state.models, bytes(content))
+        estimation = request.app.state.measurement_estimators if missing_policy == "validated" else None
+        result = await run_in_threadpool(screen_csv, request.app.state.models, bytes(content), estimation,
+                                         groundwater_profile, request.app.state.regional_model)
         if workspace:
             pairs = [(row["measurements"], row["result"]) for row in result["rows"] if row["result"] is not None]
             await run_in_threadpool(workspace.store.save_samples, request.state.job["id"],

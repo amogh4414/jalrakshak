@@ -1,51 +1,42 @@
-# JalRakshak Frontend Status — v3 Editorial Scientific Redesign
+# JalRakshak Frontend Status — v4 Editorial Multi-Role Platform
 
 Updated: 2026-12-23
-Scope: `frontend/` and `handoff/` only. Backend Python modules, ML artifacts, training scripts, and `evaluation/` files were untouched.
+Scope: Primary `frontend/` (+ single `"/hero-river.webp"` allowlist entry in `public_app.py`) and `handoff/`. `muse-frontend/` was inspected read-only and never modified.
 
-## Design Direction & Token System
-Aesthetic: Editorial scientific minimalism combined with an industrial laboratory control system.
-- Background `#F5F7F6`, surface `#FFFFFF`, primary text `#142823`, secondary text `#62746C`, accent `#087F73`, dark navigation `#102D28`, borders `#DCE5E0`, warning `#B7791F`, critical `#C34444`.
-- Typography: `Manrope` (headings/UI), `DM Sans` (body/tables/forms), `IBM Plex Mono` (measurements, IDs, scores) with offline-safe system fallbacks and `tabular-nums`.
-- 4px spacing scale, 6–10px radii, 1px hairline borders, minimal shadows, zero pastel pill spam, zero icon-per-label clutter.
+## Design Benchmark Adoption (from `muse-frontend`)
+Adopted Muse's editorial environmental-intelligence design system directly and connected **every role and screen to live SQLite-backed backend APIs** (no browser-local prototype stubs):
+- **Palette:** Warm archival paper (`#f4f1e9`, `#ece7da`, `#fbfaf6`), deep river forest (`#0b3b36`, `#0e4d45`), mineral teal (`#16776b`), terracotta clay (`#b85c38`), amber (`#a66a12`), crimson (`#a83a32`), crisp ink rules (`#10201c`, `#d8d2c4`).
+- **Typography:** `Fraunces` (display serif with italic hero emphasis & tabular serif numerals), `Inter` (body/UI), `IBM Plex Mono` (eyebrows, measurements, IDs, status tags), with offline-safe system fallbacks.
+- **Visual System:** Hairline ledgers instead of repetitive card grids, sharp `2px` editorial radii, full-bleed misty river hero & sticky auth split (`hero-river.webp`), smooth cubic-bezier entrance transitions, pulsing pending-verification orbit, animated axis/SVG charts, toast feedback, and `prefers-reduced-motion` support.
 
-## Completed Screens
-1. **Login (`#portal-login`, `public_app:app` only):** Split composition with inline-encoded 19 KB WebP macro water-surface photograph (`#102D28` pine-teal ripples) so it loads with zero 401 requests or offline failures against `public_app.py`'s `PUBLIC` allowlist, paired with a clean credential form.
-2. **Job Entry (`#portal-job`, `public_app:app` only):** Operational entrance for pasting an assigned Job ID, reopening session-recent jobs, and (admin only) creating a new job directly.
-3. **Application Shell:** Compact `224px` (`196px` at `<=1140px`) `#102D28` vertical sidebar with persistent active job, account controls, API readiness dot, and slide-over mobile drawer at `<=900px`. Prominent screening-only notice containing `"cannot certify drinking water"` remains visible across all views.
-4. **Overview (`#view-overview`):** Hairline-divided summary ledger strip (replaces 4-card KPI grid), wide 656-point Classification × Anomaly decision space scatter plot with border-left signal breakdown rail, and prioritized laboratory follow-up queue table with reference records (`WQ-0047`, `WQ-0113`).
-5. **Manual Sample Entry (`#view-entry`):** Laboratory worksheet grouping all 9 canonical API inputs into 4 logical chemical sections (`Acidity and mineral balance`, `Solids and ionic strength`, `Disinfection and organics`, `Optical clarity`), aligned 3-column desktop grid, inline units/ranges/validation, and dominant `Analyse Sample` button.
-6. **Analysis Results (`#view-results`):** Dedicated flagship demo screen reached immediately upon screening. Clear reading order: sample identity & summary band (single contextually primary Analyst CTA), 4-column readout ledger (pH Ridge estimate, class-0 review score candidly labelled non-calibrated, anomaly rarity score, K-Means cluster medians), disagreement explanation band, `±σ` deviation profile + **live sample pinned inside the 656-record holdout decision space**, Phase 3 training IQR deviations table, submitted measurements, and follow-up recommendations.
-7. **Disagreements (`#view-disagreements`):** Interactive 2×2 agreement matrix, live deviation inspector, unclipped search input, and paginated divergence-sorted explorer.
-8. **Model Analytics (`#view-analytics`):** Holdout vs validation split toggle, Regression table/bars/observed-vs-predicted scatter (candid weak-signal note `R² = 0.007`), Classification table/confusion matrix, Phase 3 7-classifier & review-budget sensitivity tables, K-Means k=2..6 silhouette/ARI chart, interactive cluster scatter, and `/validation_profiles.png` PCA figure.
-9. **Batch CSV (`#view-batch`):** Native `POST /api/v1/screen-csv` upload using server-parsed `row.measurements`, ledger summary, filter tabs, `Explain batch` (up to 100 rows), CSV export, and row-click straight into `Analysis Results`.
-10. **Admin (`#view-admin`, authenticated `admin` only):** Inline job creation & operator assignment forms, session-managed job directory table with Copy ID / Open actions, and live active-job sample & Analyst activity tables (`GET /api/v1/jobs/history`) with full paginated JSON export.
-11. **AI Analyst Drawer (`frontend/analyst.js`):** Contextual evidence briefing drawer routed strictly through same-origin `POST /api/v1/analyst` (never calls Gemini from browser). Includes suggested questions, live sample/batch context bar, Markdown report download, deterministic fallback notes, and explicit `409` guidance for unscreened hosted samples.
-
-## Files Modified
-- `frontend/index.html`
-- `frontend/style.css` (includes inline base64 WebP login water photograph)
-- `frontend/charts.js` (added `highlightPoint` cohort overlay + v3 palette)
-- `frontend/portal.js` (full Login / Job Entry / Admin / `JalPortalReady` integration preserving `X-Jalrakshak-Request: 1` & `X-Jalrakshak-Job`)
-- `frontend/analyst.js` (v3 editorial drawer styling + scroll-to-top of new briefing + `409` message)
-- `frontend/app.js` (worksheet groups, dedicated Results screen, single primary CTA, mobile drawer lock, waits for `JalPortalReady`)
-
-Unchanged & preserved: `frontend/evaluation_snapshot.json`, `frontend/phase3_snapshot.json`, `frontend/validation_profiles.png`.
+## Implemented Live Multi-Role Workflows
+1. **Public Landing (`#portal-landing`):** Full-bleed river hero, 3-role pathway summary, global offline model evidence band, `Create Village Account`, and `Sign in`.
+2. **Auth & Village Verification (`#portal-login`, `#portal-register`, `#portal-pending`):**
+   - Public village self-registration (`POST /api/v1/register/village`) → pending verification orbit screen.
+   - Operators have no public self-registration.
+   - Pending/rejected/disabled accounts receive clear `403` messages on login.
+3. **Village Representative Portal (`role = "village"`):**
+   - Strictly scoped sidebar (`My complaints`, `Submit complaint`, `Account status`). Never accesses screening, operator, admin, or global ML evaluation endpoints.
+   - Complaint submission (`POST /api/v1/village/complaints`) with village, date, location, affected area, description, and observations.
+   - Status timeline + **only administrator-reviewed, explicitly published summaries** (`published_summary`) with screening-only limitation.
+4. **Admin Management Centre (`role = "admin"`):**
+   - **Manage overview:** Live SQLite counts (`GET /api/v1/admin/overview`) separated from offline global evaluation + decision queue.
+   - **Village approvals:** Pending/approved/rejected/all filter tabs, Approve & Reject (reason required).
+   - **Complaints:** Review (approve/reject with reason), convert approved complaint into a **strictly blank operational job**, and assign an operator.
+   - **Jobs & operators:** Create blank operational jobs, create operator accounts, inspect all jobs (`DEMO` vs `OPERATIONAL`), assign operators, enable/disable users (session revocation on disable), and **review/save draft/publish screening summaries to linked villages**.
+   - **Operator requests:** Filter, approve, or resolve escalations with recorded admin responses.
+5. **Operator Workspace (`role = "operator"`):**
+   - **Assigned jobs** (`GET /api/v1/operator/jobs`) showing linked complaint context and separating `DEMO` from `OPERATIONAL`.
+   - **Current job** (`GET /api/v1/jobs/summary` + `history`): Newly created operational jobs display a **strict empty state** (`No samples submitted yet`, 0 samples, 0 predictions, 0 history). Switching jobs clears stale client state and Analyst context immediately.
+   - **Default Demo Job:** Clearly labelled `DEMO JOB · PRELOADED` with the 5 real reference samples.
+   - **Manual entry (3-column Muse worksheet)**, **Analysis Results** (deep river `Result Hero`, 4-column readout ledger, deviation bars, reference cohort position scatter explicitly labelled offline context, Phase 3 IQR table), **Batch CSV**, **AI Analyst drawer** (same-origin `POST /api/v1/analyst`), and **job-linked Requests** (`POST/GET /api/v1/operator/requests`).
+6. **Global Model Evidence (`#view-analytics`, `#view-disagreements`):**
+   - Explicitly labelled global offline evaluation (NOT active job statistics), preserving regression, classification, Phase 3 7-classifier & budget tables, confusion matrix, clustering silhouette/ARI, and `/validation_profiles.png`.
+7. **Local Unauthenticated Mode (`member4_api:app`):** Preserved for offline LAN demos (`0.0.0.0:8000`).
 
 ## Verification Summary
-- **JS syntax & static scans:** `node --check` passed on all 4 JS files. Zero hardcoded `localhost`, `127.0.0.1`, or direct Gemini API endpoints in `frontend/*`. `"cannot certify drinking water"` verified present in `frontend/index.html`.
-- **Browser QA Cycle 1 (`agent-browser`, `member4_api:app` + `public_app:app` with temp SQLite DB):**
-  - Caught horizontal overflow on `results_390` (`535px > 390px`), `Trihalomethanes` unit label wrapping, stretched `Turbidity` input, dual primary CTA buttons on disagreeing results, Analyst drawer jumping past briefing heading, and `WQ-0113` scatter label touching `cls 0.655` line.
-  - Zero console errors in both unauthenticated local and authenticated `public_app:app` modes; verified Login → Job Entry → Create Job → Assign Operator → Admin activity → Screen `WQ-0113` → Hosted Analyst (`Sample explanation`) end-to-end.
-- **Browser QA Cycle 2 (after targeted fixes):**
-  - **15 / 15 viewports/screens passed `scrollWidth <= innerWidth`** across `1440×900`, `1024×768`, and `390×844` (including `results_390`: `390 == 390`, `analyst_drawer_390`: `390 == 390`), **0 console errors**.
-  - Screenshots inspected visually confirm crisp 3-column worksheet alignment, single primary CTA on Results, clean `WQ-0113` overlay positioning, Analyst opening at top of briefing, and clean mobile layouts.
-- **Automated backend contract tests:**
-  - `test_analyst`: 4/4 passed
-  - `test_public`: 2/2 passed
-  - `test_mvp` (4 non-tempdir tests: `test_screening_api_against_saved_predictions`, `test_input_validation_and_missing_ph`, `test_batch_csv_keeps_good_rows_and_explains_errors`, `test_phase3_anomaly_explanation_matches_training_reference`): 4/4 passed in 0.757s.
-  - Note: `test_degraded_artifacts` uses `TemporaryDirectory(dir=REPORTS)` which previously hung under the Windows sandbox ACLs; not re-run inside sandbox.
-
-## Blockers & Notes
-- Backend has no global `GET /api/v1/admin/jobs` listing route, so the Admin jobs directory tracks jobs created or opened during the current browser session (`sessionStorage`) and transparently notes this in the UI.
-- For authenticated internet hosting via Dev Tunnels, serve `jalrakshak.public_app:app` on loopback (`127.0.0.1:8000`) per `handoff/PUBLIC_HTTPS.md`. For local LAN hackathon testing without auth, `jalrakshak.member4_api:app` remains compatible on `0.0.0.0:8000` (`http://10.60.218.182:8000/`).
+- **Static checks:** `node --check` passed on all 4 JS files; `"cannot certify drinking water"` present in `frontend/index.html`; zero hardcoded `localhost`/`127.0.0.1`/Gemini keys in `frontend/*`.
+- **End-to-End Agent Browser QA (2 full screenshot-inspect-fix passes against live `public_app:app`):**
+  - Caught & fixed in Pass 2: visible `.skip-link`, `ANOMALYPROFILE` / `SAMPLESSUMMARY` right-to-left table padding collision, sidebar `Sign out` clipping at `900px` height, `User ID` hint wrap, `Default Demo Job` assigned column label, literal `"null"` string from `replaceChildren()` (fixed with `.filter(Boolean)`), and admin complaints `Inspect` clipping inside `.split`.
+  - Final pass verified: Landing (`1440`/`390`), Register → Pending orbit, Pending login blocked (`403`), Admin approves village, Admin creates operator & blank job (strictly 0 samples empty state), Default Demo Job separated (5 real records), Village submits complaint (`CMP-...`), Admin approves & creates blank job assigned to operator, Operator screens `WQ-0113` → Result Hero (`1440`/`390`) → AI Analyst → raises request (`REQ-...`), Admin publishes reviewed summary, Village views published summary with limitation notice — **0 console errors, 0 horizontal overflow across all tested viewports**.
+- **Backend contract tests:** `test_platform` (5/5), `test_public` (2/2), `test_analyst` (4/4), `test_mvp` non-tempdir contract tests (4/4) — **15 / 15 passed in 28.414s**.

@@ -5,7 +5,7 @@ Use **`jalrakshak.public_app:app`** for internet hosting. It serves Antigravity'
 ## 1. Prepare accounts and verify authorization
 
 ```powershell
-Set-Location -LiteralPath 'C:\Users\Amogh B V\Documents\Hackathon\Muse'
+Set-Location -LiteralPath '.'
 python -m pip install -r requirements.txt
 python -m pip install -r requirements-analyst.txt  # Optional, for Gemini
 $env:OMP_NUM_THREADS = '2'
@@ -23,7 +23,7 @@ The account commands prompt for passwords without echo. Keep one unique account 
 Stop any previous listener on port 8000 that belongs to the old demo before starting. If you intentionally use a different port, use the same port for Uvicorn and Dev Tunnels.
 
 ```powershell
-Set-Location -LiteralPath 'C:\Users\Amogh B V\Documents\Hackathon\Muse'
+Set-Location -LiteralPath '.'
 $env:OMP_NUM_THREADS = '2'
 $env:OPENBLAS_NUM_THREADS = '2'
 python -m uvicorn jalrakshak.public_app:app --host 127.0.0.1 --port 8000 --workers 1 --limit-concurrency 64 --no-proxy-headers

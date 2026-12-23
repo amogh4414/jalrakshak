@@ -9,17 +9,34 @@ from starlette.concurrency import run_in_threadpool
 from .schema import LIMITATION
 from .training import REPORTS
 
-MODES = {"sample", "question", "disagreement", "batch", "lab_report"}
+MODES = {"sample", "question", "disagreement", "batch", "lab_report", "investigation", "general"}
+GREETING = re.compile(r"(hi|hello|hey|good morning|good afternoon|good evening)[!?.\s]*", re.I)
+INVESTIGATION_QUESTION = re.compile(
+    r"\b(investigation|screening results?|flagged|batch|csv|next steps?|what to do|administrator|"
+    r"(?:my|our|these|saved) samples?|(?:prepare|draft|summarize) .*report|operator do next)\b", re.I
+)
+GENERAL_SECTIONS = {
+    "capabilities": "I can explain JalRakshak, compare the four screening models, review saved samples or an "
+                    "investigation, and help structure a briefing for administrative review.",
+    "water_quality": "Water-quality screening checks measured properties such as pH, turbidity and conductivity. "
+                     "The relevant measurements and laboratory tests depend on the source and concern. "
+                     "Screening alone cannot establish drinking-water suitability.",
+    "models": "Ridge Regression estimates pH from the other measured inputs. Random Forest predicts a dataset "
+              "label. Isolation Forest flags statistically unusual measurements. K-Means groups similar "
+              "measurement profiles. Each model answers a different question.",
+}
 TITLES = {
-    "sample": "Sample explanation", "question": "Answer from screening evidence",
+    "general": "JalRakshak assistant", "sample": "Sample explanation", "question": "Answer from screening evidence",
     "disagreement": "Classification and anomaly signals", "batch": "Batch screening summary",
-    "lab_report": "Laboratory follow-up screening report",
+    "lab_report": "Laboratory follow-up screening report", "investigation": "Investigation screening summary",
 }
 DEFAULT_SECTIONS = {
-    "sample": ["review", "classification", "anomaly", "regression", "profile", "performance"],
+    "general": ["capabilities"],
+    "sample": ["review", "classification", "anomaly", "disagreement", "regression", "profile", "performance", "followup"],
     "question": [],
     "disagreement": ["disagreement", "classification", "anomaly", "performance"],
-    "batch": ["batch", "performance", "followup"],
+    "batch": ["batch", "disagreement", "regression", "profile", "performance", "followup"],
+    "investigation": ["batch", "disagreement", "regression", "profile", "performance", "followup"],
     "lab_report": ["review", "measurements", "classification", "anomaly", "disagreement",
                    "regression", "profile", "performance", "followup"],
 }
@@ -67,6 +84,11 @@ def read_evaluation():
         result["cluster"] = report("cluster")["test"]["silhouette"]
     except (OSError, ValueError, KeyError, TypeError):
         pass
+    try:
+        model = report("anomaly")
+        result["anomaly"] = {key: model[key] for key in ("test_n", "test_flagged", "evaluation_limit")}
+    except (OSError, ValueError, KeyError, TypeError):
+        pass
     return result
 
 
@@ -75,26 +97,39 @@ def validation_error(field, message):
 
 
 def request_parts(data):
-    if not isinstance(data, dict) or set(data) - {"mode", "sample", "samples", "question", "use_gemini"}:
+    if not isinstance(data, dict) or set(data) - {"mode", "sample", "samples", "sample_id", "question", "use_gemini"}:
         raise validation_error("body", "Expected an analyst request object using the documented fields.")
     mode = data.get("mode")
     if not isinstance(mode, str) or mode not in MODES:
-        raise validation_error("mode", "Choose sample, question, disagreement, batch or lab_report.")
+        raise validation_error("mode", "Choose general, sample, question, disagreement, batch, lab_report or investigation.")
     use_gemini = data.get("use_gemini", True)
     if type(use_gemini) is not bool:
         raise validation_error("use_gemini", "Expected true or false.")
     question = data.get("question", "")
     if not isinstance(question, str) or len(question) > 500 or (mode == "question" and not question.strip()):
         raise validation_error("question", "Use a question of 1–500 characters in question mode.")
-    if mode == "batch":
+    sample_id = data.get("sample_id")
+    if "sample_id" in data:
+        if (not isinstance(sample_id, str) or not 1 <= len(sample_id) <= 128 or not sample_id.isprintable()
+                or mode not in {"question", "sample", "disagreement", "lab_report"}
+                or "sample" in data or "samples" in data):
+            raise validation_error("sample_id", "Choose one saved sample ID without sending measurements.")
+        samples = []
+    elif mode in ("investigation", "general"):
+        if "sample" in data or "samples" in data:
+            raise validation_error("samples", "This mode does not take measurements.")
+        samples = []
+    elif mode == "batch":
         samples = data.get("samples")
         if "sample" in data or not isinstance(samples, list) or not 1 <= len(samples) <= 100:
             raise validation_error("samples", "Provide one to one hundred samples for a batch analysis.")
+    elif mode == "question" and "sample" not in data and "samples" not in data:
+        samples = []
     else:
         if "samples" in data or not isinstance(data.get("sample"), dict):
-            raise validation_error("sample", "Provide one canonical sample object.")
+            raise validation_error("sample", "Provide a sample object or a saved sample ID.")
         samples = [data["sample"]]
-    return mode, samples, question.strip(), use_gemini
+    return mode, samples, sample_id, question.strip(), use_gemini
 
 
 def score_samples(samples, models, validate, screen, store=None, job=None):
@@ -137,6 +172,11 @@ def sample_sections(sample, result):
     return {
         "review": " ".join([summary["action"], *summary["data_quality_flags"]]),
         "measurements": measurements + ".",
+        **({"measurement_provenance": result["measurement_evidence"]["message"] + " " + " ".join(
+            f"{field} estimated at {entry['value']:.4g} {UNITS[field]}, with a nominal "
+            f"{entry['nominal_coverage']:.0%} interval of {entry['lower']:.4g} to {entry['upper']:.4g}."
+            for field, entry in result["measurement_evidence"]["estimated"].items()
+        )} if result.get("measurement_evidence", {}).get("message") else {}),
         "classification": (
             f"Predicted dataset label {classifier['dataset_label']}. The class-0 score was "
             f"{classifier['score']:.4f} against the model cutoff of {classifier['threshold']:.4f}. "
@@ -168,7 +208,11 @@ def batch_sections(results):
     pairs = [(result["classification"]["dataset_label"] == 0, result["anomaly"]["flag"]) for _, result in results
              if result["classification"]["status"] == result["anomaly"]["status"] == "ok"]
     profiles = Counter(result["cluster"]["label"] for _, result in results if result["cluster"]["status"] == "ok")
+    estimates = [result["regression"]["estimate"] for _, result in results if result["regression"]["status"] == "ok"]
     return {
+        "regression": (f"Ridge produced a pH estimate for {len(estimates)} samples. "
+                       f"The estimates ranged from {min(estimates):.3f} to {max(estimates):.3f}."
+                       if estimates else "No Ridge pH estimates were available."),
         "batch": (
             f"Screened {len(results)} samples. {priorities['verify_measurements']} need measurement verification, "
             f"{priorities['review_for_followup']} have a model flag for follow-up review, "
@@ -188,6 +232,9 @@ def performance_section(metrics):
                      f"and recall was {model['recall']:.1%}.")
     if model := metrics.get("regression"):
         parts.append(f"Holdout pH MAE was {model['mae']:.3f} pH units and R² was {model['r2']:.3f}.")
+    if model := metrics.get("anomaly"):
+        parts.append(f"Isolation Forest flagged {model['test_flagged']} of {model['test_n']} holdout rows. "
+                     + model["evaluation_limit"])
     if metrics.get("cluster") is not None:
         parts.append(f"Holdout cluster silhouette was {metrics['cluster']:.3f}; profile separation was weak.")
     return " ".join(parts) if parts else "Holdout metrics were unavailable."
@@ -201,22 +248,85 @@ def attach_analyst(app, validate, screen):
             if len(body) + len(chunk) > 64 * 1024:
                 raise HTTPException(413, "Maximum analyst request size is 64 KiB.")
             body.extend(chunk)
+        store = getattr(request.state, "store", None)
+        active_job = getattr(request.state, "job", None)
+        job = active_job["id"] if active_job else None
         try:
             payload = json.loads(body)
-        except (ValueError, UnicodeError):
+            mode, samples, sample_id, question, use_gemini = request_parts(payload)
+        except (ValueError, UnicodeError, HTTPException) as exc:
+            if store and not job:
+                raise HTTPException(403, "Job unavailable or you are not assigned.") from None
+            if isinstance(exc, HTTPException):
+                raise
             raise validation_error("body", "Expected valid JSON.") from None
-        mode, samples, question, use_gemini = request_parts(payload)
-        store = getattr(request.state, "store", None)
-        job = request.state.job["id"] if store else None
-        results = await run_in_threadpool(score_samples, samples, app.state.models, validate, screen, store, job)
-        metrics = app.state.analyst_metrics
-        sections = batch_sections(results) if mode == "batch" else sample_sections(*results[0])
-        sections["performance"] = performance_section(metrics)
-        sections["followup"] = (
-            "Check the sample identity, collection notes, and measurement units before booking follow-up. "
-            "Share the measured values and model flags with the responsible laboratory. Use its appropriate "
-            "confirmatory testing procedure. These measurements do not establish a contamination cause or drinking-water safety."
+        allow_unscoped = getattr(request.state, "allow_unscoped_analyst", None)
+        if allow_unscoped and not allow_unscoped(request.state.identity["id"]):
+            raise HTTPException(429, "Analyst request limit reached. Try again shortly.")
+        greeting = mode in ("question", "general") and bool(GREETING.fullmatch(question))
+        implicit_context = mode == "question" and not samples and sample_id is None
+        investigation = mode == "investigation" or (
+            implicit_context and not greeting and bool(INVESTIGATION_QUESTION.search(question))
         )
+        general = mode == "general" or (implicit_context and not investigation)
+        context = None
+        results = []
+        if investigation:
+            if store and job:
+                results, context = await run_in_threadpool(store.analyst_context, job)
+        elif not greeting and sample_id is not None:
+            if not store or not job:
+                raise HTTPException(409, "Select an assigned investigation to look up a saved sample.")
+            saved = await run_in_threadpool(store.sample_for_analyst, job, sample_id)
+            if saved is None:
+                raise HTTPException(404, "Sample ID was not found in the active investigation.")
+            results = [saved]
+        elif not (greeting or general):
+            if store and not job:
+                raise HTTPException(403, "An assigned job is required for sample analysis.")
+            results = await run_in_threadpool(score_samples, samples, app.state.models, validate, screen, store, job)
+        if store and job and results and use_gemini and context is None:
+            _, context = await run_in_threadpool(store.analyst_context, job, False)
+        metrics = app.state.analyst_metrics
+        if greeting:
+            sections = {"greeting": "Hi! I can explain screening measurements, model disagreements, "
+                        "and when laboratory follow-up may be appropriate. Ask about a sample or your investigation."}
+        elif general:
+            sections = dict(GENERAL_SECTIONS)
+        elif investigation and not results:
+            sections = {"no_screened_samples": (
+                "This investigation has no saved screening results yet. Screen new measurements or upload a CSV to begin."
+                if job else "Select an assigned investigation to analyse its saved screening results."
+            )}
+        elif investigation or mode == "batch":
+            sections = batch_sections(results)
+            sections["models"] = GENERAL_SECTIONS["models"]
+            flagged = [result for _, result in results if result["summary"]["priority"] == "review_for_followup"]
+            sections["flagged"] = (
+                f"{len(flagged)} screenings have a model flag. "
+                + " ".join(result["summary"]["action"] for result in flagged[:1])
+                if flagged else "No screened sample had a model flag in this set. The screening limitation still applies."
+            )
+            sections["admin_review"] = (
+                "Include sample identifiers, measurements, model disagreements, and operator observations in the report. "
+                "Document any confirmatory laboratory findings and route the evidence to the administrator. "
+                "Administrative intervention requires human review of verified evidence and local circumstances."
+            )
+            if context and context["job_sample_count"] > len(results):
+                sections["batch"] = f"Latest {len(results)} of {context['job_sample_count']} saved samples. " + sections["batch"]
+        else:
+            sections = sample_sections(*results[0])
+        if not greeting:
+            sections["performance"] = performance_section(metrics)
+        followup_needed = any(result["summary"]["priority"] != "no_model_flag" for _, result in results)
+        if not greeting:
+            sections["followup"] = (
+                ("Laboratory verification is appropriate for the flagged or incomplete screening evidence. "
+                 if followup_needed else "Use laboratory testing to verify a reported concern or assess drinking-water suitability. ")
+                + "Check the sample identity, collection notes, and measurement units before booking follow-up. "
+                "Share the measured values and model flags with the responsible laboratory. Use its appropriate "
+                "confirmatory testing procedure. These measurements do not establish a contamination cause or drinking-water safety."
+            )
         selected, reason = None, "gemini_disabled_for_request"
         if use_gemini:
             # Batch counts and sections cover all rows. Limit outbound examples and omit sample identifiers.
@@ -225,17 +335,34 @@ def attach_analyst(app, validate, screen):
                              if key != "sample_id"}} for values, result in results[:5]],
                 "sample_count": len(results),
                 "evaluation": metrics, "limitation": LIMITATION,
+                "investigation_context": context,
             }
             selected, reason = await app.state.analyst.choose(evidence, sections, question, mode)
-        defaults = DEFAULT_SECTIONS[mode]
-        if mode == "question":
-            if selected is None:
-                terms = set(re.findall(r"[\w-]+", question.lower()))
-                selected_keys = [key for key, words in QUESTION_TERMS.items() if terms.intersection(words)]
-            else:
-                selected_keys = selected
+            if selected == [] and (general or greeting or investigation):
+                selected, reason = None, "gemini_no_relevant_sections"
+        defaults = DEFAULT_SECTIONS["investigation" if investigation else mode]
+        if greeting:
+            selected_keys = ["greeting"]
+        elif investigation and not results:
+            selected_keys = ["no_screened_samples"]
+        elif investigation:
+            defaults = [*defaults, "flagged", "models", "admin_review"]
+            selected_keys = list(dict.fromkeys([*(selected or []), *defaults]))
+        elif general:
+            terms = set(re.findall(r"[\w-]+", question.lower()))
+            relevant = ["models", "performance"] if terms & {"models", "model", "ml", "ridge", "forest", "k-means"} else (
+                ["water_quality"] if terms & {"water", "quality", "ph", "turbidity", "safe"} else ["capabilities"]
+            )
+            selected_keys = list(dict.fromkeys([*(selected or []), *relevant]))
+        elif mode == "question":
+            terms = set(re.findall(r"[\w-]+", question.lower()))
+            selected_keys = selected if selected is not None else [
+                key for key, words in QUESTION_TERMS.items() if key in sections and terms.intersection(words)
+            ]
         else:
             selected_keys = list(dict.fromkeys([*(selected or []), *defaults]))
+        if "measurement_provenance" in sections and "measurement_provenance" not in selected_keys:
+            selected_keys = [*selected_keys, "measurement_provenance"]
         output = [{"id": key, "text": sections[key]} for key in selected_keys]
         response = {
             "schema_version": "1", "mode": mode, "title": TITLES[mode],
@@ -245,7 +372,7 @@ def attach_analyst(app, validate, screen):
             "sections": output or [{"id": "insufficient_evidence", "text": UNKNOWN}],
             "limitation": LIMITATION,
         }
-        if store:
+        if store and job and results:
             key = app.state.analyst.key
             safe_question = question.replace(key, "[redacted]") if key else question
             await run_in_threadpool(store.save_analyst, job, request.state.identity["id"], safe_question, response)

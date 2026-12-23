@@ -1,4 +1,4 @@
-/* Project JalRakshak — Contextual Scientific AI Analyst Drawer (v3) */
+/* Project JalRakshak — Contextual AI Analyst Drawer (v4 Editorial Style) */
 /* Strictly same-origin POST /api/v1/analyst. Never accesses Gemini API from the browser. */
 (function () {
   "use strict";
@@ -18,11 +18,11 @@
   };
 
   const MODE_LABELS = {
-    sample: "Explain Results",
-    disagreement: "Explain Model Disagreement",
-    lab_report: "Generate Screening Report",
+    sample: "Explain sample",
+    disagreement: "Explain disagreement",
+    lab_report: "Lab follow-up report",
     question: "Question",
-    batch: "Batch Screening Summary",
+    batch: "Explain batch",
   };
 
   const FALLBACK_NOTES = {
@@ -39,8 +39,7 @@
     "Why do the two models disagree?",
     "Which measurements deviate most?",
     "How reliable is the pH estimate?",
-    "Should this go to a laboratory?",
-    "What does the cluster profile mean?",
+    "Should this go to a lab?",
   ];
 
   const state = {
@@ -83,9 +82,9 @@
     $("#analyst-backdrop").classList.add("is-open");
     $("#analyst-drawer").setAttribute("aria-hidden", "false");
     $("#analyst-backdrop").setAttribute("aria-hidden", "false");
-    renderContextBar();
-    if (!state.hasEntries) renderWelcome();
-    if (focusInput) setTimeout(() => $("#analyst-input").focus(), 180);
+    renderContext();
+    if (!state.hasEntries) renderReady();
+    if (focusInput) setTimeout(() => $("#analyst-input").focus(), 200);
   }
 
   function close() {
@@ -99,89 +98,87 @@
     state.samplePayload = payload;
     state.sampleResult = result || null;
     state.batchPayloads = null;
-    renderContextBar();
-    if (!state.hasEntries) renderWelcome();
+    renderContext();
   }
 
   function setBatchContext(payloads) {
     state.batchPayloads = payloads ? payloads.slice(0, 100) : null;
-    renderContextBar();
+    renderContext();
   }
 
-  function renderContextBar() {
-    const bar = $("#analyst-ctx");
-    if (!bar) return;
+  function clearContext() {
+    state.samplePayload = null;
+    state.sampleResult = null;
+    state.batchPayloads = null;
+    state.hasEntries = false;
+    renderContext();
+    renderReady();
+  }
+
+  function renderContext() {
+    const ctx = $("#analyst-ctx");
+    const chips = $("#analyst-action-chips");
+    if (!ctx || !chips) return;
+
     if (!state.samplePayload && !state.batchPayloads) {
-      bar.replaceChildren(
-        el("span", { text: "No active sample. Screen a sample or select any held-out record to ground Analyst responses." })
+      ctx.replaceChildren(
+        el("strong", { text: "No active sample. " }),
+        "Screen a sample in Manual entry (or run Batch CSV) inside the active job before asking the Analyst. Screening prototype only; this tool cannot certify drinking water."
       );
-      return;
-    }
-    if (state.samplePayload) {
+    } else if (state.samplePayload) {
       const id = state.samplePayload.sample_id || "Unnamed sample";
-      const items = [el("span", {}, ["Sample ", el("strong", { class: "mono", text: id })])];
-      if (state.sampleResult) {
-        const r = state.sampleResult;
-        if (r.classification && r.classification.status === "ok") {
-          items.push(el("span", {}, ["cls ", el("strong", { class: "mono", text: r.classification.score.toFixed(3) })]));
-        }
-        if (r.anomaly && r.anomaly.status === "ok") {
-          items.push(el("span", {}, ["ano ", el("strong", { class: "mono", text: r.anomaly.score.toFixed(3) })]));
-        }
-        if (r.regression && r.regression.status === "ok") {
-          items.push(el("span", {}, ["pH ", el("strong", { class: "mono", text: r.regression.estimate.toFixed(2) })]));
-        }
-        if (r.cluster && r.cluster.status === "ok") {
-          items.push(el("span", { class: "mono", text: `C${r.cluster.id}` }));
-        }
-      }
-      bar.replaceChildren(...items);
-      return;
+      const bits = [`Sample ${id}`];
+      const r = state.sampleResult;
+      if (r && r.classification && r.classification.status === "ok") bits.push(`cls ${r.classification.score.toFixed(3)}`);
+      if (r && r.anomaly && r.anomaly.status === "ok") bits.push(`ano ${r.anomaly.score.toFixed(3)}`);
+      if (r && r.regression && r.regression.status === "ok") bits.push(`pH ${r.regression.estimate.toFixed(2)}`);
+      ctx.replaceChildren(
+        el("strong", { text: "Context: " }),
+        el("span", { class: "mono", text: bits.join(" · ") }),
+        " — Evidence recomputed and validated server-side."
+      );
+    } else {
+      ctx.replaceChildren(
+        el("strong", { text: "Batch context: " }),
+        el("span", { class: "mono", text: `${state.batchPayloads.length} screened rows` })
+      );
     }
-    bar.replaceChildren(
-      el("span", {}, ["Batch ", el("strong", { class: "mono", text: `${state.batchPayloads.length} records` })])
+
+    const noSample = !state.samplePayload;
+    const noBatch = !state.batchPayloads || !state.batchPayloads.length;
+    chips.replaceChildren(
+      el("button", { class: "chip", type: "button", disabled: noSample, text: "Explain sample", onclick: () => run("sample") }),
+      el("button", { class: "chip", type: "button", disabled: noSample, text: "Explain disagreement", onclick: () => run("disagreement") }),
+      el("button", { class: "chip", type: "button", disabled: noSample, text: "Lab follow-up report", onclick: () => run("lab_report") }),
+      el("button", { class: "chip", type: "button", disabled: noBatch, text: "Explain batch", onclick: () => run("batch") })
     );
   }
 
-  function renderWelcome() {
+  function renderReady() {
     const stream = $("#analyst-stream");
     if (!stream) return;
-    const disabled = !state.samplePayload;
     stream.replaceChildren(
-      el("div", { class: "analyst-welcome" }, [
-        el("h3", { text: "Evidence-grounded screening assistant" }),
-        el("p", { text: "Every statement cites backend screening outputs and holdout evaluation metrics. In Gemini mode, the model only selects approved evidence sections; numeric statements come from server templates." }),
-        el("div", { class: "analyst-action-list" }, [
-          el("button", { class: "btn btn-secondary", type: "button", disabled, text: "Explain results", onclick: () => run("sample") }),
-          el("button", { class: "btn btn-secondary", type: "button", disabled, text: "Explain model disagreement", onclick: () => run("disagreement") }),
-          el("button", { class: "btn btn-secondary", type: "button", disabled, text: "Generate lab follow-up report", onclick: () => run("lab_report") }),
+      el("div", { class: "message" }, [
+        el("div", { class: "message-sec", style: "margin-top:0" }, [
+          el("h4", { text: "Ready" }),
+          el("p", { text: "Choose a briefing above or ask a question. The backend recomputes evidence from canonical measurements; client-supplied scores are rejected." }),
         ]),
-        disabled ? el("p", { class: "analyst-hint", text: "Screen a sample in Manual entry first to enable contextual briefings." }) : null,
       ])
     );
   }
 
-  function scrollBottom() {
-    const stream = $("#analyst-stream");
-    if (stream) stream.scrollTop = stream.scrollHeight;
-  }
-
-  function updateModeStatus(source, model) {
-    const dot = $("#analyst-mode-dot");
-    const txt = $("#analyst-mode-text");
-    if (!dot || !txt) return;
+  function updateModeTag(source, model) {
+    const tag = $("#analyst-mode-tag");
+    if (!tag) return;
     if (source === "gemini") {
-      dot.classList.add("is-ready");
-      dot.classList.remove("is-down");
-      txt.textContent = `Gemini-assisted · ${model || "evidence"}`;
+      tag.className = "tag";
+      tag.textContent = `GEMINI · ${model || "ASSISTED"}`;
     } else if (source === "deterministic") {
-      dot.classList.add("is-ready");
-      dot.classList.remove("is-down");
-      txt.textContent = "Verified evidence engine";
+      tag.className = "tag";
+      tag.textContent = "VERIFIED EVIDENCE ENGINE";
     } else {
-      dot.classList.remove("is-ready");
-      dot.classList.add("is-down");
-      txt.textContent = "Endpoint unavailable";
+      tag.className = "tag bad";
+      tag.textContent = "ENDPOINT UNAVAILABLE";
     }
   }
 
@@ -221,33 +218,30 @@
       state.hasEntries = true;
     }
     stream.appendChild(el("div", { class: "analyst-query" }, [
-      el("span", { class: "analyst-query-kind", text: modeLabel }),
+      el("span", { text: modeLabel }),
       el("p", { text }),
     ]));
-    scrollBottom();
   }
 
-  function createLoadingBlock() {
-    const node = el("article", { class: "analyst-brief" }, [
-      el("div", { class: "brief-loading" }, [
-        el("span", { class: "pulse-line", "aria-hidden": "true" }),
-        el("span", { text: "Querying /api/v1/analyst…" }),
-      ]),
+  function createTyping() {
+    const node = el("div", { class: "typing" }, [
+      el("i"), el("i"), el("i"),
+      el("span", { style: "margin-left:6px", text: "Querying /api/v1/analyst…" }),
     ]);
     $("#analyst-stream").appendChild(node);
-    scrollBottom();
+    node.scrollIntoView({ behavior: "smooth", block: "nearest" });
     return node;
   }
 
-  function renderBriefBlock(node, data) {
+  function renderBrief(node, data) {
     const isGemini = data.source === "gemini";
-    const srcLabel = isGemini ? `Gemini · ${data.model || "selected"}` : "Deterministic evidence";
+    const srcLabel = isGemini ? `GEMINI · ${data.model || "SELECTED"}` : "DETERMINISTIC";
     const fallbackNote = data.fallback_reason && !isGemini
       ? FALLBACK_NOTES[data.fallback_reason] || "Showing verified local screening evidence."
       : null;
 
     const copyBtn = el("button", {
-      class: "btn btn-link",
+      class: "text-btn",
       type: "button",
       text: "Copy",
       onclick: async () => {
@@ -255,49 +249,43 @@
           await navigator.clipboard.writeText(briefToMarkdown(data));
           copyBtn.textContent = "Copied";
           setTimeout(() => { copyBtn.textContent = "Copy"; }, 1400);
-        } catch {
-          copyBtn.textContent = "Select text";
-        }
+        } catch { copyBtn.textContent = "Select text"; }
       },
     });
-
     const dlBtn = (data.mode === "lab_report" || data.mode === "sample" || data.mode === "batch")
-      ? el("button", { class: "btn btn-secondary btn-sm", type: "button", text: "Download .md", onclick: () => downloadReport(data) })
+      ? el("button", { class: "btn secondary small", type: "button", text: "Download .md", onclick: () => downloadReport(data) })
       : null;
 
-    node.className = "analyst-brief";
+    node.className = "message";
     node.replaceChildren(
-      el("div", { class: "analyst-brief-head" }, [
-        el("h3", { class: "analyst-brief-title", text: data.title }),
-        el("span", { class: `analyst-source${isGemini ? " is-accent" : ""}`, text: srcLabel }),
+      el("div", { class: "message-head" }, [
+        el("h3", { text: data.title }),
+        el("span", { class: `tag${isGemini ? "" : " muted-tag"}`, text: srcLabel }),
       ]),
-      el("div", { class: "analyst-sections" }, (data.sections || []).map(sec =>
-        el("div", { class: "analyst-section" }, [
-          el("span", { class: "analyst-section-label", text: SECTION_LABELS[sec.id] || sec.id }),
-          el("p", { text: sec.text }),
-        ])
-      )),
-      fallbackNote ? el("p", { class: "analyst-fallback", text: fallbackNote }) : null,
-      el("div", { class: "analyst-brief-foot" }, [
-        el("span", { class: "analyst-limit", text: data.limitation }),
-        el("div", { class: "analyst-brief-actions" }, [copyBtn, dlBtn]),
+      ...(data.sections || []).map(sec => el("div", { class: "message-sec" }, [
+        el("h4", { text: SECTION_LABELS[sec.id] || sec.id }),
+        el("p", { text: sec.text }),
+      ])),
+      fallbackNote ? el("p", { style: "margin:10px 0 0;font-size:11.5px;color:var(--muted)", text: fallbackNote }) : null,
+      el("div", { class: "message-foot" }, [
+        el("span", { text: data.limitation }),
+        el("div", { style: "display:flex;gap:10px;align-items:center;flex-shrink:0" }, [copyBtn, dlBtn]),
       ])
     );
     node.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
-  function renderErrorBlock(node, status, message) {
-    node.className = "analyst-brief is-error";
+  function renderError(node, status, message) {
+    node.className = "message is-error";
     node.replaceChildren(
-      el("div", { class: "analyst-brief-head" }, [
-        el("h3", { class: "analyst-brief-title", text: "Request could not complete" }),
-        status ? el("span", { class: "mono", style: "font-size:11px;color:var(--critical)", text: `HTTP ${status}` }) : null,
+      el("div", { class: "message-head" }, [
+        el("h3", { text: "Could not complete briefing" }),
+        status ? el("span", { class: "tag bad", text: `HTTP ${status}` }) : null,
       ]),
       el("p", { style: "margin:0;font-size:13px;color:var(--ink-2);line-height:1.5", text: message }),
-      status === 409 ? el("p", { style: "margin:6px 0 0;font-size:12px;color:var(--muted)", text: "In authenticated workspace mode, screen this sample inside the active job before asking the Analyst." }) : null,
-      el("p", { class: "analyst-limit", style: "margin-top:8px;", text: "Screening prototype only. Confirm findings with appropriate laboratory testing. This tool cannot certify drinking water." })
+      status === 409 ? el("p", { style: "margin:8px 0 0;font-size:12px;color:var(--muted)", text: "Screen this exact sample inside the active job before asking the Analyst." }) : null
     );
-    scrollBottom();
+    node.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
   async function run(mode, optionalQuestion, explicitSample, explicitBatch) {
@@ -308,7 +296,7 @@
     if (mode === "batch") {
       if (!state.batchPayloads || !state.batchPayloads.length) return;
     } else if (!state.samplePayload) {
-      renderWelcome();
+      renderReady();
       return;
     }
 
@@ -322,15 +310,11 @@
       ? { mode: "batch", samples: state.batchPayloads, use_gemini: true }
       : { mode, sample: state.samplePayload, use_gemini: true, ...(mode === "question" ? { question: q } : {}) };
 
-    const label = MODE_LABELS[mode] || mode;
-    const text = mode === "question"
-      ? q
-      : mode === "batch"
-        ? `Summarize ${state.batchPayloads.length} screened batch records`
-        : `${label} — ${state.samplePayload.sample_id || "current sample"}`;
-
-    appendQuery(label, text);
-    const loadingNode = createLoadingBlock();
+    appendQuery(
+      MODE_LABELS[mode] || mode,
+      mode === "question" ? q : mode === "batch" ? `Summarize ${state.batchPayloads.length} batch records` : `${MODE_LABELS[mode]} — ${state.samplePayload.sample_id || "current sample"}`
+    );
+    const loadingNode = createTyping();
 
     if (state.controller) state.controller.abort();
     const controller = new AbortController();
@@ -344,31 +328,22 @@
         body: JSON.stringify(body),
         signal: controller.signal,
       });
-
-      let data = null;
       const ctype = res.headers.get("content-type") || "";
-      if (ctype.includes("application/json")) data = await res.json();
-
+      const data = ctype.includes("application/json") ? await res.json() : null;
       if (!res.ok) {
-        if (res.status === 404) {
-          updateModeStatus("offline");
-          throw Object.assign(new Error("The backend route POST /api/v1/analyst is not mounted on this server instance."), { status: 404 });
-        }
+        if (res.status === 404) updateModeTag("offline");
         const detail = data && Array.isArray(data.detail)
           ? data.detail.map(d => `${d.field}: ${d.message}`).join(" ")
           : (data && data.detail) || `Server returned status ${res.status}.`;
         throw Object.assign(new Error(detail), { status: res.status });
       }
       if (!data) throw new Error("Unexpected non-JSON response from /api/v1/analyst.");
-      updateModeStatus(data.source, data.model);
-      renderBriefBlock(loadingNode, data);
+      updateModeTag(data.source, data.model);
+      renderBrief(loadingNode, data);
     } catch (err) {
-      if (err.name === "AbortError") {
-        loadingNode.remove();
-        return;
-      }
-      if (!err.status) updateModeStatus("offline");
-      renderErrorBlock(loadingNode, err.status, err.message || "Could not reach /api/v1/analyst.");
+      if (err.name === "AbortError") { loadingNode.remove(); return; }
+      if (!err.status) updateModeTag("offline");
+      renderError(loadingNode, err.status, err.message || "Could not reach /api/v1/analyst.");
     } finally {
       if (state.controller === controller) state.controller = null;
       $("#analyst-send-btn").disabled = false;
@@ -377,52 +352,30 @@
 
   function wire() {
     $("#open-analyst-btn").addEventListener("click", () => open(false));
-    const mob = $("#mobile-analyst-btn");
-    if (mob) mob.addEventListener("click", () => open(false));
     $("#analyst-close-btn").addEventListener("click", close);
     $("#analyst-backdrop").addEventListener("click", close);
-    document.addEventListener("keydown", e => {
-      if (e.key === "Escape" && isOpen()) close();
-    });
-
-    $("#analyst-clear-btn").addEventListener("click", () => {
-      state.hasEntries = false;
-      renderWelcome();
-    });
+    document.addEventListener("keydown", e => { if (e.key === "Escape" && isOpen()) close(); });
+    $("#analyst-clear-btn").addEventListener("click", () => { state.hasEntries = false; renderReady(); });
 
     const suggestHost = $("#analyst-suggest");
     SUGGESTIONS.forEach(text => {
-      suggestHost.appendChild(el("button", {
-        type: "button",
-        class: "suggest-btn",
-        text,
-        onclick: () => run("question", text),
-      }));
+      suggestHost.appendChild(el("button", { type: "button", class: "chip", text, onclick: () => run("question", text) }));
     });
 
-    const input = $("#analyst-input");
     $("#analyst-form").addEventListener("submit", e => {
       e.preventDefault();
+      const input = $("#analyst-input");
       const q = input.value.trim();
       if (!q) return;
       input.value = "";
       run("question", q);
     });
-    input.addEventListener("keydown", e => {
-      if (e.key === "Enter" && !e.shiftKey) {
-        e.preventDefault();
-        const q = input.value.trim();
-        if (!q) return;
-        input.value = "";
-        run("question", q);
-      }
-    });
 
-    renderContextBar();
+    renderContext();
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", wire);
   else wire();
 
-  window.JalAnalyst = { open, close, setContext, setBatchContext, run };
+  window.JalAnalyst = { open, close, setContext, setBatchContext, clearContext, run };
 })();

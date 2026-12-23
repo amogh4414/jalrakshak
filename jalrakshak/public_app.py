@@ -13,6 +13,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from starlette.concurrency import run_in_threadpool
 
+from .investigations_api import attach_investigations
 from .member4_api import create_app, screen, validate
 from .schema import FEATURES, LIMITATION
 from .training import REPORTS, ROOT
@@ -159,6 +160,9 @@ class Workspace:
                 continue
         return self.store.ensure_demo_samples(pairs)
 
+    def allow_analyst(self, user_id):
+        return self.limits.take(("analyst-global",), 30) and self.limits.take(("analyst", user_id), 8)
+
     def install(self, app):
         store = self.store
 
@@ -210,15 +214,15 @@ class Workspace:
                         return error(403, "Job workspace access denied for this role.")
                     job_id = request.headers.get("X-Jalrakshak-Job", "")
                     job = await run_in_threadpool(store.job, job_id, identity["id"]) if 0 < len(job_id) <= 64 else None
-                    if job is None:
+                    if job is None and (path != "/api/v1/analyst" or job_id):
                         return error(403, "Job unavailable or you are not assigned.")
                     request.state.job = job
                     request.state.store = store
-                    if path == "/api/v1/analyst" and (
-                        not self.limits.take(("analyst-global",), 30)
-                        or not self.limits.take(("analyst", identity["id"]), 8)
-                    ):
-                        return error(429, "Analyst request limit reached. Try again shortly.")
+                    if path == "/api/v1/analyst":
+                        if job is None:
+                            request.state.allow_unscoped_analyst = self.allow_analyst
+                        elif not self.allow_analyst(identity["id"]):
+                            return error(429, "Analyst request limit reached. Try again shortly.")
 
             response = await call_next(request)
             response.headers["Cache-Control"] = "no-store"
@@ -310,10 +314,12 @@ class Workspace:
 
         @app.get("/api/v1/evaluation/metrics")
         def global_evaluation_metrics(request: Request):
+            regional = request.app.state.regional_model
             return {
                 "scope": "global_model_evaluation",
                 "note": "Offline dataset holdout/validation metrics only — not job-specific counts.",
                 "metrics": request.app.state.analyst_metrics,
+                **({"groundwater_profile": regional[1]["evaluation"]} if regional else {}),
                 "demo_job_id": DEMO_JOB_ID,
                 "limitation": LIMITATION,
             }
@@ -605,6 +611,8 @@ class Workspace:
             if not updated:
                 raise HTTPException(404, "Job not found.")
             return {**updated, "limitation": LIMITATION}
+
+        attach_investigations(app, store, read_json)
 
         # Register CORS outermost so preflight and 401/403 error responses include CORS headers.
         app.add_middleware(

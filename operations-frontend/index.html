@@ -1,0 +1,2208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="JalRakshak Operations — professional water-quality screening and laboratory investigation workspace. Screening indicators only; not drinking-water certification.">
+<title>JalRakshak Operations</title>
+<link rel="stylesheet" href="styles.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%230e5f56' d='M12 2C12 2 5 10 5 15a7 7 0 0 0 14 0C19 10 12 2 12 2z'/%3E%3C/svg%3E">
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<div id="app" aria-live="polite"></div>
+<div id="drawer-root"></div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script>
+"use strict";
+/* JalRakshak Operations — vanilla SPA against the existing FastAPI backend.
+   Every statistic and model output comes from the API; nothing is mocked. */
+const LIMITATION = "Screening indicators only — not drinking-water certification. Confirm findings with appropriate laboratory testing.";
+const DEMO_JOB_ID = "demo-default-water-screening";
+const FIELDS = [
+  {key:"ph", label:"pH", unit:"pH units", nullable:true, group:"Acidity"},
+  {key:"Hardness", label:"Hardness", unit:"mg/L", group:"Mineral content"},
+  {key:"Solids", label:"Solids (TDS)", unit:"source ppm", group:"Mineral content"},
+  {key:"Chloramines", label:"Chloramines", unit:"source scale", group:"Treatment"},
+  {key:"Sulfate", label:"Sulfate", unit:"mg/L", nullable:true, group:"Mineral content"},
+  {key:"Conductivity", label:"Conductivity", unit:"µS/cm", group:"Mineral content"},
+  {key:"Organic_carbon", label:"Organic carbon", unit:"source scale", group:"Organic load"},
+  {key:"Trihalomethanes", label:"Trihalomethanes", unit:"source scale", nullable:true, group:"Treatment"},
+  {key:"Turbidity", label:"Turbidity", unit:"NTU", group:"Clarity"}
+];
+const FIELD = Object.fromEntries(FIELDS.map(f=>[f.key,f]));
+const REQUEST_CATEGORIES = [
+  ["additional_lab_testing","Additional laboratory testing"],
+  ["additional_investigation","Additional investigation"],
+  ["resource_requirement","Resource requirement"],
+  ["clarification","Clarification"],
+  ["other","Other"]
+];
+const state = {
+  session:null, health:null, route:"overview", railOpen:false,
+  jobs:[], activeJobId:sessionStorage.getItem("jr-ops-job")||"",
+  jobSummary:null, history:null, result:null, resultInput:null, batch:null,
+  screenTab:"manual", sampleSearch:"", sampleSort:{key:"created",dir:-1},
+  selectedSample:null, analyst:{open:false,loading:false,sections:[],title:"",source:"",error:"",context:""},
+  counts:{}, workflow:{observations:"",recommendation:"",preview:"",submitted:null}
+};
+const $ = (s,r=document)=>r.querySelector(s);
+const $$ = (s,r=document)=>[...r.querySelectorAll(s)];
+const esc = v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const num = (v,d=3)=> v===null||v===undefined||v===""||Number.isNaN(Number(v)) ? "—" : Number(v).toFixed(d);
+const int = v=> v===null||v===undefined ? "—" : Number(v).toLocaleString("en-IN");
+const date = v=>{ if(!v) return "—"; const d=new Date(typeof v==="number"&&v<1e12?v*1000:v); return Number.isNaN(d)?esc(v):d.toLocaleString("en-IN",{day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"}); };
+const titleCase = s=>String(s||"").replace(/_/g," ").replace(/\b\w/g,c=>c.toUpperCase());
+function toast(msg){ const t=$("#toast"); t.textContent=msg; t.classList.add("show");
+  clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove("show"),3400); }
+function statusTag(status){
+  const s=String(status||"unknown").toLowerCase();
+  const cls = ["approved","active","published","resolved","complete","ok","ready","closed","accepted"].includes(s)?"ok"
+    : ["pending","pending_verification","submitted","under_review","open","in_progress","review_for_followup","verify_measurements","partial"].includes(s)?"amber"
+    : ["rejected","disabled","unavailable","error"].includes(s)?"red"
+    : ["demo","screening","investigating"].includes(s)?"teal":"";
+  return `<span class="tag ${cls}">${esc(titleCase(s))}</span>`;
+}
+function jobLabel(job){ if(!job) return "—";
+  return job.is_demo||job.id===DEMO_JOB_ID ? "Default Demo Job" : (job.name||job.id); }
+function isDemo(job){ return !!job && (job.is_demo||job.id===DEMO_JOB_ID); }
+
+async function api(path, options={}){
+  const headers = Object.assign({}, options.headers||{});
+  const method = (options.method||"GET").toUpperCase();
+  if(method!=="GET") headers["X-Jalrakshak-Request"]="1";
+  if(options.job) headers["X-Jalrakshak-Job"]=options.job;
+  let body = options.body;
+  if(body!==undefined && typeof body!=="string"){ headers["Content-Type"]="application/json"; body=JSON.stringify(body); }
+  const res = await fetch(path,{method,headers,body,credentials:"same-origin"});
+  const text = await res.text();
+  let data=null; try{ data=text?JSON.parse(text):null; }catch(e){ data=text; }
+  if(!res.ok){
+    let detail = data && data.detail!==undefined ? data.detail : text;
+    if(Array.isArray(detail)) detail = detail.map(d=>{
+      const loc=(d.loc||[]).filter(x=>x!=="body").join(".");
+      return (loc?loc+": ":"")+(d.msg||JSON.stringify(d)); }).join("; ");
+    else if(detail && typeof detail==="object") detail = detail.message||JSON.stringify(detail);
+    const err = new Error(detail||("Request failed ("+res.status+")")); err.status=res.status; err.data=data;
+    throw err;
+  }
+  return data;
+}
+const apiJob = (path,options={})=>api(path,Object.assign({},options,{job:state.activeJobId||undefined}));
+
+function skeleton(rows=4){ return `<div class="panel"><div class="skel-row" aria-label="Loading">`+
+  Array.from({length:rows},(_,i)=>`<div class="skel" style="width:${92-i*13}%"></div>`).join("")+`</div></div>`; }
+function errorBox(err,retryRoute){ return `<div class="error-box" role="alert"><strong>Could not load this data.</strong>
+  ${esc(err.message||err)} ${err.status===401?"Your session may have expired — sign in again.":""}
+  ${retryRoute?`<div style="margin-top:8px"><button class="btn small" data-nav="${retryRoute}">Retry</button></div>`:""}</div>`; }
+function emptyState(title,text,action=""){ return `<div class="empty"><h3>${esc(title)}</h3><p>${esc(text)}</p>${action}</div>`; }
+function download(name,content,type="application/json"){
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([content],{type})); a.download=name;
+  document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},400);
+}
+function connectUrl(){ const u=new URL(location.href); u.port="8082"; u.hash="#/"; return u.toString(); }
+
+/* ---------------- shell ---------------- */
+const ADMIN_NAV=[["overview","Overview"],["complaints","Complaints"],["jobs","Investigation Jobs"],
+  ["screening","Screening Workspace"],["reviews","Pending Reviews"],["workorders","Work Orders"],["requests","Operator Requests"],["evaluation","Model Evaluation"],
+  ["reports","Reports"],["management","Management"],["analyst","AI Analyst"]];
+const OPERATOR_NAV=[["assigned","Assigned Jobs"],["screening","Screening Workspace"],
+  ["myrequests","My Requests"],["evaluation","Model Evaluation"],["analyst","AI Analyst"]];
+function navItems(){ return state.session && state.session.role==="admin" ? ADMIN_NAV : OPERATOR_NAV; }
+function shell(content){
+  const s=state.session;
+  const nav=navItems().map(([r,label])=>{
+    const c=state.counts[r];
+    return `<a href="#/${r}" class="${state.route===r?"active":""}" ${state.route===r?'aria-current="page"':""}>${label}${c?`<span class="count">${int(c)}</span>`:""}</a>`;
+  }).join("");
+  return `<div class="shell">
+    ${state.railOpen?'<div class="scrim" data-close-rail></div>':""}
+    <aside class="rail ${state.railOpen?"open":""}" aria-label="Primary">
+      <div class="rail-head"><div class="brand"><span class="brand-mark" aria-hidden="true">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C12 2 5 10 5 15a7 7 0 0 0 14 0C19 10 12 2 12 2z"/></svg></span>
+        <span><b>JalRakshak</b><small>Operations</small></span></div></div>
+      <div class="rail-user"><b>${esc(s.display_name||s.id)}</b><span class="mono small">${esc(s.id)}</span><br>
+        <span class="role-tag">${s.role==="admin"?"Administrator":"Operator"}</span></div>
+      <nav class="nav">${nav}</nav>
+      <div class="rail-foot">
+        <span>${state.health?'<span class="tag ok">Backend '+esc(state.health.status||"ready")+"</span>":'<span class="tag red">Backend not reached</span>'}</span>
+        <span>${esc(LIMITATION)}</span>
+        <button class="btn ghost small" id="logout-btn" style="justify-content:flex-start;padding-left:0">Sign out</button>
+      </div>
+    </aside>
+    <div class="main">
+      <header class="topbar">
+        <button class="btn small menu-btn" id="menu-btn" aria-label="Open navigation">☰</button>
+        <span class="notice"><b>Screening prototype.</b> ${esc(LIMITATION)}</span>
+        <span class="spacer"></span>
+        <button class="btn small" data-open-analyst>AI Analyst</button>
+      </header>
+      <main class="content" id="main" tabindex="-1">${content}</main>
+    </div>
+  </div>`;
+}
+function pageHead(eyebrow,title,sub,actions=""){
+  return `<div class="page-head"><div><div class="eyebrow">${esc(eyebrow)}</div><h1>${esc(title)}</h1>
+    ${sub?`<p>${esc(sub)}</p>`:""}</div><div class="head-actions">${actions}</div></div>`;
+}
+function bindShell(){
+  const menu=$("#menu-btn"); if(menu) menu.onclick=()=>{state.railOpen=true;render(false);};
+  $$("[data-close-rail]").forEach(el=>el.onclick=()=>{state.railOpen=false;render(false);});
+  const lo=$("#logout-btn"); if(lo) lo.onclick=async()=>{
+    try{ await api("/api/v1/logout",{method:"POST",body:{}}); }catch(e){}
+    state.session=null; clearJobState(); location.hash="#/login"; render(); };
+  $$("[data-open-analyst]").forEach(el=>el.onclick=()=>openAnalyst());
+  $$("[data-nav]").forEach(el=>el.onclick=()=>{ location.hash="#/"+el.dataset.nav; });
+}
+function clearJobState(){
+  state.activeJobId=""; state.jobSummary=null; state.history=null; state.result=null;
+  state.resultInput=null; state.batch=null; state.selectedSample=null;
+  state.sampleSearch=""; sessionStorage.removeItem("jr-ops-job");
+}
+async function setActiveJob(jobId){
+  /* Clear every job-specific value before loading the next job so stale
+     results from another job can never be displayed. */
+  state.activeJobId=jobId||""; state.jobSummary=null; state.history=null; state.result=null;
+  state.resultInput=null; state.batch=null; state.selectedSample=null; state.sampleSearch="";
+  if(jobId) sessionStorage.setItem("jr-ops-job",jobId); else sessionStorage.removeItem("jr-ops-job");
+  if(jobId){
+    const [summary,history]=await Promise.allSettled([
+      apiJob("/api/v1/jobs/summary"), apiJob("/api/v1/jobs/history")]);
+    state.jobSummary = summary.status==="fulfilled"?summary.value:null;
+    state.history = history.status==="fulfilled"?history.value:{samples:[],analyst:[]};
+    if(summary.status==="rejected"&&history.status==="rejected") throw summary.reason;
+  }
+}
+function activeJob(){ return state.jobs.find(j=>j.id===state.activeJobId)||null; }
+async function loadJobs(){
+  const path = state.session.role==="admin" ? "/api/v1/admin/jobs" : "/api/v1/operator/jobs";
+  const data = await api(path);
+  state.jobs = Array.isArray(data)?data:(data.jobs||data.items||[]);
+  return state.jobs;
+}
+
+/* ---------------- auth screens ---------------- */
+function loginView(error=""){
+  return `<div class="login-wrap">
+    <section class="login-side">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C12 2 5 10 5 15a7 7 0 0 0 14 0C19 10 12 2 12 2z"/></svg></span>
+        <span><b>JalRakshak</b><small>Operations</small></span></div>
+      <div><h1>Water-quality screening and laboratory investigation workspace</h1>
+        <p>Review community concerns, run screening models on field measurements, and prioritise
+        confirmatory laboratory follow-up. For administrators, analysts and field operators.</p></div>
+      <div class="facts"><span>${esc(LIMITATION)}</span>
+        <span>Community reporters use JalRakshak Connect on port 8082.</span>
+        <span>Accounts are created by administrators only. There is no public operator registration.</span></div>
+    </section>
+    <section class="login-main"><div class="login-box">
+      <div class="eyebrow">Staff sign in</div><h2>Sign in to Operations</h2>
+      <p class="muted" style="margin-top:0">Use the administrator or operator account issued to you.</p>
+      ${error?`<div class="error-box" role="alert">${esc(error)}</div>`:""}
+      <form id="login-form">
+        <div class="field"><label for="login-id">User ID</label>
+          <input id="login-id" name="user_id" type="text" autocomplete="username" required></div>
+        <div class="field"><label for="login-pw">Password</label>
+          <input id="login-pw" name="password" type="password" autocomplete="current-password" required></div>
+        <button class="btn primary" type="submit" style="width:100%;justify-content:center;padding:10px">Sign in</button>
+      </form>
+      <p class="small muted" style="margin-top:16px">Reporting a water concern?
+        <a href="${esc(connectUrl())}">Open JalRakshak Connect</a> to register as a Community Reporter.</p>
+    </div></section></div>`;
+}
+function bindLogin(){
+  const form=$("#login-form"); if(!form) return;
+  form.onsubmit=async e=>{ e.preventDefault();
+    const btn=form.querySelector("button[type=submit]"); btn.disabled=true; btn.textContent="Signing in…";
+    const fd=new FormData(form);
+    try{
+      await api("/api/v1/login",{method:"POST",body:{user_id:fd.get("user_id"),password:fd.get("password")}});
+      state.session=await api("/api/v1/session");
+      await probeHealth();
+      location.hash = state.session.role==="admin" ? "#/overview" : "#/assigned";
+      render();
+    }catch(err){ $("#app").innerHTML=loginView(err.message); bindLogin(); }
+  };
+}
+function unauthorizedView(){
+  return `<div class="login-main" style="min-height:100svh"><div class="login-box" style="width:min(520px,100%)">
+    <div class="eyebrow">Wrong portal</div><h2>This account belongs on JalRakshak Connect</h2>
+    <p class="muted">You are signed in as a Community Reporter. Operations is reserved for administrators
+    and operators. Your complaints and published findings are on the community portal.</p>
+    <div class="toolbar"><a class="btn primary" href="${esc(connectUrl())}">Open JalRakshak Connect (port 8082)</a>
+    <button class="btn" id="unauth-logout">Sign out</button></div></div></div>`;
+}
+async function probeHealth(){ try{ state.health=await api("/health"); }catch(e){ state.health=null; } }
+
+/* ---------------- admin overview ---------------- */
+function barChart(rows,color="#0e5f56"){
+  if(!rows.length) return emptyState("No data yet","Nothing has been recorded in this category.");
+  const max=Math.max(...rows.map(r=>r.value),1), w=560, rh=30, h=rows.length*rh+8;
+  return `<svg class="chart" viewBox="0 0 ${w} ${h}" role="img" aria-label="Bar chart">
+    ${rows.map((r,i)=>{const bw=Math.max(2,(r.value/max)*(w-230));
+      return `<text x="0" y="${i*rh+19}">${esc(r.label)}</text>
+      <rect class="bar" x="170" y="${i*rh+6}" width="${bw}" height="16" fill="${r.color||color}"></rect>
+      <text x="${178+bw}" y="${i*rh+19}">${int(r.value)}</text>`;}).join("")}</svg>`;
+}
+async function overviewView(){
+  const o=await api("/api/v1/admin/overview");
+  const c=o.counts||o;
+  const pick=(...keys)=>{ for(const k of keys) if(c[k]!==undefined) return c[k]; return 0; };
+  state.counts.complaints=(o.complaints_by_status?.submitted||0)+(o.complaints_by_status?.under_review||0);
+  state.counts.requests=(o.operator_requests_by_status?.open||0)+(o.operator_requests_by_status?.in_review||0);
+  state.counts.management=pick("pending_village_registrations","pending_registrations");
+  const byStatus=obj=>Object.entries(obj||{}).map(([k,v])=>({label:titleCase(k),value:Number(v)||0}));
+  const recent=o.recent_screening_activity||o.recent_activity||[]; const sampleTotal=(o.operational_samples||0)+(o.demo_samples||0);
+  const actions=o.recent_actions||o.recent_status_changes||[];
+  const gm=o.global_evaluation_metrics||{};
+  return pageHead("Administrator","Overview","Live operational state from the backend. Global model evaluation is summarised separately below and never mixed with job results.",
+    `<a class="btn" href="#/screening">Open Screening Workspace</a><a class="btn primary" href="#/complaints">Review complaints</a>`)
+  + `<div class="stat-row">
+      <div class="stat attn"><div class="label">Pending reporter registrations</div>
+        <div class="value">${int(pick("pending_village_registrations","pending_registrations"))}</div>
+        <div class="sub"><a href="#/management">Verify in Management</a></div></div>
+      <div class="stat attn"><div class="label">Complaints awaiting review</div>
+        <div class="value">${int(state.counts.complaints)}</div>
+        <div class="sub"><a href="#/complaints">Open complaint queue</a></div></div>
+      <div class="stat"><div class="label">Active investigations</div>
+        <div class="value">${int(pick("operational_jobs","active_investigations"))}</div>
+        <div class="sub"><a href="#/jobs">Investigation jobs</a></div></div>
+      <div class="stat attn"><div class="label">Outstanding operator requests</div>
+        <div class="value">${int(state.counts.requests)}</div>
+        <div class="sub"><a href="#/requests">Respond to requests</a></div></div>
+    </div>
+    <div class="grid main-side">
+      <div>
+        <section class="panel"><div class="panel-head"><div><h2>Investigation workload</h2>
+          <p>Complaints and operator requests by current backend status.</p></div></div>
+          <div class="panel-body"><h3 class="small" style="margin-top:0">Complaints by status</h3>
+          ${barChart(byStatus(o.complaints_by_status))}
+          <h3 class="small">Operator requests by status</h3>
+          ${barChart(byStatus(o.operator_requests_by_status),"#46534f")}</div></section>
+        <section class="panel"><div class="panel-head"><div><h2>Recent screening activity</h2>
+          <p>Latest samples screened across jobs.</p></div><a class="btn small" href="#/screening">Screening Workspace</a></div>
+          ${recent.length?`<div class="table-wrap"><table><thead><tr><th>Sample</th><th>Job</th><th>Outcome</th><th>When</th></tr></thead>
+            <tbody>${recent.map(r=>`<tr><td class="mono">${esc(r.sample_id||"—")}</td>
+              <td>${esc(r.job_name||r.job_id||"—")}</td>
+              <td>${r.priority?statusTag(r.priority):esc(r.action||r.status||"—")}</td>
+              <td>${date(r.created||r.created_at)}</td></tr>`).join("")}</tbody></table></div>`
+            :emptyState(sampleTotal?sampleTotal+" samples screened":"No screening activity yet",sampleTotal?"Open the Screening Workspace to inspect job-scoped samples. The overview endpoint does not return a cross-job activity feed.":"Samples screened in investigation jobs will appear here.")}
+        </section>
+      </div>
+      <div>
+        <section class="panel"><div class="panel-head"><div><h2>Recent actions</h2><p>Status changes and decisions.</p></div></div>
+          <div class="panel-body">${actions.length?`<ul class="timeline">${actions.map(a=>`<li class="done">
+            <b>${esc(a.action||a.event||titleCase(a.status||"Update"))}</b>
+            <p>${esc(a.detail||a.description||a.actor||"")} ${a.created||a.created_at?"· "+date(a.created||a.created_at):""}</p></li>`).join("")}</ul>`
+            :emptyState("Status summary available","The overview endpoint returns current status counts, shown in Investigation workload, but no cross-record action feed.")}</div></section>
+        <section class="panel"><div class="panel-head"><div><h2>Global model evaluation</h2>
+          <p>Held-out evaluation, separate from any job.</p></div><a class="btn small" href="#/evaluation">Full evaluation</a></div>
+          <div class="panel-body">${Object.keys(gm).length?`<dl class="kv">
+            ${Object.entries(gm).slice(0,8).map(([k,v])=>`<dt>${esc(titleCase(k))}</dt>
+              <dd class="mono">${typeof v==="number"?num(v,3):esc(Object.entries(v||{}).map(([a,b])=>a+": "+(typeof b==="number"?num(b,3):b)).join(" · "))}</dd>`).join("")}</dl>`
+            :`<p class="muted" style="margin:0">Open Model Evaluation for held-out metrics.</p>`}
+            ${o.demo_job_id?`<p class="small muted">Reference data: <a href="#/screening" data-open-job="${esc(o.demo_job_id)}">Default Demo Job</a></p>`:""}
+          </div></section>
+      </div>
+    </div>`;
+}
+
+/* ---------------- complaints (admin) ---------------- */
+let complaintFilter="", complaintDetail=null;
+async function complaintsView(){
+  const q=complaintFilter?`?status=${encodeURIComponent(complaintFilter)}`:"";
+  const data=await api("/api/v1/admin/complaints"+q);
+  const rows=Array.isArray(data)?data:(data.complaints||data.items||[]);
+  const statuses=["","submitted","under_review","approved","rejected","investigating","summary_published"];
+  return pageHead("Administrator","Complaints","Community concerns awaiting review, investigation or publication. Residents see only the summary you publish.")
+  + `<section class="panel"><div class="panel-head"><div><h2>Complaint queue</h2>
+      <p>${rows.length} complaint${rows.length===1?"":"s"}${complaintFilter?" with status "+titleCase(complaintFilter):""}</p></div>
+      <div class="toolbar"><label class="small muted" for="complaint-status">Status</label>
+      <select id="complaint-status" style="width:auto">${statuses.map(s=>
+        `<option value="${s}" ${s===complaintFilter?"selected":""}>${s?titleCase(s):"All statuses"}</option>`).join("")}</select></div></div>
+    ${rows.length?`<div class="table-wrap"><table><thead><tr><th>Community / Locality</th><th>Concern</th>
+      <th>Affected area</th><th>Status</th><th>Submitted</th><th>Job</th><th></th></tr></thead><tbody>
+      ${rows.map(c=>`<tr class="clickable" data-complaint="${esc(c.id)}" tabindex="0">
+        <td><b>${esc(c.village_name||"—")}</b><br><span class="mono small muted">${esc(c.village_user_id||"")}</span></td>
+        <td>${esc(String(c.description||"").slice(0,110))}${String(c.description||"").length>110?"…":""}</td>
+        <td>${esc(c.affected_area||"—")}</td><td>${statusTag(c.status)}</td>
+        <td>${date(c.submission_date||c.created)}</td>
+        <td>${c.job_id?`<span class="mono small">${esc(c.job?jobLabel(c.job):c.job_id)}</span>`:"—"}</td>
+        <td><button class="btn small" data-complaint="${esc(c.id)}">Review</button></td></tr>`).join("")}
+      </tbody></table></div>`
+      :emptyState("No complaints in this view","When Community Reporters submit concerns on JalRakshak Connect, they will appear here for review.")}
+    </section>
+    <div id="complaint-detail">${complaintDetail?complaintDetailHtml(complaintDetail):""}</div>`;
+}
+function complaintDetailHtml(c){
+  const decided=["approved","rejected"].includes(c.status);
+  return `<section class="panel" id="complaint-panel"><div class="panel-head">
+    <div><h2>${esc(c.village_name||"Community complaint")}</h2>
+    <p>Complaint <span class="mono">${esc(c.id)}</span> · Reporter <span class="mono">${esc(c.village_user_id||"—")}</span></p></div>
+    ${statusTag(c.status)}</div>
+    <div class="panel-body"><div class="grid main-side"><div>
+      <dl class="kv">
+        <dt>Location</dt><dd>${esc(c.location_details||"—")}</dd>
+        <dt>Affected area</dt><dd>${esc(c.affected_area||"—")}</dd>
+        <dt>Description</dt><dd>${esc(c.description||"—")}</dd>
+        <dt>Observations</dt><dd>${esc(c.observations||"—")}</dd>
+        <dt>Submitted</dt><dd>${date(c.submission_date||c.created)}</dd>
+        <dt>Last updated</dt><dd>${date(c.updated)}</dd>
+        ${c.review_reason?`<dt>Review reason</dt><dd>${esc(c.review_reason)}</dd>`:""}
+        ${c.job_id?`<dt>Investigation job</dt><dd><a href="#/screening" data-open-job="${esc(c.job_id)}">${esc(c.job?jobLabel(c.job):c.job_id)}</a></dd>`:""}
+        ${c.published_summary?`<dt>Published summary</dt><dd>${esc(c.published_summary)}</dd>`:""}
+      </dl>
+      <h3 class="small" style="margin:18px 0 8px">Investigation timeline (backend status)</h3>
+      ${complaintTimeline(c)}
+    </div><div>
+      ${!c.job_id?`<h3 class="small" style="margin-top:0">Review decision</h3>
+      <form id="complaint-review-form">
+        <div class="field"><label for="cr-decision">Decision</label>
+          <select id="cr-decision" name="decision">
+            <option value="approve" ${c.status==="approved"?"selected":""}>Approve</option>
+            <option value="under_review" ${c.status==="under_review"?"selected":""}>Mark under review</option>
+            <option value="reject" ${c.status==="rejected"?"selected":""}>Reject</option>
+          </select></div>
+        <div class="field"><label for="cr-reason">Reason <span class="hint">(required when rejecting; shown to the reporter)</span></label>
+          <textarea id="cr-reason" name="reason" placeholder="Explain the decision in plain language">${esc(c.review_reason||"")}</textarea></div>
+        <button class="btn primary" type="submit">Save decision</button>
+      </form>`:`<div class="notice-box" style="margin:0">This complaint is linked to an investigation job.
+        Track screening in the <a href="#/screening" data-open-job="${esc(c.job_id)}">Screening Workspace</a> and
+        publish reviewed findings from <a href="#/reports">Reports</a>.</div>`}
+      ${c.status==="approved"&&!c.job_id?`<hr style="border:0;border-top:1px solid var(--line);margin:18px 0">
+      <h3 class="small">Convert to investigation job</h3>
+      <p class="small muted">Creates a completely empty job linked to this complaint. Only the Default Demo Job contains reference records.</p>
+      <form id="complaint-job-form">
+        <div class="field"><label for="cj-name">Job name</label>
+          <input id="cj-name" name="name" type="text" required value="${esc((c.village_name||"Community")+" investigation")}"></div>
+        <div class="field"><label for="cj-operator">Assign operator <span class="hint">(optional user ID)</span></label>
+          <input id="cj-operator" name="operator_user_id" type="text" placeholder="operator user ID"></div>
+        <button class="btn primary" type="submit">Create blank investigation job</button>
+      </form>`:""}
+      ${decided&&c.status==="rejected"?`<p class="small muted" style="margin-top:14px">Rejected complaints cannot be converted to jobs. The reporter sees the reason above.</p>`:""}
+    </div></div></div></section>`;
+}
+function complaintTimeline(c){
+  const steps=[["Complaint submitted",true],
+    ["Under review",["under_review","approved","rejected","investigating","summary_published"].includes(c.status)],
+    [c.status==="rejected"?"Rejected":"Approved",["approved","investigating","summary_published","rejected"].includes(c.status)],
+    ["Investigation initiated",!!c.job_id||["investigating","summary_published"].includes(c.status)],
+    ["Reviewed findings published",!!c.published_summary||c.status==="summary_published"]];
+  return `<ul class="timeline">${steps.map(([label,done])=>
+    `<li class="${done?"done":""}"><b>${esc(label)}</b></li>`).join("")}</ul>`;
+}
+function bindComplaints(){
+  const sel=$("#complaint-status");
+  if(sel) sel.onchange=()=>{ complaintFilter=sel.value; render(); };
+  $$("[data-complaint]").forEach(el=>{
+    const open=async()=>{ try{ complaintDetail=await api("/api/v1/admin/complaints/"+encodeURIComponent(el.dataset.complaint));
+      render(false); const p=$("#complaint-panel"); if(p) p.scrollIntoView({behavior:"smooth",block:"start"});
+    }catch(err){ toast(err.message); } };
+    el.onclick=open;
+    el.onkeydown=e=>{ if(e.key==="Enter") open(); };
+  });
+  bindOpenJobLinks();
+  const rf=$("#complaint-review-form");
+  if(rf) rf.onsubmit=async e=>{ e.preventDefault(); const fd=new FormData(rf);
+    const decision=fd.get("decision"), reason=String(fd.get("reason")||"").trim();
+    if(decision==="reject"&&!reason){ toast("A rejection reason is required."); return; }
+    try{ complaintDetail=await api(`/api/v1/admin/complaints/${encodeURIComponent(complaintDetail.id)}/review`,
+      {method:"POST",body:{decision,reason:reason||undefined}});
+      if(complaintDetail.complaint) complaintDetail=complaintDetail.complaint;
+      toast("Decision saved."); render();
+    }catch(err){ toast(err.message); } };
+  const jf=$("#complaint-job-form");
+  if(jf) jf.onsubmit=async e=>{ e.preventDefault(); const fd=new FormData(jf);
+    try{ const out=await api(`/api/v1/admin/complaints/${encodeURIComponent(complaintDetail.id)}/create-job`,
+      {method:"POST",body:{name:fd.get("name"),operator_user_id:String(fd.get("operator_user_id")||"").trim()||undefined}});
+      complaintDetail=out.complaint||complaintDetail;
+      toast("Blank investigation job created.");
+      if(out.job&&out.job.id){ await loadJobs(); await setActiveJob(out.job.id); location.hash="#/screening"; }
+      render();
+    }catch(err){ toast(err.message); } };
+}
+function bindOpenJobLinks(){
+  $$("[data-open-job]").forEach(el=>el.onclick=async e=>{ e.preventDefault();
+    try{ await loadJobs(); await setActiveJob(el.dataset.openJob); location.hash="#/screening"; render(); }
+    catch(err){ toast(err.message); } });
+}
+
+/* ---------------- investigation jobs ---------------- */
+let jobDetail=null, jobSearch="", closingJobId="", closeComplaints=null, closeComplaintsErr="";
+const CLOSE_REASONS=[
+  "Work finished — personnel dispatched to village for cleaning",
+  "Investigation complete",
+  "Duplicate",
+  "Other"];
+function closedJobRecords(){
+  try{ const a=JSON.parse(localStorage.getItem("jr-closed-jobs")||"[]");
+    return Array.isArray(a)?a:[]; }catch(e){ return []; }
+}
+function saveClosedJobRecords(a){
+  try{ localStorage.setItem("jr-closed-jobs",JSON.stringify(a.slice(0,200))); }catch(e){}
+}
+function closedJobRecord(j){
+  return closedJobRecords().find(r=>r&&String(r.id)===String(j&&j.id))||null;
+}
+function isBackendClosedJob(j){
+  return ["closed","cancelled","canceled","resolved"].includes(String((j&&j.status)||"").toLowerCase());
+}
+function isClosedJob(j){ return !!j && (isBackendClosedJob(j)||!!closedJobRecord(j)); }
+function closeAckDefault(j){
+  const cmp=j&&j.complaint_id;
+  return cmp
+    ? `Your complaint ${cmp} has been closed. Personnel have been dispatched to your village for cleaning. Thank you for reporting.`
+    : "Your complaint has been closed. Personnel have been dispatched to your village for cleaning. Thank you for reporting.";
+}
+function jobRowActions(j){
+  return `<div class="toolbar" style="flex-wrap:nowrap">
+    <button class="btn small" data-open-job="${esc(j.id)}">Open</button>
+    ${state.session.role==="admin"?`<button class="btn small" data-job-detail="${esc(j.id)}">Manage</button>`:""}
+    ${state.session.role==="admin"&&!isDemo(j)&&!isClosedJob(j)
+      ?`<button class="btn small danger" data-close-cancel-job="${esc(j.id)}">Close / Cancel Job</button>`:""}</div>`;
+}
+function closeJobPanelHtml(j){
+  if(!j) return "";
+  return `<section class="panel" id="close-job-panel"><div class="panel-head"><div>
+      <h2>Close / Cancel Job — ${esc(jobLabel(j))}</h2>
+      <p>${j.complaint_id?`Complaint <span class="mono">${esc(j.complaint_id)}</span> · `:""}<span class="mono small">${esc(j.id)}</span></p></div></div>
+    <div class="panel-body">
+      ${j.complaint_id
+        ?`<div class="notice-box" style="margin-bottom:14px">The acknowledgement below is persisted via the published summary, so the citizen sees it on their CMP complaint tracking page (<span class="mono">${esc(j.complaint_id)}</span>). Delivery is verified against the complaint after sending. The backend job-status close endpoint is pending GPT, so the closed state is stored in this browser until then and the job is removed from the active list here.</div>`
+        :`<div class="error-box" role="alert" style="margin-bottom:14px"><b>This job is not linked to a CMP complaint, acknowledgement cannot reach a citizen.</b> Select the citizen's complaint below — the acknowledgement will be published to that CMP tracking number and verified before the job is closed.</div>`}
+      <form id="close-job-form">
+        ${j.complaint_id?"":`<div class="field"><label for="close-job-complaint">Citizen complaint (CMP) — required</label>
+          <select id="close-job-complaint" name="complaint_id" required>
+            <option value="">Select a complaint…</option>
+            ${(closeComplaints||[]).map(c=>`<option value="${esc(c.id)}">${esc(c.id)} — ${esc(c.village_name||"Community")} — ${esc(titleCase(c.status||""))}${c.job_id?" (linked job)":""}</option>`).join("")}
+          </select>
+          ${closeComplaintsErr?`<p class="small" style="color:var(--red,#a83a32)">${esc(closeComplaintsErr)}</p>`
+            :closeComplaints&&!closeComplaints.length?'<p class="small muted">No complaints found. A citizen must submit a complaint on Connect first.</p>':""}
+        </div>`}
+        <div class="field"><label for="close-job-reason">Reason</label>
+          <select id="close-job-reason" name="reason">
+            ${CLOSE_REASONS.map(r=>`<option value="${esc(r)}">${esc(r)}</option>`).join("")}
+          </select></div>
+        <div class="field"><label for="close-job-ack">Acknowledgement message to the citizen (via CMP tracking)</label>
+          <textarea id="close-job-ack" name="acknowledgement" rows="4" required>${esc(closeAckDefault(j))}</textarea></div>
+        <div class="toolbar">
+          <button class="btn primary" type="submit" id="close-job-confirm">Close Job &amp; Send Acknowledgement</button>
+          <button class="btn" type="button" id="close-job-cancel">Cancel</button>
+        </div>
+      </form>
+    </div></section>`;
+}
+function closedJobsSectionHtml(closedJobs){
+  if(!closedJobs.length) return "";
+  const rows=closedJobs.map(j=>{
+    const rec=closedJobRecord(j);
+    const reason=rec?rec.reason:(isBackendClosedJob(j)?"Closed on backend":"Closed");
+    const when=rec&&rec.closed_at?date(rec.closed_at):"—";
+    return `<tr><td><b>${esc(jobLabel(j))}</b><br><span class="mono small muted">${esc(j.id)}</span></td>
+      <td>${j.complaint_id?`<span class="mono small">${esc(j.complaint_id)}</span>`:"—"}</td>
+      <td>${statusTag(isBackendClosedJob(j)?j.status:"closed")}</td>
+      <td>${esc(reason)}${rec&&rec.acknowledgement?`<br><span class="small muted">${esc(rec.acknowledgement)}</span>`:""}</td>
+      <td>${when}</td>
+      <td>${rec?`<button class="btn small" data-reopen-job="${esc(j.id)}">Reopen (local only)</button>`
+        :'<span class="small muted">Closed on backend</span>'}</td></tr>`;
+  }).join("");
+  return `<section class="panel"><div class="panel-head"><div><h2>Closed / Cancelled Jobs</h2>
+      <p>${closedJobs.length} closed job(s), removed from the active list. Acknowledgements were published to the citizen's CMP tracking page; the closed state is stored in this browser until the backend job-status close endpoint lands.</p></div></div>
+    <div class="table-wrap"><table><thead><tr><th>Job</th><th>Complaint (CMP)</th><th>Status</th><th>Reason</th><th>Closed</th><th>Actions</th></tr></thead>
+    <tbody>${rows}</tbody></table></div></section>`;
+}
+function jobsTable(jobs,showAssignees){
+  if(!jobs.length) return emptyState("No investigation jobs yet",
+    state.session.role==="admin"
+      ?"Create a blank job here, or convert an approved complaint. New jobs contain zero preloaded records."
+      :"Jobs assigned to you by an administrator will appear here. The Default Demo Job is reference data only.");
+  return `<div class="table-wrap"><table><thead><tr><th>Job</th><th>Status</th><th>Source</th>
+    ${showAssignees?"<th>Assigned</th>":""}<th class="num">Samples</th><th class="num">Analyst</th>
+    ${showAssignees?'<th class="num">Open requests</th>':""}<th>Created</th><th>Actions</th></tr></thead><tbody>
+    ${jobs.map(j=>`<tr>
+      <td><b>${esc(jobLabel(j))}</b>${isDemo(j)?' <span class="tag teal">Reference data</span>':""}
+        <br><span class="mono small muted">${esc(j.id)}</span></td>
+      <td>${statusTag(j.status||"active")}${j.summary_published?' <span class="tag ok">Summary published</span>':""}</td>
+      <td>${j.complaint_id?`Complaint <span class="mono small">${esc(j.complaint_id)}</span>`:esc(titleCase(j.data_scope||"manual"))}</td>
+      ${showAssignees?`<td>${(j.assigned_users||[]).map(u=>esc(u.display_name||u.id||u)).join(", ")||"—"}</td>`:""}
+      <td class="num">${int(j.sample_count??0)}</td><td class="num">${int(j.analyst_count??0)}</td>
+      ${showAssignees?`<td class="num">${int(j.open_requests??0)}</td>`:""}
+      <td>${date(j.created)}</td><td>${jobRowActions(j)}</td></tr>`).join("")}
+    </tbody></table></div>`;
+}
+async function jobsView(){
+  await loadJobs();
+  const q=jobSearch.toLowerCase();
+  const match=j=>!q||jobLabel(j).toLowerCase().includes(q)||j.id.toLowerCase().includes(q)
+    ||String(j.complaint_id||"").toLowerCase().includes(q);
+  const rows=state.jobs.filter(j=>match(j)&&!isClosedJob(j));
+  const closedRows=state.jobs.filter(j=>match(j)&&isClosedJob(j));
+  const closingJob=state.jobs.find(j=>String(j.id)===String(closingJobId)&&!isClosedJob(j))||null;
+  if(closingJob&&!closingJob.complaint_id&&closeComplaints===null){
+    try{ const cs=await api("/api/v1/admin/complaints");
+      closeComplaints=Array.isArray(cs)?cs:(cs.complaints||cs.items||[]); closeComplaintsErr="";
+    }catch(e){ closeComplaints=[]; closeComplaintsErr="Could not load complaints: "+e.message; }
+  }
+  return pageHead("Administrator","Investigation Jobs",
+    "Each job is isolated: samples, batches and Analyst history never leak between jobs. New jobs start completely empty; only the Default Demo Job holds reference records.")
+  + `<div class="notice-box" style="margin-bottom:14px">Closing a job publishes the acknowledgement to the citizen's CMP complaint tracking page (persisted via the published summary). The backend job-status close endpoint is pending GPT, so the closed state is stored in this browser until then; closed jobs move out of the active list below.</div>
+    <section class="panel"><div class="panel-head"><div><h2>Active jobs</h2><p>${rows.length} active of ${state.jobs.length} jobs</p></div>
+      <div class="toolbar"><input type="search" id="job-search" placeholder="Search jobs" value="${esc(jobSearch)}" style="width:200px" aria-label="Search jobs"></div></div>
+      ${jobsTable(rows,true)}</section>
+    ${closingJob?closeJobPanelHtml(closingJob):""}
+    ${closedJobsSectionHtml(closedRows)}
+    <section class="panel"><div class="panel-head"><div><h2>Create blank investigation job</h2>
+      <p>Starts with zero samples and zero results. Assign operators after creation.</p></div></div>
+      <div class="panel-body"><form id="create-job-form" class="toolbar" style="align-items:flex-end">
+        <div class="field grow" style="margin:0"><label for="new-job-name">Job name</label>
+        <input id="new-job-name" name="name" type="text" required placeholder="e.g. North ward source investigation"></div>
+        <button class="btn primary" type="submit">Create empty job</button></form></div></section>
+    <div id="job-detail">${jobDetail?jobDetailHtml(jobDetail):""}</div>`;
+}
+function jobDetailHtml(d){
+  const j=d.job||d, history=d.history||{};
+  const samples=history.samples||d.samples||[];
+  return `<section class="panel" id="job-panel"><div class="panel-head">
+    <div><h2>${esc(jobLabel(j))}</h2><p><span class="mono">${esc(j.id)}</span> · created by ${esc(j.created_by||"—")} · ${date(j.created)}</p></div>
+    <div class="toolbar">${statusTag(j.status||"active")}
+      <button class="btn small" data-open-job="${esc(j.id)}">Open in Screening Workspace</button></div></div>
+    <div class="panel-body"><div class="grid main-side"><div>
+      <dl class="kv">
+        <dt>Data scope</dt><dd>${esc(titleCase(j.data_scope||(isDemo(j)?"demo":"job")))}</dd>
+        <dt>Linked complaint</dt><dd>${j.complaint_id?`<span class="mono">${esc(j.complaint_id)}</span>`:"None"}</dd>
+        <dt>Samples</dt><dd>${int(j.sample_count??samples.length)}</dd>
+        <dt>Analyst entries</dt><dd>${int(j.analyst_count??(history.analyst||[]).length)}</dd>
+        <dt>Assigned users</dt><dd>${(j.assigned_users||d.assigned_users||[]).map(u=>esc(u.display_name||u.id||u)).join(", ")||"—"}</dd>
+        <dt>Published summary</dt><dd>${j.admin_summary?esc(j.admin_summary):"Not published"}</dd>
+      </dl>
+      ${samples.length?`<h3 class="small">Recent samples in this job</h3>
+        <div class="table-wrap"><table><thead><tr><th>Sample</th><th>Outcome</th><th>When</th></tr></thead><tbody>
+        ${samples.slice(-8).reverse().map(s=>`<tr><td class="mono">${esc(s.sample_id||"—")}</td>
+          <td>${s.result&&s.result.summary?statusTag(s.result.summary.priority):"—"}</td><td>${date(s.created)}</td></tr>`).join("")}
+        </tbody></table></div>`
+        :emptyState("This job is empty","No samples have been screened in this job yet. That is the correct state for a new investigation.")}
+    </div><div>
+      <h3 class="small" style="margin-top:0">Assignments</h3>
+      <form id="assign-form"><div class="field"><label for="assign-user">Operator user ID</label>
+        <input id="assign-user" name="user_id" type="text" required placeholder="operator user ID"></div>
+        <div class="toolbar"><button class="btn primary small" type="submit">Assign operator</button>
+        <button class="btn danger small" type="button" id="unassign-btn">Remove assignment</button></div></form>
+      <hr style="border:0;border-top:1px solid var(--line);margin:18px 0">
+      <h3 class="small">Publish reviewed summary</h3>
+      <p class="small muted">Only this text is shared with the Community Reporter. Internal model scores are never published.</p>
+      <form id="publish-form"><div class="field"><label for="publish-text">Public summary</label>
+        <textarea id="publish-text" name="summary_text" placeholder="Plain-language reviewed findings and next steps">${esc(j.admin_summary||"")}</textarea></div>
+        <label class="check"><input type="checkbox" name="publish" ${j.summary_published?"checked":""}>
+        <span>Publish to the reporter now</span></label>
+        <div style="margin-top:10px"><button class="btn primary small" type="submit">Save summary</button></div></form>
+    </div></div></div></section>`;
+}
+function bindJobs(){
+  const search=$("#job-search");
+  if(search) search.oninput=()=>{ jobSearch=search.value;
+    clearTimeout(search._h); search._h=setTimeout(()=>{ render(false);
+      const s=$("#job-search"); if(s){s.focus();s.setSelectionRange(s.value.length,s.value.length);} },250); };
+  bindOpenJobLinks();
+  $$("[data-close-cancel-job]").forEach(el=>el.onclick=()=>{
+    closingJobId=el.dataset.closeCancelJob; closeComplaints=null; closeComplaintsErr=""; render(false);
+    const p=$("#close-job-panel"); if(p) p.scrollIntoView({behavior:"smooth"});
+    const r=$("#close-job-reason"); if(r) r.focus();
+  });
+  const csel=$("#close-job-complaint");
+  if(csel) csel.onchange=()=>{ const ack=$("#close-job-ack");
+    if(ack&&csel.value) ack.value=`Your complaint ${csel.value} has been closed. Personnel have been dispatched to your village for cleaning. Thank you for reporting.`; };
+  const cc=$("#close-job-cancel");
+  if(cc) cc.onclick=()=>{ closingJobId=""; render(false); };
+  $$("[data-reopen-job]").forEach(el=>el.onclick=()=>{
+    saveClosedJobRecords(closedJobRecords().filter(r=>String(r.id)!==String(el.dataset.reopenJob)));
+    toast("Job reopened in this browser (local only). The published acknowledgement remains on the citizen's CMP tracking page.");
+    render(false);
+  });
+  const cjf=$("#close-job-form");
+  if(cjf) cjf.onsubmit=async e=>{
+    e.preventDefault();
+    const job=state.jobs.find(j=>String(j.id)===String(closingJobId));
+    if(!job){ toast("That job is no longer available. Refresh and retry."); closingJobId=""; render(false); return; }
+    const fd=new FormData(cjf);
+    const reason=String(fd.get("reason")||CLOSE_REASONS[0]);
+    const acknowledgement=String(fd.get("acknowledgement")||"").trim();
+    if(!acknowledgement){ toast("Write the acknowledgement message for the citizen first."); return; }
+    const cmp=job.complaint_id||String(fd.get("complaint_id")||"").trim();
+    if(!cmp){ toast("This job is not linked to a CMP complaint — select the citizen's complaint so the acknowledgement can reach them."); return; }
+    const selected=(closeComplaints||[]).find(c=>String(c.id)===String(cmp));
+    const targetJobId=(selected&&(selected.job_id||(selected.job&&selected.job.id)))||job.id;
+    const btn=$("#close-job-confirm"); if(btn) btn.disabled=true;
+    try{
+      // Persist the acknowledgement first: the citizen sees it on CMP tracking.
+      await api(`/api/v1/admin/jobs/${encodeURIComponent(targetJobId)}/publish-summary`,
+        {method:"POST",body:{summary_text:acknowledgement,publish:true}});
+      // Verify delivery on the complaint itself before closing anything.
+      const check=await api(`/api/v1/admin/complaints/${encodeURIComponent(cmp)}`);
+      const comp=check.complaint||check;
+      const delivered=comp.status==="summary_published"||!!comp.published_summary;
+      if(!delivered) throw new Error(`Acknowledgement could not be verified on complaint ${cmp} (status: ${comp.status||"unknown"}). The job was NOT closed — check the complaint linkage and retry.`);
+      // Best effort: resolve the investigation if a report id is known locally.
+      let resolved=false;
+      try{
+        const pools=[];
+        for(const store of [localStorage,sessionStorage]){
+          try{ const a=JSON.parse(store.getItem("jr-approved-work")||"[]");
+            if(Array.isArray(a)) pools.push(...a); }catch(e2){}
+        }
+        const known=pools.find(w=>w&&w.report_id&&
+          (String(w.job_id||"")===String(job.id)||
+           (cmp&&String(w.cmp||w.tracking_number||w.complaint_id||"")===String(cmp))));
+        if(known){
+          const d=await api(`/api/v1/admin/reports/${encodeURIComponent(known.report_id)}`);
+          const version=(d.report||d).version;
+          const justification=(reason+". "+acknowledgement).slice(0,500);
+          await api(`/api/v1/admin/reports/${encodeURIComponent(known.report_id)}/decisions`,
+            {method:"POST",body:{version,decision:"resolve",justification,remarks:justification}});
+          resolved=true;
+        }
+      }catch(e2){ /* resolve is best-effort; acknowledgement already persisted */ }
+      const records=closedJobRecords().filter(r=>String(r.id)!==String(job.id));
+      records.unshift({id:job.id,name:jobLabel(job),cmp,
+        reason,acknowledgement,closed_at:new Date().toISOString(),
+        closed_by:state.session?state.session.id:""});
+      saveClosedJobRecords(records);
+      if(String(state.activeJobId)===String(job.id)) clearJobState();
+      if(jobDetail&&String((jobDetail.job||jobDetail).id)===String(job.id)) jobDetail=null;
+      closingJobId="";
+      toast(`Job closed for complaint ${cmp}. Acknowledgement verified on the citizen's CMP tracking page.${resolved?" Investigation resolved on the backend.":""}`);
+      render();
+    }catch(err){ toast(err.message); if(btn) btn.disabled=false; }
+  };
+  $$("[data-job-detail]").forEach(el=>el.onclick=async()=>{
+    try{ jobDetail=await api("/api/v1/admin/jobs/"+encodeURIComponent(el.dataset.jobDetail));
+      render(false); const p=$("#job-panel"); if(p) p.scrollIntoView({behavior:"smooth"});
+    }catch(err){ toast(err.message); } });
+  const cf=$("#create-job-form");
+  if(cf) cf.onsubmit=async e=>{ e.preventDefault(); const fd=new FormData(cf);
+    try{ const job=await api("/api/v1/admin/jobs",{method:"POST",body:{name:fd.get("name")}});
+      toast("Empty investigation job created."); await loadJobs();
+      if(job.id){ await setActiveJob(job.id); location.hash="#/screening"; }
+      render();
+    }catch(err){ toast(err.message); } };
+  const j=jobDetail&&(jobDetail.job||jobDetail);
+  const af=$("#assign-form");
+  if(af&&j){ af.onsubmit=async e=>{ e.preventDefault(); const fd=new FormData(af);
+      try{ await api("/api/v1/admin/assignments",{method:"POST",body:{job_id:j.id,user_id:fd.get("user_id")}});
+        toast("Operator assigned."); jobDetail=await api("/api/v1/admin/jobs/"+encodeURIComponent(j.id)); render(false);
+      }catch(err){ toast(err.message); } };
+    $("#unassign-btn").onclick=async()=>{ const uid=$("#assign-user").value.trim();
+      if(!uid){ toast("Enter the operator user ID to remove."); return; }
+      try{ await api("/api/v1/admin/assignments",{method:"DELETE",body:{job_id:j.id,user_id:uid}});
+        toast("Assignment removed."); jobDetail=await api("/api/v1/admin/jobs/"+encodeURIComponent(j.id)); render(false);
+      }catch(err){ toast(err.message); } }; }
+  const pf=$("#publish-form");
+  if(pf&&j) pf.onsubmit=async e=>{ e.preventDefault(); const fd=new FormData(pf);
+    try{ await api(`/api/v1/admin/jobs/${encodeURIComponent(j.id)}/publish-summary`,
+      {method:"POST",body:{summary_text:fd.get("summary_text"),publish:!!fd.get("publish")}});
+      toast(fd.get("publish")?"Summary published to the reporter.":"Summary saved as draft.");
+      jobDetail=await api("/api/v1/admin/jobs/"+encodeURIComponent(j.id)); render(false);
+    }catch(err){ toast(err.message); } };
+}
+async function assignedView(){
+  await loadJobs();
+  const mine=state.jobs.filter(j=>!isDemo(j)&&!isClosedJob(j)), demo=state.jobs.filter(isDemo);
+  return pageHead("Operator","Assigned Jobs",
+    "You can access only jobs assigned to you. Each job is isolated; switching jobs clears the previous job's results from this screen.")
+  + `<section class="panel"><div class="panel-head"><div><h2>Your investigations</h2>
+      <p>${mine.length} assigned job${mine.length===1?"":"s"}</p></div></div>${jobsTable(mine,false)}</section>
+    ${demo.length?`<section class="panel"><div class="panel-head"><div><h2>Default Demo Job</h2>
+      <p>Clearly labelled reference records for training and demonstration. Never mix demo data into a real investigation.</p></div></div>
+      ${jobsTable(demo,false)}</section>`:""}`;
+}
+
+/* ---------------- operator requests ---------------- */
+let requestFilter="";
+function requestRows(rows,admin){
+  if(!rows.length) return emptyState("No operator requests",
+    admin?"Requests for laboratory testing, resources or clarification will appear here."
+         :"Raise a request from the Screening Workspace when a sample needs laboratory follow-up, resources or clarification.");
+  return `<div class="table-wrap"><table><thead><tr><th>Request</th><th>Category</th><th>Job</th>
+    ${admin?"<th>Operator</th>":""}<th>Status</th><th>Raised</th><th></th></tr></thead><tbody>
+    ${rows.map(r=>{const rep2=parseInvestigationReport(r);return `<tr><td><b>${esc(rep2?"Investigation report — "+(rep2.report.job_name||rep2.report.sample_id||r.id):(r.title||"Request"))}</b><br><span class="small muted">${esc(rep2?("Pending Administrative Review · Sample "+(rep2.report.sample_id||"—")+" · "+(rep2.report.recommended_next_steps||"")):String(r.details||"").slice(0,120))}</span>
+      ${(r.admin_response||r.response)?`<br><span class="small"><b>Admin response:</b> ${esc(decisionText(r.admin_response||r.response))}</span>`:""}</td>
+      <td>${esc(titleCase(r.category||"other"))}</td>
+      <td><span class="mono small">${esc(r.job_id||"—")}</span></td>
+      ${admin?`<td>${esc(r.operator_name||r.user_id||r.created_by||"—")}</td>`:""}
+      <td>${rep2&&r.status==="open"?'<span class="tag amber">Pending Administrative Review</span>':statusTag(r.status||"open")}</td><td>${date(r.created)}</td>
+      <td>${admin&&!["resolved","closed","rejected"].includes(String(r.status).toLowerCase())
+        ?`<button class="btn small" data-respond="${esc(r.id)}">Respond</button>`:""}</td></tr>
+      ${admin&&respondingId===String(r.id)?`<tr><td colspan="7">
+        <form class="respond-form" data-id="${esc(r.id)}"><div class="form-grid">
+          <div class="field"><label>Status</label><select name="status">
+            <option value="open">Open</option><option value="in_review">In review</option><option value="approved">Approved</option>
+            <option value="resolved">Resolved</option><option value="rejected">Rejected</option></select></div>
+          <div class="field"><label>Response to operator</label>
+            <input type="text" name="response" required placeholder="Decision, resources approved, next step…"></div>
+        </div><div class="toolbar"><button class="btn primary small" type="submit">Send response</button>
+        <button class="btn small" type="button" data-cancel-respond>Cancel</button></div></form></td></tr>`:""}`;}).join("")}
+    </tbody></table></div>`;
+}
+let respondingId="";
+async function requestsView(){
+  const q=requestFilter?`?status=${encodeURIComponent(requestFilter)}`:"";
+  const data=await api("/api/v1/admin/operator-requests"+q);
+  const rows=Array.isArray(data)?data:(data.requests||data.items||[]);
+  return pageHead("Administrator","Operator Requests",
+    "Laboratory follow-up, investigation resources and clarification requests from operators.")
+  + `<section class="panel"><div class="panel-head"><div><h2>Requests</h2><p>${rows.length} shown</p></div>
+    <div class="toolbar"><label class="small muted" for="req-status">Status</label>
+    <select id="req-status" style="width:auto">${["","open","in_review","approved","resolved","rejected"].map(s=>
+      `<option value="${s}" ${s===requestFilter?"selected":""}>${s?titleCase(s):"All statuses"}</option>`).join("")}</select></div></div>
+    ${requestRows(rows,true)}</section>`;
+}
+function bindRequests(){
+  const sel=$("#req-status"); if(sel) sel.onchange=()=>{requestFilter=sel.value;render();};
+  $$("[data-respond]").forEach(el=>el.onclick=()=>{respondingId=el.dataset.respond;render(false);});
+  $$("[data-cancel-respond]").forEach(el=>el.onclick=()=>{respondingId="";render(false);});
+  $$(".respond-form").forEach(form=>form.onsubmit=async e=>{ e.preventDefault(); const fd=new FormData(form);
+    try{ await api(`/api/v1/admin/operator-requests/${encodeURIComponent(form.dataset.id)}/respond`,
+      {method:"POST",body:{status:fd.get("status"),response:fd.get("response")}});
+      respondingId=""; toast("Response sent to operator."); render();
+    }catch(err){ toast(err.message); } });
+}
+async function myRequestsView(){
+  const data=await api("/api/v1/operator/requests");
+  const rows=Array.isArray(data)?data:(data.requests||data.items||[]);
+  return pageHead("Operator","My Requests","Track administrator responses to your laboratory, resource and clarification requests.",
+    `<a class="btn primary" href="#/screening">Raise a request</a>`)
+  + `<section class="panel"><div class="panel-head"><div><h2>Your requests</h2><p>${rows.length} total</p></div></div>
+    ${requestRows(rows,false)}</section>`;
+}
+
+/* ---------------- management ---------------- */
+let mgmtTab="registrations", regFilter="pending", userRole="", userStatus="";
+async function managementView(){
+  let body="";
+  if(mgmtTab==="registrations"){
+    const data=await api("/api/v1/admin/registrations"+(regFilter?`?status=${regFilter}`:""));
+    const rows=Array.isArray(data)?data:(data.registrations||data.items||[]);
+    body=`<div class="panel-head"><div><h2>Community Reporter registrations</h2>
+      <p>Verify identity and community before a reporter can submit complaints.</p></div>
+      <div class="toolbar"><label class="small muted" for="reg-status">Status</label>
+      <select id="reg-status" style="width:auto">${["pending","approved","rejected",""].map(s=>
+        `<option value="${s}" ${s===regFilter?"selected":""}>${s?titleCase(s):"All"}</option>`).join("")}</select></div></div>
+      ${rows.length?`<div class="table-wrap"><table><thead><tr><th>Reporter</th><th>Community / Locality</th>
+        <th>Location</th><th>Status</th><th>Registered</th><th>Decision</th></tr></thead><tbody>
+        ${rows.map(r=>`<tr><td><b>${esc(r.display_name||r.id)}</b><br><span class="mono small muted">${esc(r.id)}</span></td>
+          <td>${esc(r.village_name||"—")}</td><td>${esc(r.location||"—")}</td><td>${statusTag(r.status)}</td>
+          <td>${date(r.created)}</td>
+          <td>${["pending","pending_verification"].includes(String(r.status).toLowerCase())?
+            `<div class="toolbar" style="flex-wrap:nowrap">
+              <button class="btn small primary" data-reg-approve="${esc(r.id)}">Approve</button>
+              <button class="btn small danger" data-reg-reject="${esc(r.id)}">Reject</button></div>
+             <div class="field" style="margin:8px 0 0"><input type="text" id="reg-reason-${esc(r.id)}"
+              placeholder="Rejection reason (if rejecting)" aria-label="Rejection reason"></div>`
+            :`<span class="small muted">${esc(r.review_reason||"Decided")}</span>`}</td></tr>`).join("")}
+        </tbody></table></div>`
+        :emptyState("No registrations in this view","New Community Reporter registrations from JalRakshak Connect will appear here for verification.")}`;
+  } else if(mgmtTab==="operators"){
+    body=`<div class="panel-head"><div><h2>Create operator account</h2>
+      <p>Operators are created by administrators only. There is no public operator registration.</p></div></div>
+      <div class="panel-body"><form id="create-operator-form"><div class="form-grid">
+        <div class="field"><label for="op-name">Display name</label><input id="op-name" name="display_name" type="text" required></div>
+        <div class="field"><label for="op-id">User ID</label><input id="op-id" name="user_id" type="text" required autocomplete="off"></div>
+        <div class="field"><label for="op-pw">Initial password</label>
+          <input id="op-pw" name="password" type="password" required minlength="8" autocomplete="new-password">
+          <span class="hint">Share it with the operator through a secure channel; it is never shown again.</span></div>
+        <div class="field"><label>Demo access</label>
+          <label class="check"><input type="checkbox" name="assign_demo" checked>
+          <span>Assign the Default Demo Job for training</span></label></div>
+      </div><button class="btn primary" type="submit">Create operator</button></form></div>`;
+  } else {
+    const params=new URLSearchParams(); if(userRole)params.set("role",userRole); if(userStatus)params.set("status",userStatus);
+    const data=await api("/api/v1/admin/users"+(params.toString()?"?"+params:""));
+    const rows=Array.isArray(data)?data:(data.users||data.items||[]);
+    body=`<div class="panel-head"><div><h2>Accounts</h2><p>${rows.length} accounts shown. Disabling an account blocks sign-in immediately.</p></div>
+      <div class="toolbar">
+        <select id="user-role" style="width:auto" aria-label="Filter by role">
+          ${[["","All roles"],["admin","Administrators"],["operator","Operators"],["village","Community Reporters"]]
+            .map(([v,l])=>`<option value="${v}" ${v===userRole?"selected":""}>${l}</option>`).join("")}</select>
+        <select id="user-status" style="width:auto" aria-label="Filter by status">
+          ${[["","All statuses"],["active","Active"],["disabled","Disabled"],["pending","Pending"]]
+            .map(([v,l])=>`<option value="${v}" ${v===userStatus?"selected":""}>${l}</option>`).join("")}</select>
+      </div></div>
+      ${rows.length?`<div class="table-wrap"><table><thead><tr><th>Account</th><th>Role</th><th>Community</th>
+        <th>Status</th><th>Created</th><th></th></tr></thead><tbody>
+        ${rows.map(u=>`<tr><td><b>${esc(u.display_name||u.id)}</b><br><span class="mono small muted">${esc(u.id)}</span></td>
+          <td>${u.role==="village"?"Community Reporter":titleCase(u.role)}</td>
+          <td>${esc(u.village_name||"—")}${u.location?`<br><span class="small muted">${esc(u.location)}</span>`:""}</td>
+          <td>${statusTag(u.status)}</td><td>${date(u.created)}</td>
+          <td>${u.id===state.session.id?'<span class="small muted">You</span>':
+            String(u.status).toLowerCase()==="disabled"
+              ?`<button class="btn small" data-user-enable="${esc(u.id)}">Enable</button>`
+              :`<button class="btn small danger" data-user-disable="${esc(u.id)}">Disable</button>`}</td></tr>`).join("")}
+        </tbody></table></div>`
+        :emptyState("No accounts match","Adjust the role or status filter.")}`;
+  }
+  return pageHead("Administrator","Management",
+    "Verify Community Reporter registrations, create operator accounts, and enable or disable access.")
+  + `<div class="tabs" role="tablist">
+      ${[["registrations","Reporter registrations"],["operators","Create operator"],["users","Accounts"]]
+        .map(([t,l])=>`<button role="tab" data-mgmt-tab="${t}" class="${mgmtTab===t?"active":""}">${l}</button>`).join("")}
+    </div><section class="panel">${body}</section>`;
+}
+function bindManagement(){
+  $$("[data-mgmt-tab]").forEach(el=>el.onclick=()=>{mgmtTab=el.dataset.mgmtTab;render();});
+  const rs=$("#reg-status"); if(rs) rs.onchange=()=>{regFilter=rs.value;render();};
+  const review=async(id,decision)=>{
+    const reasonEl=document.getElementById("reg-reason-"+id);
+    const reason=reasonEl?reasonEl.value.trim():"";
+    if(decision==="reject"&&!reason){ toast("Enter a rejection reason first."); if(reasonEl)reasonEl.focus(); return; }
+    try{ await api(`/api/v1/admin/registrations/${encodeURIComponent(id)}/review`,
+      {method:"POST",body:{decision,reason:reason||undefined}});
+      toast(decision==="approve"?"Reporter verified. They can now sign in on Connect.":"Registration rejected.");
+      render();
+    }catch(err){ toast(err.message); } };
+  $$("[data-reg-approve]").forEach(el=>el.onclick=()=>review(el.dataset.regApprove,"approve"));
+  $$("[data-reg-reject]").forEach(el=>el.onclick=()=>review(el.dataset.regReject,"reject"));
+  const of=$("#create-operator-form");
+  if(of) of.onsubmit=async e=>{ e.preventDefault(); const fd=new FormData(of);
+    try{ await api("/api/v1/admin/operators",{method:"POST",body:{
+      user_id:fd.get("user_id"),password:fd.get("password"),
+      display_name:fd.get("display_name"),assign_demo:!!fd.get("assign_demo")}});
+      toast("Operator account created."); mgmtTab="users"; userRole="operator"; render();
+    }catch(err){ toast(err.message); } };
+  const ur=$("#user-role"); if(ur) ur.onchange=()=>{userRole=ur.value;render();};
+  const us=$("#user-status"); if(us) us.onchange=()=>{userStatus=us.value;render();};
+  const setStatus=async(id,status)=>{ try{
+      await api("/api/v1/admin/users/"+encodeURIComponent(id),{method:"PATCH",body:{status}});
+      toast(status==="disabled"?"Account disabled.":"Account enabled."); render();
+    }catch(err){ toast(err.message); } };
+  $$("[data-user-disable]").forEach(el=>el.onclick=()=>setStatus(el.dataset.userDisable,"disabled"));
+  $$("[data-user-enable]").forEach(el=>el.onclick=()=>setStatus(el.dataset.userEnable,"active"));
+}
+
+/* ---------------- screening workspace ---------------- */
+let csvPreview=null, csvText="", jobFilterText="";
+async function screeningView(){
+  await loadJobs();
+  if(state.activeJobId && !state.history){
+    try{ await setActiveJob(state.activeJobId); }
+    catch(err){ clearJobState(); }
+  }
+  const job=activeJob();
+  const q=jobFilterText.toLowerCase();
+  const jobRows=state.jobs.filter(j=>!q||jobLabel(j).toLowerCase().includes(q)||j.id.toLowerCase().includes(q));
+  const samples=(state.history&&state.history.samples)||[];
+  return pageHead(state.session.role==="admin"?"Administrator":"Operator","Screening Workspace",
+    "Manual entry, CSV batch screening and model evidence for one isolated investigation job at a time.",
+    job?`<span class="tag ${isDemo(job)?"teal":"ok"}">${esc(jobLabel(job))}</span>`:"")
+  + `<div class="screen-grid">
+    <div>
+      <section class="panel"><div class="panel-head"><div><h3>Investigation jobs</h3>
+        <p>Switching clears the previous job's results.</p></div></div>
+        <div class="panel-body" style="padding-bottom:8px">
+          <input type="search" id="screen-job-filter" placeholder="Filter jobs" value="${esc(jobFilterText)}" aria-label="Filter jobs">
+        </div>
+        <div class="job-list" role="listbox" aria-label="Jobs">
+          ${jobRows.length?jobRows.map(j=>`<button class="job-item ${j.id===state.activeJobId?"active":""}"
+            data-screen-job="${esc(j.id)}" role="option" aria-selected="${j.id===state.activeJobId}">
+            <b>${esc(jobLabel(j))}${isDemo(j)?' <span class="tag teal">Reference</span>':""}</b>
+            <span class="small muted">${int(j.sample_count??0)} samples · ${esc(titleCase(j.status||"active"))}</span>
+            <span class="mono small muted">${esc(j.id)}</span></button>`).join("")
+            :`<div class="empty"><p>No jobs match.</p></div>`}
+        </div></section>
+      <section class="panel"><div class="panel-head"><div><h3>Samples in job</h3>
+        <p>${job?esc(jobLabel(job)):"No job selected"}</p></div></div>
+        ${!job?emptyState("Select a job","Choose an investigation job to see its samples. A new job will be completely empty.")
+          :samples.length?`<div class="sample-list">${samples.slice().reverse().map(s=>`
+            <button class="sample-item ${state.selectedSample===String(s.id)?"active":""}" data-sample="${esc(s.id)}">
+              <span class="mono">${esc(s.sample_id||"—")}</span>
+              ${s.result&&s.result.summary?statusTag(s.result.summary.priority):""}</button>`).join("")}</div>`
+          :emptyState("Zero records","This job contains no samples yet. Enter measurements or upload a CSV to begin.")}
+      </section>
+    </div>
+    <div>${job?screenCentre(job,samples):`<section class="panel">${emptyState("No job selected",
+      "Select an investigation job on the left. Screening, CSV upload and results are always scoped to one job, enforced by the backend job authorization contract.")}</section>`}
+    </div>
+    <div class="screen-right">${screenRight(job)}</div>
+  </div>`;
+}
+function screenCentre(job,samples){
+  const tabs=[["manual","Manual entry"],["csv","CSV upload"],["results","Results & samples"]];
+  let body="";
+  if(state.screenTab==="manual") body=manualForm(job);
+  else if(state.screenTab==="csv") body=csvPanel(job);
+  else body=resultsPanel(job,samples);
+  return `<section class="panel"><div class="panel-head">
+    <div><h2>${esc(jobLabel(job))}</h2>
+    <p>${isDemo(job)?"Preloaded reference records for demonstration. Results here never enter a real investigation."
+      :"Isolated investigation job. Only measurements you submit here belong to this job."}</p></div>
+    ${statusTag(job.status||"active")}</div>
+    <div class="panel-body">
+      <div class="tabs" role="tablist">${tabs.map(([t,l])=>
+        `<button role="tab" data-screen-tab="${t}" class="${state.screenTab===t?"active":""}">${l}</button>`).join("")}</div>
+      ${state.result?resultHtml(state.result,state.resultInput):""}
+      ${body}
+    </div></section>`;
+}
+function groundwaterOption(){
+  return `<label class="check" style="margin:12px 0"><input type="checkbox" id="regional-profile">
+    Compare Karnataka groundwater with CGWB records. Use only measured conductivity at 25 °C (µS/cm),
+    total hardness as CaCO₃ (mg/L) and sulfate (mg/L). For a batch, this applies to every row.</label>`;
+}
+function screeningUrl(path){
+  return path+"?missing_policy=validated"+($("#regional-profile")?.checked?"&groundwater_profile=karnataka":"");
+}
+function manualForm(job){
+  const groups=[...new Set(FIELDS.map(f=>f.group))];
+  return `<form id="manual-form">
+    <div class="notice-box" style="margin-bottom:14px">Enter measurements in the source units shown.
+    <b>Leave unavailable parameters empty</b> — do not guess values. Empty fields are marked
+    <b>Unavailable</b>; filled fields are <b>Measured</b>. Optional parameters may be left empty, but
+    insufficient data makes predictions less reliable and the backend may ask for specific fields.
+    Do not convert units. ${esc(LIMITATION)}</div>
+    <div id="manual-insufficient" class="notice-box amber" hidden style="margin-bottom:14px"></div>
+    <div class="field" style="max-width:340px"><label for="mf-sample">Sample ID</label>
+      <input id="mf-sample" name="sample_id" type="text" placeholder="e.g. FIELD-001" autocomplete="off"></div>
+    ${groups.map(g=>`<h3 class="small" style="margin:16px 0 8px">${esc(g)}</h3>
+      <div class="form-grid c3">${FIELDS.filter(f=>f.group===g).map(f=>`
+        <div class="field"><label for="mf-${f.key}">${esc(f.label)} <span class="hint">(${esc(f.unit)}, optional)</span>
+          <span class="tag" data-field-status="${f.key}">Unavailable</span></label>
+        <input id="mf-${f.key}" name="${f.key}" type="number" step="any" inputmode="decimal"
+          data-measure-field="${f.key}" placeholder="Leave empty if unavailable"></div>`).join("")}</div>`).join("")}
+    ${groundwaterOption()}
+    <div class="toolbar" style="margin-top:8px">
+      <button class="btn primary" type="submit">Run screening</button>
+      <button class="btn" type="button" id="manual-clear">Clear form</button>
+      <span class="small muted">Regression, classification, anomaly and clustering run on the backend pipelines.</span>
+    </div></form>`;
+}
+function parseCsvPreview(text){
+  const lines=text.trim().split(/\r?\n/).filter(l=>l.trim());
+  if(!lines.length) return {headers:[],rows:[],errors:["The file is empty."]};
+  const split=l=>l.split(",").map(c=>c.trim().replace(/^"|"$/g,""));
+  const headers=split(lines[0]);
+  const rows=lines.slice(1).map(split);
+  const errors=[];
+  if(!headers.some(key=>FIELD[key])) errors.push("Include at least one canonical measurement column.");
+  if(new Set(headers).size!==headers.length || headers.some(key=>key!=="sample_id"&&!FIELD[key]))
+    errors.push("Use unique canonical measurement headers and an optional sample_id.");
+  rows.forEach((row,i)=>{
+    if(row.length!==headers.length) errors.push(`Row ${i+2}: expected ${headers.length} columns, found ${row.length}.`);
+    headers.forEach((key,j)=>{
+      const value=row[j];
+      if(FIELD[key]&&value&&(!Number.isFinite(Number(value))||Number(value)<0||(key==="ph"&&Number(value)>14)))
+        errors.push(`Row ${i+2}: enter a valid measurement for ${key}.`);
+    });
+  });
+  return {headers,rows,errors:errors.slice(0,20)};
+}
+function csvPanel(job){
+  const p=csvPreview;
+  return `<div class="notice-box" style="margin-bottom:14px">Upload a UTF-8 CSV with available measurement columns
+    (<span class="mono small">${FIELDS.map(f=>f.key).join(", ")}</span>), optional <span class="mono small">sample_id</span>,
+    maximum 100 records. The preview below is client-side; the backend validates every row and reports invalid rows.</div>
+    <div class="dropzone" id="csv-drop" tabindex="0" role="button" aria-label="Upload CSV file">
+      <b>Drop a CSV file here</b> or click to choose<br>
+      <span class="small muted">Nothing is submitted until you press “Screen batch”.</span>
+      <input type="file" id="csv-file" accept=".csv,text/csv" hidden></div>
+    <div class="field" style="margin-top:14px"><label for="csv-text">Or paste CSV</label>
+      <textarea id="csv-text" class="mono" placeholder="sample_id,ph,Hardness,Solids,Chloramines,Sulfate,Conductivity,Organic_carbon,Trihalomethanes,Turbidity">${esc(csvText)}</textarea></div>
+    ${p&&!p.errors.length?groundwaterOption():""}
+    <div class="toolbar"><button class="btn" id="csv-preview-btn" type="button">Preview &amp; validate</button>
+      <button class="btn primary" id="csv-submit" type="button" ${p&&!p.errors.length?"":"disabled"}>Screen batch on backend</button>
+      ${p?`<span class="small muted">${p.rows.length} data row${p.rows.length===1?"":"s"} previewed</span>`:""}</div>
+    ${p&&p.errors.length?`<div class="error-box" style="margin-top:14px"><strong>Fix these rows before submitting:</strong>
+      <ul style="margin:6px 0 0;padding-left:18px">${p.errors.map(e=>`<li>${esc(e)}</li>`).join("")}</ul></div>`:""}
+    ${p&&p.rows.length?`<div class="table-wrap" style="margin-top:14px"><table><thead><tr>
+      ${p.headers.map(h=>`<th>${esc(h)}</th>`).join("")}</tr></thead><tbody>
+      ${p.rows.slice(0,12).map(r=>`<tr>${r.map(c=>`<td class="num">${esc(c)}</td>`).join("")}</tr>`).join("")}
+      </tbody></table></div>${p.rows.length>12?`<p class="small muted">Showing first 12 of ${p.rows.length} rows.</p>`:""}`:""}
+    <div id="batch-out">${state.batch?batchHtml(state.batch):""}</div>`;
+}
+function batchHtml(batch){
+  const rows=batch.results||batch.rows||batch.items||(Array.isArray(batch)?batch:[]);
+  if(!rows.length) return `<div class="notice-box" style="margin-top:14px">The backend accepted the batch but returned no row results.</div>`;
+  return `<h3 class="small" style="margin:18px 0 8px">Batch results from backend (${rows.length} rows)</h3>
+    <div class="table-wrap"><table><thead><tr><th>#</th><th>Sample</th><th>Outcome</th>
+    <th class="num">Class-0 score</th><th>Anomaly</th><th>Errors</th><th></th></tr></thead><tbody>
+    ${rows.map((r,i)=>{ const res=r.result||r; const ok=!(r.errors||[]).length&&res&&res.summary;
+      return `<tr><td class="num">${i+1}</td><td class="mono">${esc(r.sample_id||(res&&res.sample_id)||"—")}</td>
+      <td>${ok?statusTag(res.summary.priority):'<span class="tag red">Invalid row</span>'}</td>
+      <td class="num">${ok&&res.classification?num(res.classification.class_0_score??res.classification.score):"—"}</td>
+      <td>${ok&&res.anomaly?.status==="ok"?(res.anomaly.flag?'<span class="tag amber">Flagged</span>':"Not flagged"):"—"}</td>
+      <td class="small">${esc(Array.isArray(r.errors)?r.errors.map(e=>e.message||e).join("; "):(r.error||""))}</td>
+      <td>${ok?`<button class="btn small" data-batch-inspect="${i}">Inspect</button>`:""}</td></tr>`;}).join("")}
+    </tbody></table></div>
+    <div class="toolbar" style="margin-top:10px">
+      <button class="btn small" data-analyst-mode="batch">Explain batch with AI Analyst</button></div>`;
+}
+function resultsPanel(job,samples){
+  const q=state.sampleSearch.toLowerCase();
+  let rows=samples.filter(s=>!q||String(s.sample_id||"").toLowerCase().includes(q)||
+    String(s.result&&s.result.summary?s.result.summary.priority:"").includes(q));
+  const {key,dir}=state.sampleSort;
+  const val=s=> key==="score"?(s.result&&s.result.classification?(s.result.classification.class_0_score??s.result.classification.score??-1):-1)
+    : key==="sample"?String(s.sample_id||"")
+    : key==="priority"?String(s.result&&s.result.summary?s.result.summary.priority:"")
+    : String(s.created||"");
+  rows=rows.slice().sort((a,b)=>{const x=val(a),y=val(b);return (x<y?-1:x>y?1:0)*dir;});
+  const arrow=k=>state.sampleSort.key===k?(state.sampleSort.dir>0?" ↑":" ↓"):"";
+  return `<div class="toolbar" style="margin-bottom:12px">
+      <input type="search" id="sample-search" class="grow" placeholder="Search samples or outcomes"
+        value="${esc(state.sampleSearch)}" aria-label="Search samples">
+      <button class="btn small" id="export-json" ${samples.length?"":"disabled"}>Export job JSON</button>
+      <button class="btn small" id="export-csv" ${samples.length?"":"disabled"}>Export samples CSV</button>
+      <button class="btn small" id="refresh-history">Refresh</button></div>
+    ${samples.length?`<div class="table-wrap"><table><thead><tr>
+      <th class="sortable" data-sort="sample">Sample${arrow("sample")}</th>
+      <th class="sortable" data-sort="priority">Outcome${arrow("priority")}</th>
+      <th class="num sortable" data-sort="score">Class-0 score${arrow("score")}</th>
+      <th>Anomaly</th><th>Profile</th>
+      <th class="sortable" data-sort="created">Screened${arrow("created")}</th><th></th></tr></thead><tbody>
+      ${rows.map(s=>{const r=s.result||{};return `<tr class="clickable" data-sample="${esc(s.id)}" tabindex="0">
+        <td class="mono">${esc(s.sample_id||"—")}</td>
+        <td>${r.summary?statusTag(r.summary.priority):"—"}</td>
+        <td class="num">${r.classification?num(r.classification.class_0_score??r.classification.score):"—"}</td>
+        <td>${r.anomaly?.status==="ok"?(r.anomaly.flag?'<span class="tag amber">Flagged</span>':"Not flagged"):"—"}</td>
+        <td>${esc(r.cluster?.status==="ok"?(r.cluster.label||("Cluster "+r.cluster.id)):"—")}</td>
+        <td>${date(s.created)}</td>
+        <td><button class="btn small" data-sample="${esc(s.id)}">Inspect</button></td></tr>`;}).join("")}
+      </tbody></table></div>
+      <p class="small muted">${rows.length} of ${samples.length} samples in this job. Global evaluation metrics live under Model Evaluation and are not job results.</p>`
+    :emptyState("No samples in this job","This investigation is empty. Use Manual entry or CSV upload; results will appear here exactly as the backend returns them.",
+      `<button class="btn primary" data-screen-tab="manual">Enter a sample</button>`)}`;
+}
+function resultHtml(r,input){
+  if(!r) return "";
+  const reg=r.regression||{}, cls=r.classification||{}, an=r.anomaly||{}, cl=r.cluster||{}, sum=r.summary||{};
+  const priority=sum.priority||"complete";
+  const heading={verify_measurements:"Verify measurements first",
+    review_for_followup:"Review for laboratory follow-up",
+    no_model_flag:"No model flag — not certified safe"}[priority]||titleCase(priority);
+  const clsFlag = cls.flag!==undefined?!!cls.flag:(cls.class_0_score??cls.score)!==undefined&&cls.threshold!==undefined
+    ? Number(cls.class_0_score??cls.score)>=Number(cls.threshold) : undefined;
+  const anFlag = typeof an.flag==="boolean"?an.flag:undefined;
+  const disagreement = cls.status==="ok"&&an.status==="ok"&&clsFlag!==undefined&&anFlag!==undefined&&clsFlag!==anFlag;
+  const missingFields=FIELDS.filter(f=>!input||input[f.key]===null||input[f.key]===undefined);
+  const partial=r.status==="partial"||missingFields.length>0||(sum.data_quality_flags||[]).length>0;
+  const evidence=r.measurement_evidence;
+  const predicted=evidence?.estimated||r.predicted_parameters||r.estimates||{};
+  const dataMessage=evidence?.message;
+  const predRows=Object.entries(predicted).map(([k,v])=>{
+    const o=(v&&typeof v==="object")?v:{value:v};
+    return {label:(FIELD[k]?FIELD[k].label:titleCase(k)),value:o.value??o.estimate,
+      unit:o.unit||(FIELD[k]?FIELD[k].unit:""),
+      unc:o.lower!=null&&o.upper!=null
+        ? `${num(o.nominal_coverage*100,0)}% nominal interval ${num(o.lower,3)}?${num(o.upper,3)} ${o.unit||FIELD[k]?.unit||""}`
+        : o.uncertainty??o.interval??o.confidence_interval,
+      rel:o.reliability??o.confidence};});
+  const risk=r.risk||r.preliminary_risk||priority;
+  const prob=cls.probability??cls.class_0_probability;
+  const reliability=r.reliability||reg.reliability||cls.reliability;
+  return `<section aria-label="Screening result" style="margin-bottom:18px">
+    <div class="notice-box ${priority==="review_for_followup"?"amber":priority==="verify_measurements"?"red":""}">
+      <div class="toolbar" style="justify-content:space-between">
+        <b style="font-size:16px">${esc(heading)}</b>${statusTag(priority)}</div>
+      <p style="margin:6px 0"><b>Preliminary risk:</b> ${esc(titleCase(String(risk)))} ·
+        <b>Recommended action:</b> ${esc(sum.action||"Review with laboratory follow-up.")}</p>
+      ${partial?`<div class="notice-box amber" style="margin:8px 0">${esc(dataMessage||"Verify unavailable measurements before acting.")}
+        ${missingFields.length?" Unmeasured: "+esc(missingFields.map(f=>f.label).join(", "))+".":""}</div>`:""}
+      ${(sum.reasons||[]).length?`<ul style="margin:6px 0;padding-left:18px">${sum.reasons.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}
+      ${(sum.data_quality_flags||[]).length?`<p class="small"><b>Data-quality flags:</b> ${esc(sum.data_quality_flags.join("; "))}</p>`:""}
+      <p class="small muted" style="margin-bottom:0">${esc(sum.limitation||LIMITATION)}</p>
+      <div class="toolbar" style="margin-top:10px">
+        <button class="btn small" data-analyst-mode="sample">Explain with AI Analyst</button>
+        <button class="btn small" data-analyst-mode="disagreement">Explain disagreement</button>
+        <button class="btn small" data-analyst-mode="lab_report">Lab follow-up report</button>
+      </div></div>
+    <div class="readouts">
+      <div class="readout"><div class="label">Regression estimate — pH</div>
+        <div class="big">${reg.status==="unavailable"?"Unavailable":num(reg.estimate,2)}</div>
+        <div class="sub">Observed ${num(reg.observed,2)} · residual ${num(reg.residual,2)} pH units.
+        Weak contextual signal; not a replacement measurement.
+        ${reg.uncertainty!==undefined?"Uncertainty: "+esc(String(reg.uncertainty))+".":
+          reg.validation_mae!==undefined?"Validation MAE "+num(reg.validation_mae,3)+".":
+          "Uncertainty not provided by backend for this estimate."}
+        ${reg.reliability?" Reliability: "+esc(String(reg.reliability))+".":""}${reg.reason?" "+esc(reg.reason):""}</div></div>
+      <div class="readout"><div class="label">Classification — class-0 review score</div>
+        <div class="big">${cls.status==="unavailable"?"Unavailable":num(cls.class_0_score??cls.score)}</div>
+        <div class="sub">Threshold ${num(cls.threshold)} · predicted dataset label ${esc(cls.dataset_label??"—")}.
+        ${prob!==undefined?"Backend-reported classification probability "+num(prob)+".":"A class-0 review score, not a calibrated probability."}
+        ${reliability?" Reliability: "+esc(String(reliability))+".":""}${cls.reason?" "+esc(cls.reason):""}</div></div>
+      <div class="readout"><div class="label">Anomaly detection — Isolation Forest</div>
+        <div class="big">${an.status==="unavailable"?"Unavailable":(an.flag?"Flagged unusual":"Not flagged")}</div>
+        <div class="sub">Score ${num(an.score)} · cutoff ${num(an.cutoff)}.
+        Statistical unusualness, not proven contamination.${an.reason?" "+esc(an.reason):""}</div></div>
+      <div class="readout"><div class="label">Water profile — clustering</div>
+        <div class="big" style="font-size:17px">${cl.status==="unavailable"?"Unavailable":esc(cl.label||("Cluster "+(cl.id??"—")))}</div>
+        <div class="sub">Descriptive profile only. A cluster is never labelled safe or unsafe.${cl.reason?" "+esc(cl.reason):""}</div></div>
+    </div>
+    ${r.groundwater_profile?`<div class="notice-box" style="margin-top:14px">
+      <b>Karnataka groundwater · CGWB</b>
+      <div>${esc(r.groundwater_profile.label||r.groundwater_profile.reason)}</div>
+      <span class="small">This comparison uses measured conductivity, hardness and sulfate only.
+      It cannot establish drinkability or change the laboratory follow-up recommendation.</span></div>`:""}
+    ${disagreement?`<div class="notice-box amber" style="margin-top:14px"><b>Classifier and anomaly detector disagree:</b>
+      ${clsFlag&&!anFlag?"the classifier flags this sample for review, but the anomaly detector does not find it statistically unusual.":
+        "the anomaly detector flags this sample as statistically unusual, but the classifier does not flag it for review."}
+      Classification estimates dataset-label patterns; anomaly detection measures statistical rarity.
+      Verify the measurements and consider laboratory follow-up.</div>`:""}
+    ${(an.deviations||[]).length?`<h3 class="small" style="margin:16px 0 6px">Measurements furthest from training medians (IQRs)</h3>
+      ${an.deviations.map(d=>{const off=Number(d.offset_in_iqrs||0);
+        return `<div class="dev-row"><span>${esc(FIELD[d.feature]?FIELD[d.feature].label:d.feature)}</span>
+        <span class="dev-bar"><i class="${Math.abs(off)>=1.5?"hot":""}" style="width:${Math.min(100,Math.abs(off)*28)}%"></i></span>
+        <span class="mono">${off>0?"+":""}${num(off,2)}</span></div>
+        <div class="small muted" style="padding:2px 0 6px">Observed ${num(d.observed,2)} · training median ${num(d.training_median,2)} · IQR ${num(d.training_q1,2)}–${num(d.training_q3,2)}. Descriptive difference, not detector attribution.</div>`;}).join("")}`:""}
+    ${nextStepsHtml()}
+    <div class="grid c2" style="margin-top:14px">
+      <div><h3 class="small">Measured parameters</h3><div class="table-wrap"><table>
+        <thead><tr><th>Parameter</th><th class="num">Value</th><th>Status</th></tr></thead><tbody>
+        ${FIELDS.map(f=>{const v=input?input[f.key]:undefined;const has=v!==null&&v!==undefined;
+          return `<tr><td>${esc(f.label)} <span class="muted small">${esc(f.unit)}</span></td>
+          <td class="num">${has?num(v,4):"—"}</td>
+          <td><span class="tag ${has?"ok":"amber"}">${has?"Measured":"Unavailable"}</span></td></tr>`;}).join("")}
+        </tbody></table></div></div>
+      <div><h3 class="small">ML-predicted / estimated parameters</h3><div class="table-wrap"><table>
+        <thead><tr><th>Parameter</th><th class="num">Estimate</th><th>Uncertainty / reliability</th></tr></thead><tbody>
+        <tr><td>pH (regression) <span class="muted small">pH</span></td>
+          <td class="num">${reg.status==="unavailable"?"Unavailable":num(reg.estimate,3)}</td>
+          <td>${reg.uncertainty!==undefined?esc(String(reg.uncertainty)):
+            reg.validation_mae!==undefined?"Validation MAE "+num(reg.validation_mae,3):
+            "Not provided by backend — treat as weak estimate"}</td></tr>
+        ${predRows.map(x=>`<tr><td>${esc(x.label)} <span class="muted small">${esc(x.unit)}</span></td>
+          <td class="num">${num(x.value,4)}</td>
+          <td>${x.unc!==undefined?esc(JSON.stringify(x.unc)):"Uncertainty not provided"}${x.rel?" · "+esc(String(x.rel)):""}</td></tr>`).join("")}
+        </tbody></table></div>
+        <p class="small muted">Estimates are screening indicators only — never certified drinking-water safety.
+        Values rounded for display; backend retains full precision.</p></div>
+    </div>
+  </section>`;
+}
+function screenRight(job){
+  const s=state.jobSummary||{};
+  const samples=(state.history&&state.history.samples)||[];
+  const flagged=samples.filter(x=>x.result&&x.result.summary&&x.result.summary.priority==="review_for_followup").length;
+  const verify=samples.filter(x=>x.result&&x.result.summary&&x.result.summary.priority==="verify_measurements").length;
+  return `<section class="panel"><div class="panel-head"><div><h3>Job evidence</h3>
+      <p>${job?esc(jobLabel(job)):"No job selected"}</p></div></div>
+    <div class="panel-body">${job?`<dl class="kv" style="grid-template-columns:130px minmax(0,1fr)">
+      <dt>Samples</dt><dd>${int(s.sample_count??samples.length)}</dd>
+      <dt>Analyst entries</dt><dd>${int(s.analyst_count??((state.history||{}).analyst||[]).length)}</dd>
+      <dt>For lab follow-up</dt><dd>${int(flagged)}</dd>
+      <dt>Verify first</dt><dd>${int(verify)}</dd>
+      <dt>Summary</dt><dd>${job.summary_published?"Published to reporter":"Not published"}</dd>
+      <dt>Scope</dt><dd>${isDemo(job)?"Reference demo data":"Isolated investigation"}</dd></dl>
+      <p class="small muted">Counts describe this job only. Held-out model quality is under
+      <a href="#/evaluation">Model Evaluation</a>.</p>`
+      :`<p class="muted" style="margin:0">Select a job to see its evidence summary.</p>`}
+    </div></section>
+  <section class="panel"><div class="panel-head"><div><h3>AI Analyst</h3>
+      <p>Grounded in backend-recomputed evidence. Measured values and ML estimates are explained separately; estimates are never presented as measurements or certified safety.</p></div></div>
+    <div class="panel-body">
+      <p class="small muted" style="margin-top:0">${state.result
+        ?"A result is open. Ask for an explanation, a disagreement briefing or a lab follow-up report."
+        :"Screen a sample first; the Analyst explains genuine backend results, never invented scores."}</p>
+      <div class="toolbar"><button class="btn small" data-open-analyst>Open AI Analyst</button>
+      <button class="btn small" data-analyst-mode="sample" ${state.result?"":"disabled"}>Explain current result</button></div>
+    </div></section>
+  ${state.session.role==="operator"&&job&&!isDemo(job)?`<section class="panel">
+    <div class="panel-head"><div><h3>Request from administrator</h3>
+    <p>Laboratory testing, resources or clarification for this job.</p></div></div>
+    <div class="panel-body"><form id="operator-request-form">
+      <div class="field"><label for="or-category">Category</label>
+        <select id="or-category" name="category">${REQUEST_CATEGORIES.map(([v,l])=>
+          `<option value="${v}">${l}</option>`).join("")}</select></div>
+      <div class="field"><label for="or-title">Title</label>
+        <input id="or-title" name="title" type="text" required placeholder="e.g. Confirmatory lab test for FIELD-001"></div>
+      <div class="field"><label for="or-details">Details</label>
+        <textarea id="or-details" name="details" required placeholder="What decision, test or resource do you need, and why?"></textarea></div>
+      <button class="btn primary small" type="submit">Send request</button>
+      <a class="btn small" href="#/myrequests">My requests</a></form></div></section>`:""}`;
+}
+function bindScreening(){
+  const filter=$("#screen-job-filter");
+  if(filter) filter.oninput=()=>{ jobFilterText=filter.value; clearTimeout(filter._h);
+    filter._h=setTimeout(()=>{ render(false); const f=$("#screen-job-filter");
+      if(f){f.focus();f.setSelectionRange(f.value.length,f.value.length);} },250); };
+  $$("[data-screen-job]").forEach(el=>el.onclick=async()=>{
+    try{ csvPreview=null; csvText=""; await setActiveJob(el.dataset.screenJob); render(); }
+    catch(err){ toast(err.message); } });
+  $$("[data-screen-tab]").forEach(el=>el.onclick=()=>{ state.screenTab=el.dataset.screenTab; render(false); });
+  $$("[data-sample]").forEach(el=>{
+    const open=()=>{ const s=((state.history||{}).samples||[]).find(x=>String(x.id)===el.dataset.sample);
+      if(s){ state.selectedSample=String(s.id); state.result=s.result||null;
+        state.resultInput=s.measurements||null; state.screenTab="results"; render(false);
+        window.scrollTo({top:0,behavior:"smooth"}); } };
+    el.onclick=open; el.onkeydown=e=>{if(e.key==="Enter")open();}; });
+  const mf=$("#manual-form");
+  if(mf){ mf.onsubmit=async e=>{ e.preventDefault(); const fd=new FormData(mf);
+      const payload={}; const sid=String(fd.get("sample_id")||"").trim();
+      if(sid) payload.sample_id=sid;
+      const missing=[];
+      for(const f of FIELDS){ const v=String(fd.get(f.key)||"").trim();
+        if(v===""){ payload[f.key]=null; missing.push(f.label); }
+        else payload[f.key]=Number(v); }
+      const warn=$("#manual-insufficient");
+      if(warn){ if(missing.length){ warn.hidden=false;
+          warn.innerHTML="<b>Insufficient data warning:</b> "+esc(missing.join(", "))+
+          " unavailable. Screening will run only if the backend accepts this; estimated values are not measurements."; }
+        else warn.hidden=true; }
+      const btn=mf.querySelector("button[type=submit]"); btn.disabled=true; btn.textContent="Screening…";
+      try{ const result=await apiJob(screeningUrl("/api/v1/screen"),{method:"POST",body:payload});
+        state.screenTab="results";
+        await setActiveJob(state.activeJobId);
+        state.result=result; state.resultInput=payload;
+        toast(result.summary?.action||"Screening complete."); render();
+      }catch(err){ const warn=$("#manual-insufficient");
+        if(warn){ warn.hidden=false; warn.innerHTML="<b>Insufficient data — backend could not screen this sample.</b> "+
+          esc(err.message)+" Provide the fields the backend requires above, or arrange laboratory measurement. No result was fabricated."; }
+        toast(err.message); btn.disabled=false; btn.textContent="Run screening"; } };
+    mf.querySelectorAll("[data-measure-field]").forEach(inp=>{
+      const chip=mf.querySelector(`[data-field-status="${inp.dataset.measureField}"]`);
+      const upd=()=>{ const filled=inp.value.trim()!=="";
+        if(chip){ chip.textContent=filled?"Measured":"Unavailable";
+          chip.className="tag "+(filled?"ok":"amber"); } };
+      inp.addEventListener("input",upd); upd(); });
+    const clear=$("#manual-clear"); if(clear) clear.onclick=()=>{ mf.reset();
+      mf.querySelectorAll("[data-measure-field]").forEach(i=>i.dispatchEvent(new Event("input"))); }; }
+  const drop=$("#csv-drop"), file=$("#csv-file"), text=$("#csv-text");
+  if(drop&&file){ drop.onclick=()=>file.click();
+    drop.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();file.click();}};
+    ["dragover","dragenter"].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add("drag");}));
+    ["dragleave","drop"].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove("drag");}));
+    drop.addEventListener("drop",async e=>{ const f=e.dataTransfer.files[0]; if(!f)return;
+      csvText=await f.text(); csvPreview=parseCsvPreview(csvText); render(false); });
+    file.onchange=async()=>{ const f=file.files[0]; if(!f)return;
+      csvText=await f.text(); csvPreview=parseCsvPreview(csvText); render(false); }; }
+  const previewBtn=$("#csv-preview-btn");
+  if(previewBtn) previewBtn.onclick=()=>{ csvText=text.value; csvPreview=parseCsvPreview(csvText); render(false); };
+  const submitBtn=$("#csv-submit");
+  if(submitBtn) submitBtn.onclick=async()=>{ csvText=text.value;
+    submitBtn.disabled=true; submitBtn.textContent="Screening batch…";
+    try{ state.batch=await apiJob(screeningUrl("/api/v1/screen-csv"),{method:"POST",body:csvText,
+        headers:{"Content-Type":"text/csv"}});
+      const keepBatch=state.batch;
+      await setActiveJob(state.activeJobId); state.batch=keepBatch;
+      toast("Batch screened. Review row outcomes and invalid-row explanations."); render();
+    }catch(err){ toast(err.message); submitBtn.disabled=false; submitBtn.textContent="Screen batch on backend"; } };
+  $$("[data-batch-inspect]").forEach(el=>el.onclick=()=>{
+    const rows=state.batch.results||state.batch.rows||state.batch.items||[];
+    const row=rows[Number(el.dataset.batchInspect)];
+    if(row){ state.result=row.result||row; state.resultInput=row.measurements||null;
+      state.screenTab="results"; render(false); window.scrollTo({top:0,behavior:"smooth"}); } });
+  const search=$("#sample-search");
+  if(search) search.oninput=()=>{ state.sampleSearch=search.value; clearTimeout(search._h);
+    search._h=setTimeout(()=>{ render(false); const s=$("#sample-search");
+      if(s){s.focus();s.setSelectionRange(s.value.length,s.value.length);} },250); };
+  $$("[data-sort]").forEach(el=>el.onclick=()=>{ const k=el.dataset.sort;
+    if(state.sampleSort.key===k) state.sampleSort.dir*=-1;
+    else state.sampleSort={key:k,dir:1};
+    render(false); });
+  const refresh=$("#refresh-history");
+  if(refresh) refresh.onclick=async()=>{ const keep={r:state.result,i:state.resultInput};
+    await setActiveJob(state.activeJobId); state.result=keep.r; state.resultInput=keep.i; render(); };
+  const ej=$("#export-json");
+  if(ej) ej.onclick=async()=>{ try{ const data=await apiJob("/api/v1/jobs/export");
+      download((state.activeJobId||"job")+"-export.json",JSON.stringify(data,null,2));
+    }catch(err){ toast(err.message); } };
+  const ec=$("#export-csv");
+  if(ec) ec.onclick=()=>{ const samples=(state.history||{}).samples||[];
+    const head=["sample_id",...FIELDS.map(f=>f.key),"priority","class_0_score","anomaly_flag","cluster"];
+    const lines=[head.join(",")].concat(samples.map(s=>{const m=s.measurements||{},r=s.result||{};
+      return [s.sample_id||"",...FIELDS.map(f=>m[f.key]??""),
+        r.summary?r.summary.priority:"",r.classification?(r.classification.class_0_score??r.classification.score??""):"",
+        r.anomaly?r.anomaly.flag:"",r.cluster?(r.cluster.label||r.cluster.id||""):""]
+        .map(v=>`"${String(v).replace(/"/g,'""')}"`).join(",");}));
+    download((state.activeJobId||"job")+"-samples.csv",lines.join("\n"),"text/csv"); };
+  const orf=$("#operator-request-form");
+  if(orf) orf.onsubmit=async e=>{ e.preventDefault(); const fd=new FormData(orf);
+    try{ await apiJob("/api/v1/operator/requests",{method:"POST",body:{
+      category:fd.get("category"),title:fd.get("title"),details:fd.get("details")}});
+      toast("Request sent to administrator."); orf.reset();
+    }catch(err){ toast(err.message); } };
+  bindAnalystButtons(); bindNextSteps();
+}
+
+/* ---------------- model evaluation (global, separate) ---------------- */
+function metricCards(obj,keys){
+  const entries=keys.filter(([k])=>obj&&obj[k]!==undefined);
+  if(!entries.length) return "";
+  return `<div class="stat-row" style="grid-template-columns:repeat(${Math.min(entries.length,4)},minmax(0,1fr))">
+    ${entries.map(([k,label,sub])=>`<div class="stat"><div class="label">${esc(label)}</div>
+      <div class="value">${typeof obj[k]==="number"?(Math.abs(obj[k])<10?num(obj[k],3):int(obj[k])):esc(obj[k])}</div>
+      <div class="sub">${esc(sub||"")}</div></div>`).join("")}</div>`;
+}
+async function evaluationView(){
+  const raw=await api("/api/v1/evaluation/metrics"); const m=raw.metrics||raw;
+  const reg=m.regression||{}, cls=m.classification||{}, an=m.anomaly||{}, cl=typeof m.cluster==="number"?{silhouette:m.cluster}:(m.clustering||m.cluster||{});
+  const agree=m.signal_agreement||m.disagreement||an.agreement||{};
+  const js=state.jobSummary||{};
+  const agreeFallback={dual_flagged:js.dual_flagged_count,classifier_only:js.classifier_only_count,
+    anomaly_only:js.anomaly_only_count,below_cutoffs:js.below_cutoffs_count};
+  const hasAgree=Object.values(agree).some(v=>v!==undefined&&v!==null);
+  const agreeSrc=hasAgree?agree:agreeFallback;
+  const agreeScope=hasAgree?"Held-out test agreement (backend evaluation)":
+    "Current job agreement counts (not global evaluation) — evaluation endpoint does not expose agreement counts";
+  const splitNote=(m.validation||cls.validation||reg.validation)
+    ?"Validation metrics (model/threshold selection) are shown separately from held-out test metrics below."
+    :"The backend returns one metric set; it is labelled held-out test where the endpoint states so. Validation metrics are not exposed separately — do not treat these as validation results.";
+  const agreeRows=[["Dual flagged",agreeSrc.dual_flagged??an.dual_flagged,"#a33327"],
+    ["Classifier only",agreeSrc.classifier_only??an.classifier_only,"#c98a1b"],
+    ["Anomaly only",agreeSrc.anomaly_only??an.anomaly_only,"#0e5f56"],
+    ["Below both cutoffs",agreeSrc.below_both??agreeSrc.below_cutoffs??an.below_both,"#b9c2bd"]]
+    .filter(([,v])=>v!==undefined&&v!==null).map(([label,value,color])=>({label,value:Number(value),color}));
+  const cm=cls.confusion_matrix;
+  const budget=m.review_budget_sensitivity||cls.review_budget_sensitivity||[];
+  return pageHead("Global evaluation","Model Evaluation",
+    "Held-out evaluation of the four screening components. These global metrics describe the models, never a single job or sample, and are kept separate from job results.")
+  + `<div class="notice-box amber"><b>Read the limitations with the numbers.</b>
+      Dataset provenance and some source units are insufficiently documented, there is no microbiological
+      measurement, and pH regression and cluster separation are weak. ${esc(splitNote)}
+      Values are rounded for display; the backend retains full precision, so small rounding differences are expected.
+      ${esc(LIMITATION)}</div>`
+  + metricCards(m,[["dataset_rows","Dataset records","Audited prototype dataset"],
+      ["holdout_rows","Held-out records","Final test split"],["test_rows","Held-out records","Final test split"],
+      ["train_rows","Training records","Preprocessing fitted here only"]])
+  + `<div class="grid c2">
+    <section class="panel"><div class="panel-head"><div><h2>Classification</h2>
+      <p>Class 0 is the follow-up event; threshold chosen against a validation review budget.</p></div></div>
+      <div class="panel-body">${metricCards(cls,[["precision","Precision","Class 0"],["recall","Recall","Class 0"],
+        ["f1-score","F1","Class 0"],["average_precision","Average precision","Ranking quality"],
+        ["roc_auc","ROC-AUC",""],["balanced_accuracy","Balanced accuracy",""],["accuracy","Accuracy","Not the headline metric"]])
+        ||`<dl class="kv">${Object.entries(cls).slice(0,10).map(([k,v])=>`<dt>${esc(titleCase(k))}</dt>
+          <dd class="mono">${typeof v==="number"?num(v,3):esc(JSON.stringify(v))}</dd>`).join("")}</dl>`}
+        ${Array.isArray(cm)?`<h3 class="small">Confusion matrix (rows = dataset label, columns = prediction)</h3>
+          <div class="table-wrap"><table><thead><tr><th></th><th class="num">Pred. 0</th><th class="num">Pred. 1</th></tr></thead>
+          <tbody>${cm.map((row,i)=>`<tr><td><b>Label ${i}</b></td>${row.map(v=>`<td class="num">${int(v)}</td>`).join("")}</tr>`).join("")}
+          </tbody></table></div>`:""}
+        ${budget.length?`<h3 class="small">Review-budget sensitivity (validation)</h3>
+          <div class="table-wrap"><table><thead><tr><th class="num">Review cap</th><th class="num">Precision</th><th class="num">Recall</th></tr></thead>
+          <tbody>${budget.map(b=>`<tr><td class="num">${num((b.cap??b.review_cap??0)*100,0)}%</td>
+            <td class="num">${num(b.precision)}</td><td class="num">${num(b.recall)}</td></tr>`).join("")}</tbody></table></div>`:""}
+      </div></section>
+    <section class="panel"><div class="panel-head"><div><h2>Signal agreement</h2>
+      <p>${esc(agreeScope)}. All four categories: both flagged, classifier only, anomaly only, neither.
+      Classification estimates label patterns; anomaly detection measures rarity.</p></div></div>
+      <div class="panel-body">${agreeRows.length?barChart(agreeRows)+
+        `<div class="legend" style="margin-top:8px"><span class="l-red">Dual flagged</span>
+         <span class="l-amber">Classifier only</span><span class="l-teal">Anomaly only</span>
+         <span class="l-grey">Below both cutoffs</span></div>`
+        :emptyState("Agreement counts not exposed","The evaluation endpoint returns classifier, regression and cluster metrics, but not signal-agreement counts.")}
+        ${metricCards(an,[["test_flagged","Anomaly-flagged (test)",""],["flag_fraction","Flag fraction",""],
+          ["cutoff","Anomaly cutoff","Validation quantile"]])}
+        <p class="small muted">There is no anomaly ground truth; flag rates describe detector behaviour, not confirmed contamination.</p>
+      </div></section>
+    <section class="panel"><div class="panel-head"><div><h2>Regression — pH estimate</h2>
+      <p>Compared against a median baseline on measured targets only.</p></div></div>
+      <div class="panel-body">${metricCards(reg,[["mae","MAE","pH units"],["rmse","RMSE","pH units"],
+        ["r2","R²","Weak signal"],["baseline_mae","Median baseline MAE","pH units"]])
+        ||`<dl class="kv">${Object.entries(reg).slice(0,10).map(([k,v])=>`<dt>${esc(titleCase(k))}</dt>
+          <dd class="mono">${typeof v==="number"?num(v,3):esc(JSON.stringify(v))}</dd>`).join("")}</dl>`}
+        <p class="small muted">A weak contextual estimate. It never replaces a measured pH value.</p></div></section>
+    <section class="panel"><div class="panel-head"><div><h2>Water-profile clustering · nine measurements</h2>
+      <p>Descriptive profiles from scaled measurements. Clusters are never labelled safe or unsafe.</p></div></div>
+      <div class="panel-body">${metricCards(cl,[["k","Clusters (k)",""],["silhouette","Silhouette","Weak separation"],
+        ["test_silhouette","Test silhouette",""]])}
+        ${raw.groundwater_profile?`<h3>Karnataka groundwater · mineralization</h3>
+          <p>CGWB conductivity, total hardness and sulfate. This separate comparison describes mineral content only.</p>
+          ${metricCards(raw.groundwater_profile,[["weighted_silhouette","Silhouette","Weighted across held-out district groups"],
+            ["scored_rows","Later samples","2022–23"],["scored_folds","District groups","Trained on 2019–20 records"]])}
+          ${raw.groundwater_profile.in_range?`<p>Within the training ranges used for screening,
+            the silhouette was ${num(raw.groundwater_profile.in_range.weighted_silhouette,3)}
+            across ${int(raw.groundwater_profile.in_range.scored_rows)} samples.</p>`:""}
+          <p class="small muted">Scores by group · ${raw.groundwater_profile.fold_silhouettes.map(x=>num(x,3)).join(" · ")}</p>`:""}
+        ${(cl.profiles||cl.clusters||[]).length?`<div class="table-wrap"><table>
+          <thead><tr><th>Profile</th><th class="num">Records</th><th>Distinguishing pattern</th></tr></thead><tbody>
+          ${(cl.profiles||cl.clusters).map(p=>`<tr><td><b>${esc(p.label||("Cluster "+p.id))}</b></td>
+            <td class="num">${int(p.count??p.size)}</td>
+            <td>${esc((p.salient_features||[]).join(", ")||p.description||"—")}</td></tr>`).join("")}
+          </tbody></table></div>`:""}
+      </div></section>
+  </div>`;
+}
+
+/* ---------------- reports (admin) ---------------- */
+async function reportsView(){
+  await loadJobs();
+  const rows=state.jobs.filter(j=>!isDemo(j));
+  return pageHead("Administrator","Reports",
+    "Review investigation outcomes and publish plain-language findings. Residents receive only the approved summary — never internal model scores or operator details.")
+  + `<section class="panel"><div class="panel-head"><div><h2>Investigation reports</h2>
+      <p>${rows.length} real investigation job${rows.length===1?"":"s"} (demo excluded)</p></div></div>
+    ${rows.length?`<div class="table-wrap"><table><thead><tr><th>Job</th><th>Complaint</th>
+      <th class="num">Samples</th><th class="num">Analyst</th><th>Public summary</th><th></th></tr></thead><tbody>
+      ${rows.map(j=>`<tr><td><b>${esc(jobLabel(j))}</b><br><span class="mono small muted">${esc(j.id)}</span></td>
+        <td>${j.complaint_id?`<span class="mono small">${esc(j.complaint_id)}</span>`:"—"}</td>
+        <td class="num">${int(j.sample_count??0)}</td><td class="num">${int(j.analyst_count??0)}</td>
+        <td>${j.summary_published?'<span class="tag ok">Published</span>':j.admin_summary?'<span class="tag amber">Draft saved</span>':'<span class="tag">Not written</span>'}
+          ${j.admin_summary?`<br><span class="small muted">${esc(String(j.admin_summary).slice(0,120))}</span>`:""}</td>
+        <td><div class="toolbar" style="flex-wrap:nowrap">
+          <button class="btn small" data-report-job="${esc(j.id)}">Review &amp; publish</button>
+          <button class="btn small" data-open-job="${esc(j.id)}">Open job</button></div></td></tr>`).join("")}
+      </tbody></table></div>`
+      :emptyState("No investigation reports yet","Convert an approved complaint into a job, screen samples, then publish reviewed findings here.")}
+    </section>
+    <div id="job-detail">${jobDetail?jobDetailHtml(jobDetail):""}</div>`;
+}
+function bindReports(){
+  bindOpenJobLinks();
+  $$("[data-report-job]").forEach(el=>el.onclick=async()=>{
+    try{ jobDetail=await api("/api/v1/admin/jobs/"+encodeURIComponent(el.dataset.reportJob));
+      render(false); const p=$("#job-panel"); if(p) p.scrollIntoView({behavior:"smooth"});
+    }catch(err){ toast(err.message); } });
+  bindJobs();
+}
+
+/* ---------------- AI Analyst ---------------- */
+function analystPayload(mode,question){
+  if(mode==="batch"){
+    const rows=(state.batch&&(state.batch.results||state.batch.rows||state.batch.items))||[];
+    const samples=rows.filter(r=>r.measurements).map(r=>Object.assign(
+      r.sample_id?{sample_id:r.sample_id}:{},r.measurements));
+    if(!samples.length) throw new Error("Screen a CSV batch first, then ask for a batch briefing.");
+    return {mode:"batch",samples,use_gemini:true};
+  }
+  const input=state.resultInput;
+  if(!input) throw new Error("Screen a sample first. The Analyst explains genuine backend evidence for an open result.");
+  const payload={mode,sample:input,use_gemini:true};
+  if(mode==="question"){ if(!question) throw new Error("Type a question first.");
+    payload.question=question.slice(0,500); }
+  return payload;
+}
+async function runAnalyst(mode,question=""){
+  openAnalyst();
+  state.analyst.loading=true; state.analyst.error=""; renderDrawer();
+  try{
+    const payload=analystPayload(mode,question);
+    const out=await apiJob("/api/v1/analyst",{method:"POST",body:payload});
+    state.analyst.title=out.title||"Analyst briefing";
+    state.analyst.sections=out.sections||[];
+    state.analyst.source=out.source||"deterministic";
+    state.analyst.model=out.model||"";
+    state.analyst.sampleIds=out.sample_ids||[];
+    state.analyst.limitation=out.limitation||LIMITATION;
+    state.analyst.mode=mode; state.analyst.fallback=out.fallback_reason||"";
+  }catch(err){ state.analyst.error=err.message; }
+  state.analyst.loading=false; renderDrawer();
+}
+function openAnalyst(){ state.analyst.open=true; renderDrawer();
+  const q=$("#analyst-question"); if(q) q.focus(); }
+function closeAnalyst(){ state.analyst.open=false; renderDrawer(); }
+function renderDrawer(){
+  const a=state.analyst, root=$("#drawer-root");
+  if(!a.open){ root.innerHTML=""; return; }
+  root.innerHTML=`<div class="drawer-backdrop" data-close-analyst></div>
+  <aside class="drawer open" role="dialog" aria-modal="true" aria-label="AI Analyst">
+    <div class="drawer-head"><div><div class="eyebrow">Grounded evidence briefing</div>
+      <h2>AI Analyst</h2>
+      <span class="tag ${a.source==="gemini"?"teal":""}">${a.source==="gemini"
+        ?"Live Gemini analysis":"Deterministic fallback"}</span>
+      ${a.model?`<span class="mono small muted">${esc(a.model)}</span>`:""}${a.fallback?`<div class="small muted">Fallback: ${esc(humanizeFallback(a.fallback))}</div>`:""}</div>
+      <button class="btn small" data-close-analyst aria-label="Close AI Analyst">✕</button></div>
+    <div class="drawer-body">
+      <div class="notice-box" style="margin-bottom:14px">${state.resultInput
+        ?"Context: the open screening result"+(state.resultInput.sample_id?` (<span class="mono">${esc(state.resultInput.sample_id)}</span>)`:"")+
+          " in "+esc(activeJob()?jobLabel(activeJob()):"the active job")+". The backend recomputes evidence; client-supplied scores are rejected."
+        :"No result is open. Screen a sample or batch first — the Analyst never invents scores."}
+        <br><span class="small muted">${esc(LIMITATION)}</span></div>
+      <div class="chips">
+        <button class="chip" data-analyst-mode="sample">Explain sample</button>
+        <button class="chip" data-analyst-mode="disagreement">Explain disagreement</button>
+        <button class="chip" data-analyst-mode="batch">Explain batch</button>
+        <button class="chip" data-analyst-mode="lab_report">Lab follow-up report</button>
+      </div>
+      ${a.loading?`<div class="typing" aria-label="Analyst is working"><i></i><i></i><i></i></div>
+        <p class="small muted">Recomputing evidence on the backend…</p>`:""}
+      ${a.error?`<div class="error-box" role="alert">${esc(a.error)}
+        <div class="small" style="margin-top:6px">In authenticated mode, screen the exact sample in this job first, then ask again.</div></div>`:""}
+      ${!a.loading&&a.sections.length?`<h3 style="margin:4px 0 2px">${esc(a.title)}</h3>
+        ${(a.sampleIds||[]).length?`<p class="mono small muted">${esc(a.sampleIds.join(", "))}</p>`:""}
+        ${a.sections.map(s=>`<div class="msg"><h4>${esc(titleCase(s.id||"Section"))}</h4><p>${esc(s.text||"")}</p></div>`).join("")}
+        <p class="small muted">${esc(a.limitation||LIMITATION)}</p>
+        ${a.mode==="lab_report"?`<button class="btn small" id="download-report">Download report (.md)</button>`:""}`:""}
+      ${!a.loading&&!a.sections.length&&!a.error?`<p class="muted">Choose a briefing above or ask a question about the open result.</p>`:""}
+    </div>
+    <div class="drawer-foot"><form id="analyst-form" class="toolbar">
+      <input type="text" id="analyst-question" class="grow" maxlength="500"
+        placeholder="Ask about this sample…" aria-label="Ask the AI Analyst">
+      <button class="btn primary" type="submit">Ask</button></form></div>
+  </aside>`;
+  $$("[data-close-analyst]",root).forEach(el=>el.onclick=closeAnalyst);
+  bindAnalystButtons(root);
+  const form=$("#analyst-form",root);
+  if(form) form.onsubmit=e=>{ e.preventDefault();
+    runAnalyst("question",$("#analyst-question",root).value.trim()); };
+  const dl=$("#download-report",root);
+  if(dl) dl.onclick=()=>download("jalrakshak-lab-followup-report.md",
+    "# "+(a.title||"Lab follow-up report")+"\n\n"+
+    a.sections.map(s=>"## "+titleCase(s.id||"Section")+"\n\n"+(s.text||"")).join("\n\n")+
+    "\n\n---\n"+(a.limitation||LIMITATION)+"\n","text/markdown");
+}
+function bindAnalystButtons(root=document){
+  $$("[data-analyst-mode]",root).forEach(el=>el.onclick=()=>runAnalyst(el.dataset.analystMode));
+  $$("[data-open-analyst]",root).forEach(el=>el.onclick=()=>openAnalyst());
+}
+async function analystView(){
+  return pageHead(state.session.role==="admin"?"Administrator":"Operator","AI Analyst",
+    "Contextual briefings grounded in backend-recomputed screening evidence. Gemini, when configured, only selects approved sections; numbers and limitations come from the backend. The API key never reaches this frontend.")
+  + `<div class="grid main-side"><section class="panel"><div class="panel-head">
+      <div><h2>Briefings</h2><p>${state.resultInput?"An open result is available as context.":"Screen a sample first to provide context."}</p></div></div>
+      <div class="panel-body"><div class="chips">
+        <button class="chip" data-analyst-mode="sample">Explain sample</button>
+        <button class="chip" data-analyst-mode="disagreement">Explain disagreement</button>
+        <button class="chip" data-analyst-mode="batch">Explain batch</button>
+        <button class="chip" data-analyst-mode="lab_report">Lab follow-up report</button></div>
+        <p class="muted">The Analyst opens as a drawer so the underlying job and result stay visible.
+        In authenticated mode it resolves previously screened samples inside your authorised job.</p>
+        <div class="toolbar"><button class="btn primary" data-open-analyst>Open AI Analyst</button>
+        <a class="btn" href="#/screening">Go to Screening Workspace</a></div></div></section>
+    <section class="panel"><div class="panel-head"><div><h2>Guardrails</h2></div></div>
+      <div class="panel-body"><ul style="margin:0;padding-left:18px;display:grid;gap:8px">
+        <li>Evidence is recomputed server-side from measurements.</li>
+        <li>Client-supplied scores and labels are rejected.</li>
+        <li>Provider failure falls back to deterministic local evidence.</li>
+        <li>${esc(LIMITATION)}</li></ul></div></section></div>`;
+}
+
+
+/* ---------------- post-screening workflow ---------------- */
+function humanizeFallback(r){ return String(r||"").replace(/_/g," ").replace(/\b\w/g,c=>c.toUpperCase()); }
+function parseInvestigationReport(r){
+  try{ const d=JSON.parse(r.details||""); if(d&&d.type==="investigation_report") return d; }catch(e){}
+  if(String(r.title||"").startsWith("[INVESTIGATION_REPORT]")) return {type:"investigation_report",report:{}};
+  return null;
+}
+function parseDecision(v){ try{ const d=JSON.parse(v||""); if(d&&d.type) return d; }catch(e){} return null; }
+function decisionText(v){ const d=parseDecision(v); return d?`${titleCase(d.action||d.type)} — ${d.justification||d.note||""}`:String(v||""); }
+const LIFECYCLE=["Complaint Received","Investigation Assigned","Sample Screening Completed","Report Submitted","Pending Administrative Review","Additional Testing Requested","Revision Required","Report Approved","Escalation Prepared","Referred to Authority","Action Pending","Resolved"];
+function lifecycleHtml(stage){
+  const idx=LIFECYCLE.indexOf(stage);
+  return `<ol class="lifecycle">${LIFECYCLE.map((x,i)=>`<li class="${i<idx?"done":i===idx?"current":""}"><span></span>${esc(x)}</li>`).join("")}</ol>`;
+}
+function buildReport(){
+  const job=activeJob()||{}, r=state.result||{}, input=state.resultInput||{};
+  const c=job.complaint||{};
+  return {
+    investigation_id:job.id||state.activeJobId, job_id:job.id||state.activeJobId,
+    job_name:jobLabel(job), complaint_id:job.complaint_id||c.id||null,
+    location:c.location_details||c.location||job.location||"Not recorded on job",
+    community:c.village_name||job.village_name||null, affected_area:c.affected_area||null,
+    operator:{id:state.session.id,name:state.session.display_name||state.session.id},
+    sample_id:input.sample_id||r.sample_id||null,
+    measurements:Object.fromEntries(FIELDS.map(f=>[f.key,input[f.key]??null])),
+    measurement_evidence:r.measurement_evidence||null,
+    groundwater_profile:r.groundwater_profile||null,
+    regression:r.regression||null, classification:r.classification||null,
+    anomaly:r.anomaly||null, cluster:r.cluster||null, summary:r.summary||null,
+    ai_analysis:state.analyst.sections&&state.analyst.sections.length
+      ?{source:state.analyst.source,model:state.analyst.model||null,fallback_reason:state.analyst.fallback||null,
+        title:state.analyst.title,sections:state.analyst.sections}
+      :"AI analysis not yet generated",
+    operator_observations:state.workflow.observations||"",
+    recommended_next_steps:state.workflow.recommendation||((r.summary&&r.summary.action)||""),
+    submission_date:new Date().toISOString(), limitation:LIMITATION
+  };
+}
+function reportMarkdown(rep){rep=Object.assign({measurements:{},operator:{},ai_analysis:"AI analysis not yet generated"},rep||{});if(!rep.operator)rep.operator={};if(!rep.measurements)rep.measurements={};
+  const m=rep.measurements||{}, e=rep.measurement_evidence;
+  const estimates=Object.entries(e?.estimated||{}).map(([key,value])=>
+    `- ${FIELD[key]?.label||key}: ${value.value} ${FIELD[key]?.unit||""} (estimated, ${value.nominal_coverage*100}% nominal interval ${value.lower}?${value.upper})`);
+  const region=rep.groundwater_profile;
+  const estimateReport=(estimates.length?estimates.join("\n"):(e?.message||"No validated substitution was provided."))+
+    (region?`\n\n## Karnataka groundwater comparison (CGWB)\n${region.label||region.reason}\nMeasured conductivity, hardness and sulfate only. This does not assess drinkability.`:"");
+  return `# JalRakshak Investigation Report\n\n- Investigation ID: ${rep.investigation_id}\n- Complaint ID: ${rep.complaint_id||"—"}\n- Job: ${rep.job_name}\n- Location: ${rep.location}\n- Community: ${rep.community||"—"}\n- Affected area: ${rep.affected_area||"—"}\n- Assigned operator: ${rep.operator.name} (${rep.operator.id})\n- Sample: ${rep.sample_id||"—"}\n- Submission date: ${rep.submission_date}\n\n## Measured parameters\n${FIELDS.map(f=>`- ${f.label}: ${m[f.key]===null||m[f.key]===undefined?"Unavailable (not measured)":m[f.key]+" "+f.unit+" (measured)"}`).join("\n")}\n\n## ML-estimated parameters\n${estimateReport}\n\n## Regression (pH estimate)\n\`\`\`json\n${JSON.stringify(rep.regression,null,2)}\n\`\`\`\n## Classification (dataset label / class-0 review score)\n\`\`\`json\n${JSON.stringify(rep.classification,null,2)}\n\`\`\`\n## Anomaly detection (Isolation Forest)\n\`\`\`json\n${JSON.stringify(rep.anomaly,null,2)}\n\`\`\`\n## Clustering (water profile)\n\`\`\`json\n${JSON.stringify(rep.cluster,null,2)}\n\`\`\`\n## Screening summary\n\`\`\`json\n${JSON.stringify(rep.summary,null,2)}\n\`\`\`\n## AI interpretation and limitations\n${typeof rep.ai_analysis==="string"?rep.ai_analysis:`Source: ${rep.ai_analysis.source}${rep.ai_analysis.model?" ("+rep.ai_analysis.model+")":""}\n\n`+rep.ai_analysis.sections.map(s=>`### ${titleCase(s.id||"Section")}\n${s.text||""}`).join("\n\n")}\n\n## Operator observations\n${rep.operator_observations||"—"}\n\n## Recommended next steps\n${rep.recommended_next_steps||"—"}\n\n---\n${rep.limitation}\n`;
+}
+function printMarkdown(title,md){
+  const w=window.open("","_blank"); if(!w){toast("Allow pop-ups to print / save as PDF.");return;}
+  w.document.write(`<html><head><title>${esc(title)}</title><style>body{font-family:Georgia,serif;max-width:760px;margin:40px auto;line-height:1.55;color:#10201c}pre{white-space:pre-wrap;font-family:inherit}</style></head><body><pre>${esc(md)}</pre><script>window.print()<\/script></body></html>`);
+  w.document.close();
+}
+function nextStepsHtml(){
+  const job=activeJob();
+  if(!state.result||state.session.role!=="operator"||!job||isDemo(job)) return "";
+  const w=state.workflow;
+  return `<section class="next-steps" aria-label="Next steps"><h3>Next Steps</h3>
+    <p class="small muted">Turn this screening result into an accountable investigation report. Submission persists to the backend and appears under My Requests after refresh.</p>
+    ${w.submitted?`<div class="notice-box"><b>Report submitted — Pending Administrative Review.</b> ${w.submitted.legacy?"Legacy fallback request":"Report"} ID <span class="mono">${esc(w.submitted.id||"")}</span>. <a href="#/myrequests">Track in My Requests</a></div>`:""}
+    <div class="field"><label for="wf-observations">Field observations</label>
+      <textarea id="wf-observations" placeholder="What did you observe at the source? Colour, smell, supply timing, nearby activity…">${esc(w.observations)}</textarea></div>
+    <div class="field"><label for="wf-recommendation">Recommended next steps</label>
+      <textarea id="wf-recommendation" placeholder="e.g. Confirmatory laboratory testing; verify turbidity measurement">${esc(w.recommendation)}</textarea></div>
+    <div class="toolbar">
+      <button class="btn small" data-next="generate">Generate Investigation Report</button>
+      <button class="btn small" data-next="ai">Review AI Analysis</button>
+      <button class="btn small" data-next="observe">Add Field Observations</button>
+      <button class="btn small" data-next="lab">Request Additional Laboratory Testing</button>
+      <button class="btn primary" data-next="submit">Submit Report to Administrator</button>
+    </div>
+    <div id="wf-preview">${w.preview?`<h4>Investigation report preview</h4><pre class="report-preview">${esc(w.preview)}</pre>
+      <div class="toolbar"><button class="btn small" data-next="download">Download report (.md)</button>
+      <button class="btn small" data-next="print">Print / Save as PDF</button></div>`:""}</div>
+    ${lifecycleHtml(w.submitted?"Pending Administrative Review":"Sample Screening Completed")}
+  </section>`;
+}
+function bindNextSteps(){
+  const obs=$("#wf-observations"), rec=$("#wf-recommendation");
+  if(obs) obs.oninput=()=>state.workflow.observations=obs.value;
+  if(rec) rec.oninput=()=>state.workflow.recommendation=rec.value;
+  $$("[data-next]").forEach(el=>el.onclick=async()=>{
+    const a=el.dataset.next;
+    if(obs) state.workflow.observations=obs.value;
+    if(rec) state.workflow.recommendation=rec.value;
+    if(a==="observe"){ if(obs){obs.focus();obs.scrollIntoView({behavior:"smooth",block:"center"});} }
+    else if(a==="ai"){ runAnalyst("sample"); }
+    else if(a==="lab"){ const sel=$("#or-category"); if(sel){sel.value="additional_lab_testing";
+      const t=$("#or-title"); if(t&&!t.value)t.value="Confirmatory laboratory testing — "+(state.resultInput&&state.resultInput.sample_id||"screened sample");
+      sel.scrollIntoView({behavior:"smooth",block:"center"}); const d=$("#or-details"); if(d)d.focus();}
+      else toast("Open a non-demo assigned job to request laboratory testing."); }
+    else if(a==="generate"){ state.workflow.preview=reportMarkdown(buildReport()); render(false);
+      setTimeout(()=>{const p=$("#wf-preview");if(p)p.scrollIntoView({behavior:"smooth"});},50); }
+    else if(a==="download"){ download("investigation-report.md",state.workflow.preview||reportMarkdown(buildReport()),"text/markdown"); }
+    else if(a==="print"){ printMarkdown("Investigation Report",state.workflow.preview||reportMarkdown(buildReport())); }
+    else if(a==="submit"){
+      el.disabled=true; el.textContent="Submitting…";
+      try{
+        const rep=buildReport();
+        try{
+          let draft=await apiJob("/api/v1/operator/report",{method:"POST",body:{}});
+          let version=draft.version??(draft.report&&draft.report.version);
+          draft=await apiJob("/api/v1/operator/report",{method:"PATCH",body:{version,
+            observations:rep.operator_observations||"",recommendations:rep.recommended_next_steps||"",
+            location:rep.location||""}});
+          version=draft.version??(draft.report&&draft.report.version)??version;
+          const submitted=await apiJob("/api/v1/operator/report/submit",{method:"POST",body:{version}});
+          state.workflow.submitted={id:submitted.report_id||submitted.id||draft.report_id||draft.id||"report",
+            firstClass:true,status:submitted.status||"submitted"};
+          toast("Report submitted — Pending Administrative Review.");
+        }catch(err){
+          if(err.status!==404) throw err;
+          const created=await apiJob("/api/v1/operator/requests",{method:"POST",body:{
+            category:"other",
+            title:`[INVESTIGATION_REPORT] ${rep.job_name} / ${rep.sample_id||"sample"}`,
+            details:JSON.stringify({type:"investigation_report",version:1,status:"pending_administrative_review",report:rep})}});
+          state.workflow.submitted=Object.assign({legacy:true},created||{});
+          toast("First-class report API unavailable (404) — submitted via legacy operator-request fallback.");
+        }
+        state.workflow.preview=reportMarkdown(rep); render(false);
+      }catch(err){ toast(err.message); el.disabled=false; el.textContent="Submit Report to Administrator"; }
+    }
+  });
+}
+/* ---- admin pending reviews + escalation ---- */
+let reviewSel="", reviewRows=[];
+const AUTHORITIES=["Gram Panchayat","Municipal Water Department","District Administration","Public Health Department","Water Supply Authority","Pollution Control Authority"];
+const PRIORITIES=["Routine","Requires Attention","Urgent","Critical"];
+const ESC_ACTIONS=["Conduct further laboratory testing","Inspect the affected water source","Investigate the distribution system","Assess the need for treatment or remediation","Assess alternative water supply arrangements","Continue monitoring"];
+function reviewStage(r){
+  const d=parseDecision(r.admin_response||r.response);
+  if(d&&d.type==="government_referral") return "Referred to Authority";
+  if(r.status==="approved") return "Report Approved";
+  if(r.status==="rejected") return "Revision Required";
+  if(r.status==="in_review"&&d&&d.action==="additional_lab_testing") return "Additional Testing Requested";
+  if(r.status==="resolved") return "Resolved";
+  return "Pending Administrative Review";
+}
+let reviewDetail=null, reviewCmp="", reviewLegacy=false;
+const CW_PRIORITIES=[["routine","Routine"],["requires_attention","Requires Attention"],["urgent","Urgent"],["critical","Critical"]];
+const CW_ACTIONS=[["further_laboratory_testing","Further laboratory testing"],["water_source_inspection","Water source inspection"],["distribution_system_investigation","Distribution system investigation"],["treatment_or_remediation_assessment","Treatment or remediation assessment"],["alternative_water_supply_assessment","Alternative water supply assessment"],["continued_monitoring","Continued monitoring"]];
+const authoritySlug=a=>String(a||"").toLowerCase().replace(/[^a-z0-9]+/g,"_").replace(/^_|_$/g,"");
+function reportCmp(r,detail){
+  const ev=(detail&&detail.evidence)||r.evidence||{};
+  const rep=r.legacy?(parseInvestigationReport(r)||{}).report||{}:{};
+  return ev.complaint_id||ev.cmp_id||(ev.complaint&&ev.complaint.id)||rep.complaint_id||r.complaint_id||"";
+}
+async function loadReviewRows(){
+  try{
+    const data=await api("/api/v1/admin/reports");
+    const list=Array.isArray(data)?data:(data.reports||data.items||[]);
+    reviewLegacy=false;
+    return list.map(r=>Object.assign({},r,{id:r.report_id||r.id,firstClass:true}));
+  }catch(err){
+    if(err.status!==404) throw err;
+    reviewLegacy=true;
+    const data=await api("/api/v1/admin/operator-requests");
+    return (Array.isArray(data)?data:(data.requests||[])).filter(r=>parseInvestigationReport(r))
+      .map(r=>Object.assign({},r,{legacy:true}));
+  }
+}
+async function fetchReviewDetail(sel){
+  if(!sel||sel.legacy){ reviewDetail=sel; return sel; }
+  const d=await api(`/api/v1/admin/reports/${encodeURIComponent(sel.id)}`);
+  reviewDetail=d.report||d; return reviewDetail;
+}
+function correctiveFormHtml(cmp){
+  return `<fieldset class="field cw-box"><legend>Administrative decision</legend>
+    <label class="check"><input type="radio" name="cw-decision" value="corrective" checked> Corrective work required</label>
+    <label class="check"><input type="radio" name="cw-decision" value="none"> No corrective work required</label>
+    <label class="check"><input type="radio" name="cw-decision" value="testing"> Additional laboratory testing required</label>
+    <div id="cw-form">
+      <div class="field"><label for="cw-work">Proposed work</label>
+        <textarea id="cw-work" placeholder="e.g. Inspect and flush the affected standpost line; repair leaking joint"></textarea></div>
+      <div class="form-grid">
+        <div class="field"><label for="cw-authority">Responsible authority</label>
+          <select id="cw-authority">${AUTHORITIES.map(a=>`<option>${a}</option>`).join("")}</select></div>
+        <div class="field"><label for="cw-priority">Priority</label>
+          <select id="cw-priority">${CW_PRIORITIES.map(([v,l])=>`<option value="${v}">${l}</option>`).join("")}</select></div>
+        <div class="field"><label for="cw-action">Recommended action</label>
+          <select id="cw-action">${CW_ACTIONS.map(([v,l])=>`<option value="${v}">${l}</option>`).join("")}</select></div>
+        <div class="field"><label for="cw-date">Expected completion date</label>
+          <input id="cw-date" type="date"></div>
+      </div>
+    </div>
+    <div class="field"><label for="review-justification">Administrative justification (required, at least 12 characters)</label>
+      <textarea id="review-justification" placeholder="Why is this the right decision? The AI may recommend; the administrator decides."></textarea></div>
+    <div class="field"><label for="review-public">Public summary published to complaint ${esc(cmp||"(CMP pending lookup)")}</label>
+      <textarea id="review-public" placeholder="Plain-language reviewed decision for the community. No raw model scores."></textarea></div>
+    <div class="toolbar">
+      <button class="btn primary" id="cw-approve-work">Approve Work &amp; Update Complaint</button>
+      <button class="btn" id="cw-apply-other" hidden>Record Decision &amp; Update Complaint</button>
+    </div>
+    <p class="small muted">Approving work records the intervention decision and publishes the approved-work summary to the original complaint${cmp?` <span class="mono">${esc(cmp)}</span>`:""} — the citizen keeps the same CMP tracking number. This calls the backend corrective-work endpoint, creates a WRK work order when corrective work is approved, and updates the same CMP complaint (see Work Orders).</p>
+  </fieldset>`;
+}
+async function reviewsView(){
+  const rows=await loadReviewRows(); reviewRows=rows;
+  const sel=rows.find(r=>String(r.id)===reviewSel)||rows[0];
+  if(sel) reviewSel=String(sel.id);
+  let detail="";
+  if(sel){
+    const d=await fetchReviewDetail(sel).catch(()=>sel);
+    reviewCmp=reportCmp(sel,d);
+    if(!reviewCmp){
+      try{ const cs=await api("/api/v1/admin/complaints");
+        const list=Array.isArray(cs)?cs:(cs.complaints||[]);
+        const hit=list.find(c=>c.job_id&&(c.job_id===(d.job_id||sel.job_id))||(c.job&&c.job.id===(d.job_id||sel.job_id)));
+        if(hit) reviewCmp=hit.id;
+      }catch(e){}
+    }
+    const rep=sel.legacy?(parseInvestigationReport(sel)||{}).report||{}:null;
+    const stage=sel.legacy?reviewStage(sel):titleCase(d.investigation_status||d.status||sel.status||"submitted");
+    const evidence=sel.legacy?reportMarkdown(Object.assign({measurements:{},operator:{}},rep))
+      :JSON.stringify({evidence:d.evidence,observations:d.observations,recommendations:d.recommendations,
+        status:d.status,investigation_status:d.investigation_status,version:d.version},null,2);
+    const events=sel.legacy?[]:(d.events||[]);
+    detail=`<section class="panel"><div class="panel-head"><div>
+      <h2>Investigation report — ${esc(rep?rep.job_name||sel.job_id:(d.job_id||sel.job_id||sel.id))}</h2>
+      <p>${sel.legacy?"Legacy operator-request report":"First-class report"} <span class="mono">${esc(sel.id)}</span>
+      · Complaint <span class="mono">${esc(reviewCmp||"CMP not recorded")}</span>
+      · Status ${esc(d.status||sel.status||"")} · Version ${esc(d.version??sel.version??"—")}</p></div>
+      <span class="tag amber">${esc(stage)}</span></div>
+      <div class="panel-body">
+      ${lifecycleHtml(sel.legacy?stage:"Pending Administrative Review")}
+      <pre class="report-preview">${esc(evidence)}</pre>
+      <h3>Audit trail</h3><ul class="audit">
+        ${events.length?events.map(e=>`<li>${esc(titleCase(e.decision||e.action||e.type||e.event||"Event"))} · ${esc(e.actor||e.by||e.admin||"")} · ${date(e.created_at||e.at||e.created)} · ${esc(e.justification||e.remarks||"")}</li>`).join("")
+          :`<li>Report submitted · ${date(sel.created||d.created_at||d.created)} · Pending Administrative Review</li>`}
+      </ul>
+      ${correctiveFormHtml(reviewCmp)}
+      <div class="toolbar">
+        <button class="btn small" data-review-action="return_revision">Return to Operator for Revision</button>
+        <button class="btn small" data-review-action="escalate">Escalate to Government Authority</button>
+        <button class="btn small" data-review-action="resolve">Resolve Investigation</button>
+      </div>
+      <div id="escalation-panel" hidden>
+        <h3>Government escalation</h3>
+        <div class="notice-box amber"><b>Referral record only.</b> No verified government transmission channel exists; preparing a referral does not transmit anything to a government department.</div>
+        <div class="form-grid">
+          <div class="field"><label for="esc-authority">Authority category</label><select id="esc-authority">${AUTHORITIES.map(a=>`<option>${a}</option>`).join("")}</select></div>
+          <div class="field"><label for="esc-priority">Priority</label><select id="esc-priority">${PRIORITIES.map(a=>`<option>${a}</option>`).join("")}</select></div>
+        </div>
+        <fieldset class="field"><legend>Recommended actions for qualified authorities</legend>
+          ${ESC_ACTIONS.map(a=>`<label class="check"><input type="checkbox" class="esc-action" value="${esc(a)}"> ${esc(a)}</label>`).join("")}
+        </fieldset>
+        <div class="toolbar">
+          <button class="btn small" data-esc="generate">Generate Official Report</button>
+          <button class="btn small" data-esc="pdf">Download Report as PDF</button>
+          <button class="btn primary small" data-esc="submit">Prepare Referral (internal record)</button>
+        </div>
+        <div id="esc-preview"></div>
+      </div>
+      </div></section>`;
+  }
+  return pageHead("Administrator","Pending Reviews","Submitted investigation reports awaiting an accountable administrative decision. AI recommends; the administrator decides.")
+  + (reviewLegacy?`<div class="notice-box amber" style="margin-bottom:14px"><b>First-class reports API unavailable (404).</b> Showing legacy operator-request reports; decisions persist via the legacy respond/publish endpoints.</div>`:"")
+  + `<section class="panel"><div class="panel-head"><div><h2>Investigation reports</h2><p>${rows.length} in queue</p></div></div>
+    ${rows.length?`<div class="table-wrap"><table><thead><tr><th>Report</th><th>Complaint (CMP)</th><th>Status</th><th>Version</th><th></th></tr></thead><tbody>
+      ${rows.map(r=>{const rep=r.legacy?(parseInvestigationReport(r)||{}).report||{}:{};return `<tr>
+        <td><b>${esc(rep.job_name||r.job_id||r.title||r.id)}</b><br><span class="small muted mono">${esc(r.id)}</span></td>
+        <td class="mono small">${esc(reportCmp(r,null)||rep.complaint_id||"—")}</td>
+        <td><span class="tag amber">${esc(r.legacy?reviewStage(r):titleCase(r.investigation_status||r.status||"submitted"))}</span></td>
+        <td>${esc(r.version??"—")}</td>
+        <td><button class="btn small" data-review-open="${esc(r.id)}">Review</button></td></tr>`;}).join("")}
+      </tbody></table></div>`
+    :emptyState("No investigation reports yet","Operators submit reports from the Screening Workspace Next Steps panel after screening. They will appear here for administrative review.")}
+    </section>${detail}`;
+}
+function escalationMarkdown(sel){
+  const authority=$("#esc-authority")?$("#esc-authority").value:"";
+  const priority=$("#esc-priority")?$("#esc-priority").value:"";
+  const actions=$$(".esc-action").filter(x=>x.checked).map(x=>x.value);
+  const justification=$("#review-justification")?$("#review-justification").value.trim():"";
+  const rep=sel.legacy?(parseInvestigationReport(sel)||{}).report||{}:{};
+  return {authority,priority,actions,justification,
+    md:`# Government Escalation Report — JalRakshak\n\n- Complaint: ${reviewCmp||"—"}\n- Authority category: ${authority}\n- Priority: ${priority}\n- Administrative decision: ${justification}\n- Status: INTERNAL REFERRAL RECORD — not transmitted to any government department\n\n## Recommended actions for qualified authorities\n${actions.map(a=>"- "+a).join("\n")||"- —"}\n\n${sel.legacy?reportMarkdown(Object.assign({measurements:{},operator:{}},rep)):"Evidence: see first-class report "+sel.id}`};
+}
+function bindReviews(){
+  $$("[data-review-open]").forEach(el=>el.onclick=()=>{reviewSel=el.dataset.reviewOpen;render(false);});
+  const sel=reviewRows.find(r=>String(r.id)===reviewSel); if(!sel) return;
+  const val=id=>{const e=$(id);return e?e.value.trim():"";};
+  const decisionChoice=()=>{const r=document.querySelector('input[name="cw-decision"]:checked');return r?r.value:"corrective";};
+  const syncForm=()=>{const c=decisionChoice();const f=$("#cw-form");if(f)f.hidden=c!=="corrective";
+    const a=$("#cw-approve-work");if(a)a.hidden=c!=="corrective";
+    const b=$("#cw-apply-other");if(b)b.hidden=c==="corrective";};
+  $$('input[name="cw-decision"]').forEach(r=>r.onchange=syncForm); syncForm();
+  let version=(reviewDetail&&reviewDetail.version)??sel.version;
+  const refresh=async()=>{ const d=await fetchReviewDetail(sel); version=d.version??version; return d; };
+  const decide=async(body)=>{
+    try{
+      const out=await api(`/api/v1/admin/reports/${encodeURIComponent(sel.id)}/decisions`,
+        {method:"POST",body:Object.assign({version},body)});
+      const rep=out.report||out; version=rep.version??out.version??version;
+      reviewDetail=rep; return rep;
+    }catch(err){
+      if(err.status===409){ await refresh(); toast("Report changed on the server — refreshed to the latest version. Review and retry if still needed."); }
+      throw err;
+    }
+  };
+  const hasDecision=name=>JSON.stringify((reviewDetail&&reviewDetail.events)||[]).includes(name);
+  const legacyRespond=async(status,payload)=>api(
+    `/api/v1/admin/operator-requests/${encodeURIComponent(sel.id)}/respond`,
+    {method:"POST",body:{status,response:JSON.stringify(payload)}});
+  const publicSummary=(kind,work,authority,priority,eta)=>{
+    const custom=val("#review-public"); if(custom) return custom;
+    if(kind==="corrective") return [
+      `Reviewed administrative decision for complaint ${reviewCmp||sel.id}: corrective work required.`,
+      `Approved work: ${work}`,
+      `Responsible department: ${authority}`,
+      `Priority: ${titleCase(priority)}`,
+      `Expected completion: ${eta||"to be confirmed"}`,
+      LIMITATION].join("\n");
+    if(kind==="testing") return `Reviewed administrative decision for complaint ${reviewCmp||sel.id}: additional laboratory testing required before further action.\n${LIMITATION}`;
+    return `Reviewed administrative decision for complaint ${reviewCmp||sel.id}: no corrective work required at this time. Monitoring continues.\n${LIMITATION}`;
+  };
+  const approveWork=async()=>{
+    const kind=decisionChoice();
+    const justification=val("#review-justification");
+    if(justification.length<12){ toast("Enter an administrative justification of at least 12 characters."); return; }
+    const work=val("#cw-work"), authority=val("#cw-authority")||AUTHORITIES[0],
+      priority=val("#cw-priority")||"routine", eta=val("#cw-date"),
+      action=val("#cw-action")||"water_source_inspection";
+    if(kind==="corrective"&&work.length<12){ toast("Describe the proposed corrective work (at least 12 characters)."); return; }
+    if(kind==="corrective"&&!eta){ toast("Choose an expected completion date."); return; }
+    const summary=publicSummary(kind,work,authority,priority,eta);
+    try{
+      if(sel.legacy){
+        const rep=(parseInvestigationReport(sel)||{}).report||{};
+        if(kind==="testing"){
+          await legacyRespond("in_review",{type:"admin_decision",action:"additional_lab_testing",justification,admin:state.session.id,at:new Date().toISOString()});
+        }else{
+          await legacyRespond("approved",{type:"admin_decision",action:kind==="corrective"?"corrective_work_approved":"no_corrective_work",
+            work,authority,priority,expected_completion:eta,justification,admin:state.session.id,at:new Date().toISOString()});
+          await api(`/api/v1/admin/jobs/${encodeURIComponent(rep.job_id||sel.job_id)}/publish-summary`,
+            {method:"POST",body:{summary_text:summary,publish:true}});
+        }
+      }else{
+        const status=(reviewDetail&&reviewDetail.status)||sel.status;
+        const cwDecision={corrective:"corrective_work_required",none:"no_corrective_work_required",
+          testing:"additional_laboratory_testing_required"}[kind];
+        // Additional testing must be recorded while submitted/in_review: call corrective
+        // endpoint directly. Corrective/no-corrective require an approved report first.
+        if(kind!=="testing"&&status!=="approved"&&!hasDecision("approve"))
+          await decide({decision:"approve",justification,priority,remarks:justification});
+        const body={version,decision:cwDecision,confirmed:true,justification,priority,
+          remarks:justification,public_summary:summary,
+          recommended_action:kind==="testing"?"further_laboratory_testing":action};
+        if(kind==="corrective") Object.assign(body,{work_description:work,
+          responsible_authority:authoritySlug(authority),target_completion_date:eta});
+        const out=await api(`/api/v1/admin/reports/${encodeURIComponent(sel.id)}/corrective-work`,
+          {method:"POST",body});
+        window.__cwResult=out;
+        const wo=out.work_order||null;
+        if(wo){ reviewCmp=wo.tracking_number||reviewCmp;
+          try{ const key="jr-approved-work"; const arr=JSON.parse(sessionStorage.getItem(key)||"[]");
+            arr.unshift({report_id:sel.id,work_order_id:wo.id,cmp:wo.tracking_number||reviewCmp,work,
+              authority,priority,expected_completion:eta,approved_by:state.session.id,at:new Date().toISOString()});
+            localStorage.setItem(key,JSON.stringify(arr.slice(0,50))); }catch(e){}
+        }
+        version=(out.report&&out.report.version)??out.version??version;
+      }
+      if(kind==="corrective"&&sel.legacy){
+        try{ const key="jr-approved-work"; const arr=JSON.parse(sessionStorage.getItem(key)||"[]");
+          arr.unshift({report_id:sel.id,cmp:reviewCmp,work,authority,priority,expected_completion:eta,
+            approved_by:state.session.id,at:new Date().toISOString()});
+          localStorage.setItem(key,JSON.stringify(arr.slice(0,50))); }catch(e){}
+      }
+      const cwOut=window.__cwResult||{}; const wo=cwOut.work_order;
+      toast(kind==="corrective"&&wo
+        ?`Work approved: ${wo.id} created for complaint ${wo.tracking_number||reviewCmp||""}.`
+        :kind==="corrective"&&sel.legacy
+        ?`Work approved and complaint ${reviewCmp||""} updated with the reviewed decision.`
+        :"Decision recorded and complaint "+(reviewCmp||"")+" updated.");
+      render();
+    }catch(err){ toast(err.message); if(err.status===409) render(false); }
+  };
+  const aw=$("#cw-approve-work"); if(aw) aw.onclick=approveWork;
+  const ao=$("#cw-apply-other"); if(ao) ao.onclick=approveWork;
+  $$("[data-review-action]").forEach(el=>el.onclick=async()=>{
+    const action=el.dataset.reviewAction;
+    if(action==="escalate"){ const p=$("#escalation-panel"); if(p){p.hidden=false;p.scrollIntoView({behavior:"smooth"});} return; }
+    const justification=val("#review-justification");
+    if(justification.length<12){ toast("Enter a justification of at least 12 characters first."); return; }
+    try{
+      if(sel.legacy){
+        await legacyRespond(action==="resolve"?"resolved":"rejected",
+          {type:"admin_decision",action,justification,admin:state.session.id,at:new Date().toISOString()});
+      }else{
+        await decide({decision:action==="resolve"?"resolve":"return_for_revision",justification,remarks:justification});
+      }
+      toast("Decision recorded."); render();
+    }catch(err){ toast(err.message); if(err.status===409) render(false); }
+  });
+  $$("[data-esc]").forEach(el=>el.onclick=async()=>{
+    const esc2=escalationMarkdown(sel);
+    if(el.dataset.esc==="generate"){ const p=$("#esc-preview");
+      if(p)p.innerHTML=`<pre class="report-preview">${esc(esc2.md)}</pre>
+        <button class="btn small" id="esc-download">Download official report (.md)</button>`;
+      const d=$("#esc-download"); if(d)d.onclick=()=>download("government-escalation-report.md",esc2.md,"text/markdown"); }
+    else if(el.dataset.esc==="pdf"){ printMarkdown("Government Escalation Report",esc2.md); }
+    else if(el.dataset.esc==="submit"){
+      if(esc2.justification.length<12){ toast("Enter the administrative justification (12+ characters) first."); return; }
+      try{
+        if(sel.legacy){
+          await legacyRespond("in_review",{type:"government_referral",action:"referred_to_authority",
+            authority:esc2.authority,priority:esc2.priority,recommended_actions:esc2.actions,
+            justification:esc2.justification,admin:state.session.id,at:new Date().toISOString(),
+            transmitted:false,note:"Internal referral record — not transmitted to any government department."});
+        }else{
+          const out=await api(`/api/v1/admin/reports/${encodeURIComponent(sel.id)}/referral`,
+            {method:"POST",body:{version,authority:authoritySlug(esc2.authority),confirmed:true,
+              evidence_summary:esc2.justification+" | Recommended: "+(esc2.actions.join("; ")||"continued monitoring")}});
+          version=(out.report&&out.report.version)??out.version??version;
+        }
+        toast("Internal referral record prepared. Not transmitted to any government department."); render();
+      }catch(err){ toast(err.message); if(err.status===409){await refresh();render(false);} }
+    }
+  });
+}
+/* ---- work orders (first-class backend) ---- */
+let woRows=[];
+const WO_NEXT={awaiting_assignment:["assigned","Mark Assigned"],assigned:["in_progress","Start Work"],
+  in_progress:["completed","Mark Completed"],completed:["completion_verified","Verify Completion"]};
+async function workOrdersView(){
+  let queue=[], queueErr="";
+  try{ queue=await loadReviewRows(); }catch(e){ queueErr=e.message; }
+  let invJobs=[], jobsErr="";
+  try{
+    const data=await api("/api/v1/admin/jobs");
+    const all=Array.isArray(data)?data:(data.jobs||data.items||[]);
+    const operational=all.filter(j=>j&&j.id&&!isDemo(j)&&!isClosedJob(j));
+    const settled=await Promise.allSettled(operational.map(j=>
+      api(`/api/v1/admin/investigations/${encodeURIComponent(j.id)}/status`)));
+    invJobs=operational.map((job,i)=>({job,
+      status:settled[i].status==="fulfilled"?settled[i].value:null,
+      error:settled[i].status==="rejected"?(settled[i].reason.message||"Status unavailable"):""}));
+  }catch(e){ jobsErr=e.message; }
+  let approved=[]; try{ approved=JSON.parse(localStorage.getItem("jr-approved-work")||"[]"); }catch(e){} try{const seen=JSON.parse(localStorage.getItem("jr-seen-reports")||"[]");const merged=[...new Set([...seen,...queue.filter(r=>!r.legacy).map(r=>String(r.id))])];localStorage.setItem("jr-seen-reports",JSON.stringify(merged));approved=[...approved,...merged.map(id=>({report_id:id}))];}catch(e){}
+  const ids=[...new Set([...queue.filter(r=>!r.legacy).map(r=>String(r.id)),
+    ...approved.map(w=>String(w.report_id||"")).filter(Boolean)])];
+  woRows=[];
+  for(const rid of ids){
+    try{
+      const out=await api(`/api/v1/admin/reports/${encodeURIComponent(rid)}/work-order`);
+      const wo=out&&(out.work_order||out);
+      if(wo&&wo.id) woRows.push({report_id:rid,wo});
+    }catch(e){ if(e.status!==404) queueErr=queueErr||e.message; }
+  }
+  const rows=woRows.map(({report_id,wo})=>{
+    const d=wo.details||{}; const next=WO_NEXT[wo.status];
+    const sid=report_id.replace(/[^A-Za-z0-9_-]/g,"_");
+    return `<tr><td class="mono small"><b>${esc(wo.id)}</b><br>${esc(wo.tracking_number||"—")}</td>
+    <td>${esc(d.work_description||wo.work_description||wo.summary||"—")}<br><span class="small muted">Report ${esc(report_id)}</span></td>
+    <td>${esc(titleCase(d.responsible_authority||wo.responsible_authority||"—"))}</td>
+    <td>${esc(titleCase(d.priority||wo.priority||""))}</td>
+    <td>${esc(d.target_completion_date||wo.target_completion_date||"—")}</td>
+    <td><span class="tag ${wo.status==="completion_verified"?"teal":"amber"}">${esc(titleCase(wo.status||""))}</span>
+      ${next?`<div class="field" style="margin-top:8px"><label for="wo-just-${sid}">Justification (12+ characters)</label>
+        <textarea id="wo-just-${sid}" placeholder="Why is this status change correct?"></textarea></div>
+        <div class="field"><label for="wo-ev-${sid}">Remarks / completion evidence / verification details (12+ characters)</label>
+        <textarea id="wo-ev-${sid}" placeholder="Evidence for this update"></textarea></div>
+        <button class="btn small primary" data-wo-status="${esc(report_id)}" data-next="${next[0]}">${next[1]}</button> <button class="btn small" disabled title="Available after completion is verified">Close Job</button>`
+        :wo.status==="completion_verified"?`<div class="field" style="margin-top:8px"><label for="wo-just-${sid}">Closure justification (12+ characters)</label><textarea id="wo-just-${sid}" placeholder="Why can this job be closed?"></textarea></div><button class="btn small primary" data-close-job="${esc(report_id)}">Close Job</button><div class="small muted" style="margin-top:6px">Closing resolves the investigation and updates the citizen's complaint to resolved.</div>`
+        :wo.status==="resolved"?`<div class="small muted" style="margin-top:6px"><b>Job closed.</b></div>`
+        :`<div class="small muted" style="margin-top:6px">Close Job: complete the steps above first (Mark Assigned → Start Work → Mark Completed → Verify Completion), then the Close Job button appears here.</div>`}
+    </td></tr>`;}).join("");
+  const eventText=e=>{
+    if(e==null) return "";
+    if(typeof e!=="object") return titleCase(e);
+    const label=e.type||e.action||e.event||e.status||e.decision||"Event";
+    const when=e.created_at||e.created||e.at||e.timestamp;
+    const who=e.actor_id||e.actor||e.by||e.admin_id||"";
+    return titleCase(label)+(when?" · "+date(when):"")+(who?" · "+who:"");
+  };
+  const invRows=invJobs.map(({job,status,error})=>{
+    const st=status&&(status.investigation_status||status.status);
+    const events=status&&Array.isArray(status.events)?status.events:[];
+    const cmp=job.complaint_id||(status&&status.complaint_id)||"";
+    return `<tr><td><b>${esc(jobLabel(job))}</b><br><span class="mono small muted">${esc(job.id)}</span></td>
+      <td>${cmp?`<span class="mono small">${esc(cmp)}</span>`:"—"}</td>
+      <td>${st?statusTag(st):`<span class="small muted">${esc(error||"Status unavailable")}</span>`}</td>
+      <td>${events.length?`<ul style="margin:0;padding-left:16px">${events.map(e=>`<li class="small">${esc(eventText(e))}</li>`).join("")}</ul>`:'<span class="small muted">No events yet</span>'}</td></tr>`;
+  }).join("");
+  const jobsPanel=`<section class="panel"><div class="panel-head"><div><h2>Investigation Jobs</h2>
+     <p>${invJobs.length} operational job(s)${jobsErr?" · "+esc(jobsErr):""}</p></div></div>
+     ${invJobs.length?`<div class="table-wrap"><table><thead><tr><th>Job</th><th>Complaint (CMP)</th><th>Investigation status</th><th>Events</th></tr></thead><tbody>${invRows}</tbody></table></div>`
+       :emptyState("No investigation jobs yet","Create a job from Investigation Jobs, or convert an approved complaint into a job, then assign an operator to screen samples.")}
+     </section>`;
+  const lookupPanel=`<section class="panel"><div class="panel-head"><div><h2>Find a work order by report ID</h2>
+     <p>Work orders are loaded per investigation report, so paste a report ID to load its work order here.</p></div></div>
+     <div class="panel-body"><div class="toolbar" style="align-items:flex-end">
+       <div class="field grow" style="margin:0"><label for="wo-report-id">Report ID</label>
+       <input id="wo-report-id" type="text" placeholder="e.g. investigation report ID" autocomplete="off"></div>
+       <button class="btn primary" type="button" id="wo-lookup-btn">Load Work Order</button>
+     </div></div></section>`;
+  return pageHead("Administrator","Work Orders","Approved corrective work linked to the original CMP complaint. Citizens track the same complaint — no new tracking number.")
+  + `<div class="notice-box" style="margin-bottom:14px">Work orders are loaded from the backend per investigation report (there is no list endpoint yet, so tracking is per report). Status changes persist on the server and update the citizen's complaint.</div>`
+  + lookupPanel
+  + `<section class="panel"><div class="panel-head"><div><h2>Work orders</h2>
+     <p>${woRows.length} found across ${ids.length} report(s)${queueErr?" · "+esc(queueErr):""}</p></div></div>
+     ${woRows.length?`<div class="table-wrap"><table><thead><tr><th>Work order / CMP</th><th>Approved work</th><th>Responsible department</th><th>Priority</th><th>Expected completion</th><th>Status &amp; progress</th></tr></thead><tbody>${rows}</tbody></table></div>`
+       :emptyState("No work orders yet","To create one: (1) the operator screens a sample in the Screening Workspace, (2) in Next Steps the operator clicks Submit Report to Administrator, (3) the administrator opens Pending Reviews, selects Corrective work required and clicks Approve Work & Update Complaint. The WRK work order then appears here with Mark Assigned, Start Work, Mark Completed, Verify Completion and Close Job, and on the citizen's original CMP complaint.")}
+     </section>`
+  + jobsPanel
+  + `<section class="panel"><div class="panel-head"><div><h2>Reports queue</h2><p>${queue.length} awaiting / in review</p></div></div>
+     ${queue.length?`<div class="table-wrap"><table><thead><tr><th>Report</th><th>Complaint (CMP)</th><th>Status</th><th></th></tr></thead><tbody>
+       ${queue.map(r=>`<tr><td class="mono small">${esc(r.id)}</td><td class="mono small">${esc(reportCmp(r,null)||"—")}</td>
+       <td>${esc(titleCase(r.investigation_status||r.status||"submitted"))}</td>
+       <td><a class="btn small" href="#/reviews">Review</a></td></tr>`).join("")}</tbody></table></div>`
+       :emptyState("Queue empty","No submitted reports are waiting for a corrective-work decision. A report reaches this queue only after the operator screens a sample and clicks Submit Report to Administrator in Next Steps.")}
+     </section>`;
+}
+function bindWorkOrders(){
+  const lookup=()=>{
+    const input=$("#wo-report-id"); const rid=(input?input.value:"").trim();
+    if(!rid){ toast("Enter a report ID first."); if(input) input.focus(); return; }
+    try{
+      const seen=JSON.parse(localStorage.getItem("jr-seen-reports")||"[]");
+      if(!seen.includes(rid)){ seen.push(rid); localStorage.setItem("jr-seen-reports",JSON.stringify(seen)); }
+    }catch(e){ try{ localStorage.setItem("jr-seen-reports",JSON.stringify([rid])); }catch(e2){} }
+    toast("Loading work order for report "+rid+"…"); render();
+  };
+  const lb=$("#wo-lookup-btn"); if(lb) lb.onclick=lookup;
+  const li=$("#wo-report-id"); if(li) li.onkeydown=e=>{ if(e.key==="Enter"){ e.preventDefault(); lookup(); } };
+  $$("[data-close-job]").forEach(el=>el.onclick=async()=>{
+    const rid=el.dataset.closeJob; const sid=rid.replace(/[^A-Za-z0-9_-]/g,"_");
+    const justification=(($("#wo-just-"+sid)||{}).value||"").trim();
+    if(justification.length<12){ toast("Enter a closure justification of at least 12 characters."); return; }
+    el.disabled=true;
+    try{
+      const d=await api(`/api/v1/admin/reports/${encodeURIComponent(rid)}`);
+      const version=(d.report||d).version;
+      await api(`/api/v1/admin/reports/${encodeURIComponent(rid)}/decisions`,
+        {method:"POST",body:{version,decision:"resolve",justification,remarks:justification}});
+      toast("Job closed. The citizen's complaint now shows resolved."); render();
+    }catch(err){ toast(err.message); el.disabled=false; if(err.status===409) render(false); }
+  });
+  $$("[data-wo-status]").forEach(el=>el.onclick=async()=>{
+    const rid=el.dataset.woStatus, next=el.dataset.next;
+    const sid=rid.replace(/[^A-Za-z0-9_-]/g,"_");
+    const justification=(($("#wo-just-"+sid)||{}).value||"").trim();
+    const evidence=(($("#wo-ev-"+sid)||{}).value||"").trim();
+    if(justification.length<12){ toast("Enter a justification of at least 12 characters."); return; }
+    if(evidence.length<12){ toast("Enter remarks / evidence of at least 12 characters."); return; }
+    const row=woRows.find(x=>x.report_id===rid); const wo=row?row.wo:{};
+    el.disabled=true;
+    try{
+      let woVersion=wo.version;
+      if(woVersion==null){ const d=await api(`/api/v1/admin/reports/${encodeURIComponent(rid)}`);
+        woVersion=(d.report||d).version; }
+      const out=await api(`/api/v1/admin/reports/${encodeURIComponent(rid)}/work-order/status`,
+        {method:"POST",body:{version:woVersion,confirmed:true,status:next,justification,
+          remarks:evidence,completion_evidence:evidence,verification_details:evidence}});
+      const updated=(out&&out.work_order)||out||{};
+      toast(`Work order ${updated.id||wo.id||""} updated to ${titleCase(updated.status||next)} for complaint ${updated.tracking_number||wo.tracking_number||""}.`);
+      render();
+    }catch(err){ toast(err.message); el.disabled=false; if(err.status===409) render(false); }
+  });
+}
+
+/* ---------------- router ---------------- */
+const ROUTES={
+  overview:{view:overviewView,admin:true},
+  complaints:{view:complaintsView,bind:bindComplaints,admin:true},
+  jobs:{view:jobsView,bind:bindJobs,admin:true},
+  requests:{view:requestsView,bind:bindRequests,admin:true},
+  reviews:{view:reviewsView,bind:bindReviews,admin:true},
+  workorders:{view:workOrdersView,bind:bindWorkOrders,admin:true},
+  reports:{view:reportsView,bind:bindReports,admin:true},
+  management:{view:managementView,bind:bindManagement,admin:true},
+  assigned:{view:assignedView,bind:bindOpenJobLinks},
+  screening:{view:screeningView,bind:bindScreening},
+  myrequests:{view:myRequestsView},
+  evaluation:{view:evaluationView},
+  analyst:{view:analystView,bind:()=>bindAnalystButtons()}
+};
+function currentRoute(){
+  const raw=(location.hash||"#/").replace(/^#\//,"").split("?")[0];
+  return raw||"";
+}
+let renderSeq=0;
+async function render(scroll=true){
+  const seq=++renderSeq;
+  const route=currentRoute();
+  const app=$("#app");
+  if(!state.session){
+    app.innerHTML=loginView(); bindLogin(); return;
+  }
+  if(state.session.role==="village"){
+    app.innerHTML=unauthorizedView();
+    const lo=$("#unauth-logout");
+    if(lo) lo.onclick=async()=>{ try{await api("/api/v1/logout",{method:"POST",body:{}});}catch(e){}
+      state.session=null; location.hash="#/login"; render(); };
+    return;
+  }
+  const fallback=state.session.role==="admin"?"overview":"assigned";
+  const name=ROUTES[route]?route:fallback;
+  const def=ROUTES[name];
+  if(def.admin&&state.session.role!=="admin"){
+    state.route=name; state.railOpen=false;
+    app.innerHTML=shell(pageHead("Restricted","Administrator access required",
+      "Operators cannot access administrator management functionality. This restriction is also enforced by the backend.")
+      +`<section class="panel">${emptyState("Unauthorized for your role",
+        "Return to your assigned jobs or the screening workspace.",
+        `<a class="btn primary" href="#/assigned">Assigned Jobs</a>`)}</section>`);
+    bindShell(); return;
+  }
+  state.route=name; state.railOpen=false;
+  app.innerHTML=shell(skeleton(5)); bindShell();
+  try{
+    const html=await def.view();
+    if(seq!==renderSeq) return;
+    app.innerHTML=shell(html); bindShell();
+    if(def.bind) def.bind();
+    if(scroll) window.scrollTo({top:0});
+  }catch(err){
+    if(seq!==renderSeq) return;
+    if(err.status===401){ state.session=null; clearJobState();
+      app.innerHTML=loginView("Your session has expired. Sign in again."); bindLogin(); return; }
+    app.innerHTML=shell(pageHead("Operations",titleCase(name),"")+errorBox(err,name));
+    bindShell();
+  }
+}
+document.addEventListener("keydown",e=>{
+  if(e.key==="Escape"){ if(state.analyst.open) closeAnalyst();
+    if(state.railOpen){ state.railOpen=false; render(false); } }
+});
+window.addEventListener("hashchange",()=>render());
+(async function init(){
+  try{ state.session=await api("/api/v1/session"); }
+  catch(e){ state.session=null; }
+  await probeHealth();
+  if(state.session&&state.session.role!=="village"&&state.activeJobId){
+    try{ await loadJobs();
+      if(state.jobs.some(j=>j.id===state.activeJobId)) await setActiveJob(state.activeJobId);
+      else clearJobState();
+    }catch(e){ /* job state reloaded on the screening screen */ }
+  }
+  render();
+})();
+</script>
+</body>
+</html>

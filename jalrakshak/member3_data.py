@@ -10,7 +10,9 @@ from .schema import FEATURES, LIMITATION
 from .training import DATA, REPORTS, SEED, digest, write_json
 
 
-def prepare(path, source):
+def prepare(path, source, *, data_dir=None, reports_dir=None):
+    data_dir = data_dir or DATA
+    reports_dir = reports_dir or REPORTS
     frame = pd.read_csv(path, float_precision="round_trip")
     expected = [*FEATURES, "Potability"]
     if list(frame.columns) != expected:
@@ -32,9 +34,10 @@ def prepare(path, source):
     for label, subset in (("train", train), ("validation", validation), ("test", test)):
         clean.loc[subset.index, "split"] = label
 
-    DATA.mkdir(parents=True, exist_ok=True)
-    clean.to_csv(DATA / "cleaned.csv", index=False)
-    write_json(REPORTS / "dataset_audit.json", {
+    data_dir.mkdir(parents=True, exist_ok=True)
+    # Match the frozen CRLF line endings so split_sha256 is identical across Windows/macOS/Linux.
+    clean.to_csv(data_dir / "cleaned.csv", index=False, lineterminator="\r\n")
+    write_json(reports_dir / "dataset_audit.json", {
         "limitation": LIMITATION, "download_source": source, "sha256": digest(path),
         "columns": expected, "raw_rows": len(frame), "clean_rows": len(clean),
         "missing": {key: int(frame[key].isna().sum()) for key in expected},
@@ -42,7 +45,7 @@ def prepare(path, source):
         "duplicates_removed": len(frame) - len(clean) - int(repeated.sum()),
         "conflicting_rows_removed": int(repeated.sum()),
         "split_counts": {key: int(value) for key, value in clean.split.value_counts().items()},
-        "split_sha256": digest(DATA / "cleaned.csv"), "seed": SEED,
+        "split_sha256": digest(data_dir / "cleaned.csv"), "seed": SEED,
         "training_statistics": train[list(FEATURES)].describe().to_dict(),
     })
 

@@ -1,0 +1,106 @@
+{
+  "selected": "extra_trees",
+  "validation_gate_2pct_mae_gain_without_rmse_loss": false,
+  "validation_incumbent": {
+    "n": 559,
+    "mae": 1.215059710766428,
+    "rmse": 1.5534777329077842,
+    "r2": 0.01801991322556873
+  },
+  "validation_median": {
+    "n": 559,
+    "mae": 1.2248788221199503,
+    "rmse": 1.567695108576776,
+    "r2": -3.643302088995881e-05
+  },
+  "validation_candidates": {
+    "ridge": {
+      "cv_mae": 1.2370850312794788,
+      "parameters": {
+        "model__alpha": 300,
+        "impute__add_indicator": false
+      },
+      "validation": {
+        "n": 559,
+        "mae": 1.2145923168798969,
+        "rmse": 1.5534313741787766,
+        "r2": 0.018078520656518826
+      }
+    },
+    "quadratic_ridge": {
+      "cv_mae": 1.2436627219248382,
+      "parameters": {
+        "model__alpha": 1000,
+        "impute__add_indicator": false
+      },
+      "validation": {
+        "n": 559,
+        "mae": 1.2205000686779166,
+        "rmse": 1.5695376215543781,
+        "r2": -0.0023885012114039927
+      }
+    },
+    "extra_trees": {
+      "cv_mae": 1.2263358929172474,
+      "parameters": {
+        "model__min_samples_leaf": 20,
+        "model__max_features": 1.0,
+        "model__max_depth": null,
+        "impute__add_indicator": false
+      },
+      "validation": {
+        "n": 559,
+        "mae": 1.2143387814138045,
+        "rmse": 1.5617063256333543,
+        "r2": 0.007589490858841308
+      }
+    },
+    "hist_gradient_boosting": {
+      "cv_mae": 1.2289165143185767,
+      "parameters": {
+        "model__min_samples_leaf": 16,
+        "model__max_leaf_nodes": 5,
+        "model__max_iter": 90,
+        "model__learning_rate": 0.025,
+        "model__l2_regularization": 0.1
+      },
+      "validation": {
+        "n": 559,
+        "mae": 1.2234855396230067,
+        "rmse": 1.5728356146482168,
+        "r2": -0.006605467458296266
+      }
+    }
+  },
+  "test": {
+    "incumbent": {
+      "n": 548,
+      "mae": 1.2359885179713754,
+      "rmse": 1.6092950549524394,
+      "r2": 0.0066068729718185
+    },
+    "median": {
+      "n": 548,
+      "mae": 1.2368471274465682,
+      "rmse": 1.6153501099803929,
+      "r2": -0.0008825752768009121
+    },
+    "candidate": {
+      "n": 548,
+      "mae": 1.2224709735073491,
+      "rmse": 1.5993435272370529,
+      "r2": 0.018854736979232678
+    }
+  },
+  "train_measured_n": 1678,
+  "features": [
+    "Hardness",
+    "Solids",
+    "Chloramines",
+    "Sulfate",
+    "Conductivity",
+    "Organic_carbon",
+    "Trihalomethanes",
+    "Turbidity"
+  ]
+}
