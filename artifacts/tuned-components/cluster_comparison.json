@@ -1,0 +1,728 @@
+{
+  "selected_api_compatible_candidate": "gmm_full_2",
+  "best_validation_experiment": "agglomerative_ward_2",
+  "validation": {
+    "incumbent": {
+      "coverage": 1.0,
+      "counts": {
+        "0": 291,
+        "1": 364
+      },
+      "silhouette": 0.0742779132353934,
+      "davies_bouldin": 3.3888553443020624,
+      "stability_ari": 0.6087213592165203,
+      "parameters": {
+        "algorithm": "lloyd",
+        "copy_x": true,
+        "init": "k-means++",
+        "max_iter": 300,
+        "n_clusters": 2,
+        "n_init": 15,
+        "random_state": 42,
+        "tol": 0.0001,
+        "verbose": 0
+      }
+    },
+    "kmeans_2": {
+      "coverage": 1.0,
+      "counts": {
+        "0": 291,
+        "1": 364
+      },
+      "silhouette": 0.0742779132353934,
+      "davies_bouldin": 3.3888553443020624,
+      "stability_ari": 0.6087213592165203,
+      "parameters": {
+        "algorithm": "lloyd",
+        "copy_x": true,
+        "init": "k-means++",
+        "max_iter": 300,
+        "n_clusters": 2,
+        "n_init": 15,
+        "random_state": 42,
+        "tol": 0.0001,
+        "verbose": 0
+      }
+    },
+    "gmm_diag_2": {
+      "coverage": 1.0,
+      "counts": {
+        "0": 377,
+        "1": 278
+      },
+      "silhouette": 0.05339460330616802,
+      "davies_bouldin": 10.700431446392905,
+      "stability_ari": 0.798448838339311,
+      "parameters": {
+        "covariance_type": "diag",
+        "init_params": "kmeans",
+        "max_iter": 400,
+        "means_init": null,
+        "n_components": 2,
+        "n_init": 3,
+        "precisions_init": null,
+        "random_state": 42,
+        "reg_covar": 0.0001,
+        "tol": 0.001,
+        "verbose": 0,
+        "verbose_interval": 10,
+        "warm_start": false,
+        "weights_init": null
+      }
+    },
+    "gmm_full_2": {
+      "coverage": 1.0,
+      "counts": {
+        "0": 225,
+        "1": 430
+      },
+      "silhouette": 0.07546568724147061,
+      "davies_bouldin": 9.0941576926108,
+      "stability_ari": 0.7027358751470515,
+      "parameters": {
+        "covariance_type": "full",
+        "init_params": "kmeans",
+        "max_iter": 400,
+        "means_init": null,
+        "n_components": 2,
+        "n_init": 3,
+        "precisions_init": null,
+        "random_state": 42,
+        "reg_covar": 0.0001,
+        "tol": 0.001,
+        "verbose": 0,
+        "verbose_interval": 10,
+        "warm_start": false,
+        "weights_init": null
+      }
+    },
+    "agglomerative_ward_2": {
+      "coverage": 1.0,
+      "counts": {
+        "0": 487,
+        "1": 168
+      },
+      "silhouette": 0.08250620327788981,
+      "davies_bouldin": 3.102894300100311,
+      "stability_ari": 0.08283494694740928,
+      "parameters": {
+        "compute_distances": false,
+        "compute_full_tree": "auto",
+        "connectivity": null,
+        "distance_threshold": null,
+        "linkage": "ward",
+        "memory": null,
+        "metric": "euclidean",
+        "n_clusters": 2
+      }
+    },
+    "agglomerative_average_2": {
+      "coverage": 1.0,
+      "counts": {
+        "0": 655
+      },
+      "silhouette": null,
+      "davies_bouldin": null,
+      "stability_ari": 0.6666666666666666,
+      "parameters": {
+        "compute_distances": false,
+        "compute_full_tree": "auto",
+        "connectivity": null,
+        "distance_threshold": null,
+        "linkage": "average",
+        "memory": null,
+        "metric": "euclidean",
+        "n_clusters": 2
+      }
+    },
+    "kmeans_3": {
+      "coverage": 1.0,
+      "counts": {
+        "0": 182,
+        "1": 238,
+        "2": 235
+      },
+      "silhouette": 0.07378497500433516,
+      "davies_bouldin": 2.7854192573660987,
+      "stability_ari": 0.685661135445125,
+      "parameters": {
+        "algorithm": "lloyd",
+        "copy_x": true,
+        "init": "k-means++",
+        "max_iter": 300,
+        "n_clusters": 3,
+        "n_init": 15,
+        "random_state": 42,
+        "tol": 0.0001,
+        "verbose": 0
+      }
+    },
+    "gmm_diag_3": {
+      "coverage": 1.0,
+      "counts": {
+        "0": 201,
+        "1": 276,
+        "2": 178
+      },
+      "silhouette": -0.02857286977234392,
+      "davies_bouldin": 15.133510090512246,
+      "stability_ari": 0.8587183251662173,
+      "parameters": {
+        "covariance_type": "diag",
+        "init_params": "kmeans",
+        "max_iter": 400,
+        "means_init": null,
+        "n_components": 3,
+        "n_init": 3,
+        "precisions_init": null,
+        "random_state": 42,
+        "reg_covar": 0.0001,
+        "tol": 0.001,
+        "verbose": 0,
+        "verbose_interval": 10,
+        "warm_start": false,
+        "weights_init": null
+      }
+    },
+    "gmm_full_3": {
+      "coverage": 1.0,
+      "counts": {
+        "0": 207,
+        "1": 270,
+        "2": 178
+      },
+      "silhouette": -0.02786386954059805,
+      "davies_bouldin": 15.058672278667354,
+      "stability_ari": 0.6274659079337372,
+      "parameters": {
+        "covariance_type": "full",
+        "init_params": "kmeans",
+        "max_iter": 400,
+        "means_init": null,
+        "n_components": 3,
+        "n_init": 3,
+        "precisions_init": null,
+        "random_state": 42,
+        "reg_covar": 0.0001,
+        "tol": 0.001,
+        "verbose": 0,
+        "verbose_interval": 10,
+        "warm_start": false,
+        "weights_init": null
+      }
+    },
+    "agglomerative_ward_3": {
+      "coverage": 1.0,
+      "counts": {
+        "0": 303,
+        "1": 142,
+        "2": 210
+      },
+      "silhouette": 0.06726302145869571,
+      "davies_bouldin": 3.0682307730546605,
+      "stability_ari": 0.20150174422822378,
+      "parameters": {
+        "compute_distances": false,
+        "compute_full_tree": "auto",
+        "connectivity": null,
+        "distance_threshold": null,
+        "linkage": "ward",
+        "memory": null,
+        "metric": "euclidean",
+        "n_clusters": 3
+      }
+    },
+    "agglomerative_average_3": {
+      "coverage": 1.0,
+      "counts": {
+        "0": 652,
+        "2": 3
+      },
+      "silhouette": 0.1760525535857511,
+      "davies_bouldin": 1.171978745826395,
+      "stability_ari": 0.2161505687923537,
+      "parameters": {
+        "compute_distances": false,
+        "compute_full_tree": "auto",
+        "connectivity": null,
+        "distance_threshold": null,
+        "linkage": "average",
+        "memory": null,
+        "metric": "euclidean",
+        "n_clusters": 3
+      }
+    },
+    "kmeans_4": {
+      "coverage": 1.0,
+      "counts": {
+        "0": 140,
+        "1": 193,
+        "2": 166,
+        "3": 156
+      },
+      "silhouette": 0.07096659693740529,
+      "davies_bouldin": 2.52917016836477,
+      "stability_ari": 0.3461799142481901,
+      "parameters": {
+        "algorithm": "lloyd",
+        "copy_x": true,
+        "init": "k-means++",
+        "max_iter": 300,
+        "n_clusters": 4,
+        "n_init": 15,
+        "random_state": 42,
+        "tol": 0.0001,
+        "verbose": 0
+      }
+    },
+    "gmm_diag_4": {
+      "coverage": 1.0,
+      "counts": {
+        "0": 184,
+        "1": 146,
+        "2": 178,
+        "3": 147
+      },
+      "silhouette": -0.03276837394192478,
+      "davies_bouldin": 8.0751553930282,
+      "stability_ari": 0.5688088445350593,
+      "parameters": {
+        "covariance_type": "diag",
+        "init_params": "kmeans",
+        "max_iter": 400,
+        "means_init": null,
+        "n_components": 4,
+        "n_init": 3,
+        "precisions_init": null,
+        "random_state": 42,
+        "reg_covar": 0.0001,
+        "tol": 0.001,
+        "verbose": 0,
+        "verbose_interval": 10,
+        "warm_start": false,
+        "weights_init": null
+      }
+    },
+    "gmm_full_4": {
+      "coverage": 1.0,
+      "counts": {
+        "0": 219,
+        "1": 179,
+        "2": 114,
+        "3": 143
+      },
+      "silhouette": -0.025469028549686308,
+      "davies_bouldin": 12.019643625703232,
+      "stability_ari": 0.6204031322841651,
+      "parameters": {
+        "covariance_type": "full",
+        "init_params": "kmeans",
+        "max_iter": 400,
+        "means_init": null,
+        "n_components": 4,
+        "n_init": 3,
+        "precisions_init": null,
+        "random_state": 42,
+        "reg_covar": 0.0001,
+        "tol": 0.001,
+        "verbose": 0,
+        "verbose_interval": 10,
+        "warm_start": false,
+        "weights_init": null
+      }
+    },
+    "agglomerative_ward_4": {
+      "coverage": 1.0,
+      "counts": {
+        "0": 207,
+        "1": 158,
+        "2": 167,
+        "3": 123
+      },
+      "silhouette": 0.06038034944285784,
+      "davies_bouldin": 2.8129248592706575,
+      "stability_ari": 0.24480983452656555,
+      "parameters": {
+        "compute_distances": false,
+        "compute_full_tree": "auto",
+        "connectivity": null,
+        "distance_threshold": null,
+        "linkage": "ward",
+        "memory": null,
+        "metric": "euclidean",
+        "n_clusters": 4
+      }
+    },
+    "agglomerative_average_4": {
+      "coverage": 1.0,
+      "counts": {
+        "0": 649,
+        "1": 3,
+        "2": 3
+      },
+      "silhouette": 0.1581620585410928,
+      "davies_bouldin": 1.257257418688044,
+      "stability_ari": 0.233663962071152,
+      "parameters": {
+        "compute_distances": false,
+        "compute_full_tree": "auto",
+        "connectivity": null,
+        "distance_threshold": null,
+        "linkage": "average",
+        "memory": null,
+        "metric": "euclidean",
+        "n_clusters": 4
+      }
+    },
+    "kmeans_5": {
+      "coverage": 1.0,
+      "counts": {
+        "0": 157,
+        "1": 139,
+        "2": 132,
+        "3": 122,
+        "4": 105
+      },
+      "silhouette": 0.06729207463800073,
+      "davies_bouldin": 2.464858170153024,
+      "stability_ari": 0.3388459790476917,
+      "parameters": {
+        "algorithm": "lloyd",
+        "copy_x": true,
+        "init": "k-means++",
+        "max_iter": 300,
+        "n_clusters": 5,
+        "n_init": 15,
+        "random_state": 42,
+        "tol": 0.0001,
+        "verbose": 0
+      }
+    },
+    "gmm_diag_5": {
+      "coverage": 1.0,
+      "counts": {
+        "0": 178,
+        "1": 59,
+        "2": 159,
+        "3": 133,
+        "4": 126
+      },
+      "silhouette": -0.031465911072880805,
+      "davies_bouldin": 8.157232465580242,
+      "stability_ari": 0.5708016518694823,
+      "parameters": {
+        "covariance_type": "diag",
+        "init_params": "kmeans",
+        "max_iter": 400,
+        "means_init": null,
+        "n_components": 5,
+        "n_init": 3,
+        "precisions_init": null,
+        "random_state": 42,
+        "reg_covar": 0.0001,
+        "tol": 0.001,
+        "verbose": 0,
+        "verbose_interval": 10,
+        "warm_start": false,
+        "weights_init": null
+      }
+    },
+    "gmm_full_5": {
+      "coverage": 1.0,
+      "counts": {
+        "0": 177,
+        "1": 131,
+        "2": 102,
+        "3": 175,
+        "4": 70
+      },
+      "silhouette": -0.0301890590862765,
+      "davies_bouldin": 14.702785018526374,
+      "stability_ari": 0.44010203708034323,
+      "parameters": {
+        "covariance_type": "full",
+        "init_params": "kmeans",
+        "max_iter": 400,
+        "means_init": null,
+        "n_components": 5,
+        "n_init": 3,
+        "precisions_init": null,
+        "random_state": 42,
+        "reg_covar": 0.0001,
+        "tol": 0.001,
+        "verbose": 0,
+        "verbose_interval": 10,
+        "warm_start": false,
+        "weights_init": null
+      }
+    },
+    "agglomerative_ward_5": {
+      "coverage": 1.0,
+      "counts": {
+        "0": 141,
+        "1": 136,
+        "2": 145,
+        "3": 105,
+        "4": 128
+      },
+      "silhouette": 0.05849006169399482,
+      "davies_bouldin": 2.586397813922268,
+      "stability_ari": 0.20347404723239867,
+      "parameters": {
+        "compute_distances": false,
+        "compute_full_tree": "auto",
+        "connectivity": null,
+        "distance_threshold": null,
+        "linkage": "ward",
+        "memory": null,
+        "metric": "euclidean",
+        "n_clusters": 5
+      }
+    },
+    "agglomerative_average_5": {
+      "coverage": 1.0,
+      "counts": {
+        "0": 643,
+        "1": 3,
+        "2": 3,
+        "4": 6
+      },
+      "silhouette": 0.14483706688932932,
+      "davies_bouldin": 1.4749407086085156,
+      "stability_ari": 0.39056743807923616,
+      "parameters": {
+        "compute_distances": false,
+        "compute_full_tree": "auto",
+        "connectivity": null,
+        "distance_threshold": null,
+        "linkage": "average",
+        "memory": null,
+        "metric": "euclidean",
+        "n_clusters": 5
+      }
+    },
+    "dbscan_1.2_8": {
+      "coverage": 0.021374045801526718,
+      "counts": {
+        "0": 5,
+        "1": 2,
+        "2": 2,
+        "3": 3,
+        "4": 2
+      },
+      "silhouette": 0.11732216667864072,
+      "davies_bouldin": 1.2028709073723194,
+      "stability_ari": 0.533255211112246,
+      "parameters": {
+        "algorithm": "auto",
+        "eps": 1.2,
+        "leaf_size": 30,
+        "metric": "euclidean",
+        "metric_params": null,
+        "min_samples": 8,
+        "n_jobs": null,
+        "p": null
+      }
+    },
+    "dbscan_1.2_16": {
+      "coverage": 0.0,
+      "counts": {},
+      "silhouette": null,
+      "davies_bouldin": null,
+      "stability_ari": 1.0,
+      "parameters": {
+        "algorithm": "auto",
+        "eps": 1.2,
+        "leaf_size": 30,
+        "metric": "euclidean",
+        "metric_params": null,
+        "min_samples": 16,
+        "n_jobs": null,
+        "p": null
+      }
+    },
+    "dbscan_1.6_8": {
+      "coverage": 0.5282442748091603,
+      "counts": {
+        "0": 346
+      },
+      "silhouette": null,
+      "davies_bouldin": null,
+      "stability_ari": 0.8194521585651113,
+      "parameters": {
+        "algorithm": "auto",
+        "eps": 1.6,
+        "leaf_size": 30,
+        "metric": "euclidean",
+        "metric_params": null,
+        "min_samples": 8,
+        "n_jobs": null,
+        "p": null
+      }
+    },
+    "dbscan_1.6_16": {
+      "coverage": 0.40610687022900765,
+      "counts": {
+        "0": 266
+      },
+      "silhouette": null,
+      "davies_bouldin": null,
+      "stability_ari": 0.8102853580359272,
+      "parameters": {
+        "algorithm": "auto",
+        "eps": 1.6,
+        "leaf_size": 30,
+        "metric": "euclidean",
+        "metric_params": null,
+        "min_samples": 16,
+        "n_jobs": null,
+        "p": null
+      }
+    },
+    "dbscan_2.0_8": {
+      "coverage": 0.8564885496183207,
+      "counts": {
+        "0": 561
+      },
+      "silhouette": null,
+      "davies_bouldin": null,
+      "stability_ari": 0.8889577977444564,
+      "parameters": {
+        "algorithm": "auto",
+        "eps": 2.0,
+        "leaf_size": 30,
+        "metric": "euclidean",
+        "metric_params": null,
+        "min_samples": 8,
+        "n_jobs": null,
+        "p": null
+      }
+    },
+    "dbscan_2.0_16": {
+      "coverage": 0.833587786259542,
+      "counts": {
+        "0": 546
+      },
+      "silhouette": null,
+      "davies_bouldin": null,
+      "stability_ari": 0.8327952521171785,
+      "parameters": {
+        "algorithm": "auto",
+        "eps": 2.0,
+        "leaf_size": 30,
+        "metric": "euclidean",
+        "metric_params": null,
+        "min_samples": 16,
+        "n_jobs": null,
+        "p": null
+      }
+    },
+    "dbscan_2.4_8": {
+      "coverage": 0.9679389312977099,
+      "counts": {
+        "0": 634
+      },
+      "silhouette": null,
+      "davies_bouldin": null,
+      "stability_ari": 0.9051709412894161,
+      "parameters": {
+        "algorithm": "auto",
+        "eps": 2.4,
+        "leaf_size": 30,
+        "metric": "euclidean",
+        "metric_params": null,
+        "min_samples": 8,
+        "n_jobs": null,
+        "p": null
+      }
+    },
+    "dbscan_2.4_16": {
+      "coverage": 0.9603053435114504,
+      "counts": {
+        "0": 629
+      },
+      "silhouette": null,
+      "davies_bouldin": null,
+      "stability_ari": 0.8834655439988058,
+      "parameters": {
+        "algorithm": "auto",
+        "eps": 2.4,
+        "leaf_size": 30,
+        "metric": "euclidean",
+        "metric_params": null,
+        "min_samples": 16,
+        "n_jobs": null,
+        "p": null
+      }
+    },
+    "dbscan_2.8_8": {
+      "coverage": 0.9954198473282443,
+      "counts": {
+        "0": 652
+      },
+      "silhouette": null,
+      "davies_bouldin": null,
+      "stability_ari": 0.8671031690250511,
+      "parameters": {
+        "algorithm": "auto",
+        "eps": 2.8,
+        "leaf_size": 30,
+        "metric": "euclidean",
+        "metric_params": null,
+        "min_samples": 8,
+        "n_jobs": null,
+        "p": null
+      }
+    },
+    "dbscan_2.8_16": {
+      "coverage": 0.9954198473282443,
+      "counts": {
+        "0": 652
+      },
+      "silhouette": null,
+      "davies_bouldin": null,
+      "stability_ari": 0.8187922668897071,
+      "parameters": {
+        "algorithm": "auto",
+        "eps": 2.8,
+        "leaf_size": 30,
+        "metric": "euclidean",
+        "metric_params": null,
+        "min_samples": 16,
+        "n_jobs": null,
+        "p": null
+      }
+    }
+  },
+  "test": {
+    "incumbent": {
+      "coverage": 1.0,
+      "counts": {
+        "0": 295,
+        "1": 361
+      },
+      "silhouette": 0.07474472482961267,
+      "davies_bouldin": 3.3331511681348798
+    },
+    "candidate": {
+      "coverage": 1.0,
+      "counts": {
+        "0": 233,
+        "1": 423
+      },
+      "silhouette": 0.07568643282477633,
+      "davies_bouldin": 11.164022182029703
+    },
+    "best_experiment": {
+      "coverage": 1.0,
+      "counts": {
+        "0": 475,
+        "1": 181
+      },
+      "silhouette": 0.08415213507674298,
+      "davies_bouldin": 3.2802060511193813
+    }
+  },
+  "stability": "Mean validation adjusted Rand index against three 80% training refits.",
+  "geometry": "All distances use the same incumbent training-fitted median and standard scaler."
+}

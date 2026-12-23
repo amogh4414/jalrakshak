@@ -98,6 +98,40 @@ frontend/evaluation_snapshot.json
 *.joblib
 !artifacts/*.joblib
 !artifacts/comparators/*.joblib
+!artifacts/cgwb-profiles/**/*.joblib
+!artifacts/missing-estimation/*.joblib
+!artifacts/profile-comparison/*.joblib
+!artifacts/tuned-classifier/*.joblib
+!artifacts/tuned-components/*.joblib
+
+# Android Studio and local signing material
+.gradle/
+.kotlin/
+.cxx/
+.externalNativeBuild/
+local.properties
+keystore.properties
+*.keystore
+*.jks
+*.aab
+*.apk
+*.apks
+*.iml
+captures/
+*.hprof
+google-services.json
+service-account*.json
+.envrc
+*.sqlite*
+*.db3*
+*.db-journal
+*.db-shm
+*.db-wal
+.submission-backup/
+.dist/
+*.orig
+*.rej
+*.pid
 
 # Ephemeral Graphify internals (keep GRAPH_REPORT.md, graph.json, graph.html)
 graphify-out/.graphify_*

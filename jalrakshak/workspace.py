@@ -14,6 +14,7 @@ from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 
+from .investigations import SCHEMA, conflict, public_progress, public_work
 from .schema import LIMITATION
 from .training import ROOT
 
@@ -262,6 +263,9 @@ class Store:
                 "INSERT OR IGNORE INTO assignments(job, user_id) VALUES (?, ?)",
                 [(DEMO_JOB_ID, row["id"]) for row in admins],
             )
+
+        with self.db() as conn:
+            conn.executescript(SCHEMA)
 
     def ensure_demo_samples(self, sample_pairs):
         """Seed the Default Demo Job ONCE. Never touches operational jobs."""
@@ -606,33 +610,42 @@ class Store:
             return self._compute_job_summary(conn, row) if row else None
 
     def publish_job_summary(self, job_id, admin_id, summary_text, publish=True):
-        now = int(time.time())
         with self.db() as conn:
-            row = conn.execute("SELECT * FROM jobs WHERE id=?", (job_id,)).fetchone()
-            if not row:
-                return None
-            new_job_status = "reviewed" if publish else row["status"]
+            conn.execute("BEGIN IMMEDIATE")
+            if conn.execute("SELECT 1 FROM investigation_reports WHERE job_id=?", (job_id,)).fetchone():
+                conflict("Publish this investigation through the approved report decision.")
+            return self.write_job_summary(conn, job_id, admin_id, summary_text, publish)
+
+    def write_job_summary(self, conn, job_id, admin_id, summary_text, publish):
+        now = int(time.time())
+        row = conn.execute("SELECT * FROM jobs WHERE id=?", (job_id,)).fetchone()
+        if not row:
+            return None
+        new_job_status = "reviewed" if publish else row["status"]
+        conn.execute(
+            """UPDATE jobs
+               SET admin_summary=?, summary_reviewed_by=?, summary_reviewed_at=?,
+                   summary_published=?, status=?
+               WHERE id=?""",
+            (summary_text, admin_id, now, 1 if publish else 0, new_job_status, job_id),
+        )
+        if row["complaint_id"]:
+            c_status = "summary_published" if publish else "screening_complete"
             conn.execute(
-                """UPDATE jobs
-                   SET admin_summary=?, summary_reviewed_by=?, summary_reviewed_at=?,
-                       summary_published=?, status=?
-                   WHERE id=?""",
-                (summary_text, admin_id, now, 1 if publish else 0, new_job_status, job_id),
+                "UPDATE complaints SET status=?, updated=? WHERE id=?",
+                (c_status, now, row["complaint_id"]),
             )
-            if row["complaint_id"]:
-                c_status = "summary_published" if publish else "screening_complete"
-                conn.execute(
-                    "UPDATE complaints SET status=?, updated=? WHERE id=?",
-                    (c_status, now, row["complaint_id"]),
-                )
-            updated = conn.execute("SELECT * FROM jobs WHERE id=?", (job_id,)).fetchone()
-            return self._job_row_to_dict(conn, updated)
+        updated = conn.execute("SELECT * FROM jobs WHERE id=?", (job_id,)).fetchone()
+        return self._job_row_to_dict(conn, updated)
 
     def save_samples(self, job, user_id, pairs):
         if not pairs:
             return
         now = int(time.time())
         with self.db() as conn:
+            conn.execute("BEGIN IMMEDIATE")
+            if conn.execute("SELECT status FROM jobs WHERE id=?", (job,)).fetchone()[0] == "closed":
+                conflict("The investigation is closed.")
             conn.executemany(
                 "INSERT INTO samples(job, user_id, raw, display_id, result, created) VALUES (?,?,?,?,?,?)",
                 [
@@ -661,6 +674,31 @@ class Store:
                     return None
                 results.append((raw, json.loads(row["result"])))
             return results
+
+    def sample_for_analyst(self, job_id, sample_id):
+        with self.db() as conn:
+            row = conn.execute(
+                """SELECT raw,result FROM samples WHERE job=? AND display_id=?
+                   ORDER BY id DESC LIMIT 1""", (job_id, sample_id),
+            ).fetchone()
+            return (json.loads(row["raw"]), json.loads(row["result"])) if row else None
+
+    def analyst_context(self, job, include_samples=True):
+        with self.db() as conn:
+            conn.execute("BEGIN")
+            rows = conn.execute(
+                "SELECT raw,result FROM samples WHERE job=? ORDER BY id DESC LIMIT 100", (job,)
+            ).fetchall() if include_samples else []
+            total = conn.execute("SELECT COUNT(*) FROM samples WHERE job=?", (job,)).fetchone()[0]
+            linked = conn.execute("SELECT complaint_id,status,is_demo FROM jobs WHERE id=?", (job,)).fetchone()
+            requests = conn.execute(
+                "SELECT category,status,COUNT(*) FROM operator_requests WHERE job_id=? GROUP BY category,status", (job,)
+            ).fetchall()
+            return [(json.loads(row["raw"]), json.loads(row["result"])) for row in reversed(rows)], {
+                "job_sample_count": total, "job_status": linked["status"], "is_demo": bool(linked["is_demo"]),
+                "has_linked_complaint": linked["complaint_id"] is not None,
+                "operator_requests": [{"category": row[0], "status": row[1], "count": row[2]} for row in requests],
+            }
 
     def save_analyst(self, job, user_id, question, response):
         with self.db() as conn:
@@ -700,8 +738,8 @@ class Store:
             "observations": row["observations"],
             "submission_date": row["submission_date"],
             "status": row["status"],
-            "review_reason": row["review_reason"],
-            "reviewed_by": row["reviewed_by"],
+            "review_reason": row["review_reason"] if not for_village or row["status"] == "rejected" else None,
+            "reviewed_by": None if for_village else row["reviewed_by"],
             "reviewed_at": row["reviewed_at"],
             "job_id": None if for_village else row["job_id"],
             "created": row["created"],
@@ -709,13 +747,26 @@ class Store:
             "limitation": LIMITATION,
         }
         published_summary = None
+        if for_village:
+            out["progress_updates"] = ["concern_received"]
+            out["workflow_status"] = {"approved": "complaint_verified", "rejected": "complaint_rejected"}.get(
+                row["status"], "concern_received"
+            )
+            out["corrective_work"] = public_work(conn, row["id"])
         if row["job_id"]:
             job_row = conn.execute("SELECT * FROM jobs WHERE id=?", (row["job_id"],)).fetchone()
             if job_row:
+                if for_village:
+                    out["progress_updates"] = public_progress(conn, row, job_row)
+                    work = out["corrective_work"]
+                    out["workflow_status"] = (
+                        "complaint_resolved" if job_row["status"] == "closed"
+                        else work["status"] if work else out["progress_updates"][-1]
+                    )
                 if job_row["summary_published"]:
                     published_summary = {
                         "text": job_row["admin_summary"],
-                        "reviewed_by": job_row["summary_reviewed_by"],
+                        "reviewed_by": None if for_village else job_row["summary_reviewed_by"],
                         "reviewed_at": job_row["summary_reviewed_at"],
                         "limitation": LIMITATION,
                     }
@@ -743,6 +794,7 @@ class Store:
 
     def list_complaints_for_village(self, village_user_id):
         with self.db() as conn:
+            conn.execute("BEGIN")
             rows = conn.execute(
                 "SELECT * FROM complaints WHERE village_user_id=? ORDER BY created DESC",
                 (village_user_id,),
@@ -751,6 +803,7 @@ class Store:
 
     def get_complaint_for_village(self, complaint_id, village_user_id):
         with self.db() as conn:
+            conn.execute("BEGIN")
             row = conn.execute(
                 "SELECT * FROM complaints WHERE id=? AND village_user_id=?",
                 (complaint_id, village_user_id),
@@ -778,6 +831,7 @@ class Store:
             raise ValueError("Decision must be approve, reject, or under_review.")
         now = int(time.time())
         with self.db() as conn:
+            conn.execute("BEGIN IMMEDIATE")
             row = conn.execute("SELECT * FROM complaints WHERE id=?", (complaint_id,)).fetchone()
             if not row:
                 return None, "Complaint not found."
@@ -796,6 +850,7 @@ class Store:
         """Creates a strictly BLANK operational job linked to an approved complaint."""
         now = int(time.time())
         with self.db() as conn:
+            conn.execute("BEGIN IMMEDIATE")
             comp = conn.execute("SELECT * FROM complaints WHERE id=?", (complaint_id,)).fetchone()
             if not comp:
                 return None, None, 404, "Complaint not found."

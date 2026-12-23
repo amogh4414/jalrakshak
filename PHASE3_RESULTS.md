@@ -49,5 +49,5 @@ Flagged samples now show up to three observed measurements most distant from the
 
 - [Validation results](evaluation/phase3/validation.json) include all models, threshold points, clustering settings and registered criteria. The validation script uses the frozen training and validation partitions. Matplotlib 3.11.0 generated the figure and is needed only to rerun the exploratory plot.
 - [Holdout verification](evaluation/phase3/holdout.json) checks the four original model hashes and the unchanged split. Phase 2 already reported this holdout. Phase 3 chose settings without using it and reran the retained pipelines after selection.
-- [Demo samples](evaluation/demo_samples.csv) still replay both directions of disagreement. WQ-0047 is classifier-only and WQ-0113 is anomaly-only. All 292 previously published disagreement IDs were reproduced.
+- [Generate the demo samples](data/README.md) to replay both directions of disagreement. WQ-0047 is classifier-only and WQ-0113 is anomaly-only. All 292 previously published disagreement IDs were reproduced.
 - Dataset provenance and source-unit limitations remain as documented in the [Phase 2 README](README.md). Clustering separation and pH predictive signal remain weak. There is no lab-confirmed anomaly label or external holdout.

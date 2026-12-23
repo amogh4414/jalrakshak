@@ -1,0 +1,14 @@
+# JalRakshak Live Demo Checklist
+- [ ] Backend running (do not restart shared backend without approval); Operations 8081, Connect 8082 open
+- [ ] Labelled demo accounts ready: reporter, operator, admin (no real citizen data)
+- [ ] Demo Job present; new blank job verified empty
+- [ ] Citizen: submit complaint, note CMP number, show accepted banner
+- [ ] Admin: approve complaint, create job, assign operator
+- [ ] Operator: screen anomaly-only sample (WQ-0113), show 4 ML results + disagreement
+- [ ] AI Analyst: ask why flagged; point out source badge (Gemini vs deterministic)
+- [ ] Operator: Next Steps → Submit Report to Administrator
+- [ ] Admin: Pending Reviews → Corrective work required → Approve Work & Update Complaint (WRK created)
+- [ ] Citizen: refresh CMP tracking — acknowledgement + work summary visible
+- [ ] Admin: Work Orders → Mark Assigned → Start → Mark Completed → Verify → Close Job
+- [ ] Citizen: resolved status on same CMP
+- [ ] Fallback: screenshots in Presentation_Assets if network fails

@@ -1,0 +1,2178 @@
+{
+  "sklearn_version": "1.9.1",
+  "seed": 42,
+  "source": {
+    "source_sha256": "77beed39b37c9f2f6c345f6fb0819e6b1d63da8b14b9ac34ef489cc847d430e5",
+    "source_rows": 2042,
+    "retained": 2038,
+    "missing": {
+      "ph": 0,
+      "Conductivity": 0,
+      "Hardness": 0,
+      "Sulfate": 0
+    },
+    "quarantined": [
+      {
+        "campaign": "2022-23",
+        "serial": 438
+      },
+      {
+        "campaign": "2022-23",
+        "serial": 535
+      },
+      {
+        "campaign": "2022-23",
+        "serial": 897
+      },
+      {
+        "campaign": "2022-23",
+        "serial": 902
+      }
+    ],
+    "ranges": {
+      "2019-20": {
+        "ph": {
+          "min": 3.81,
+          "max": 11.0
+        },
+        "Conductivity": {
+          "min": 100,
+          "max": 9980
+        },
+        "Hardness": {
+          "min": 5,
+          "max": 1890
+        },
+        "Sulfate": {
+          "min": 0,
+          "max": 2980
+        }
+      },
+      "2022-23": {
+        "ph": {
+          "min": 5.72,
+          "max": 10.92
+        },
+        "Conductivity": {
+          "min": 33,
+          "max": 10600
+        },
+        "Hardness": {
+          "min": 15,
+          "max": 2740
+        },
+        "Sulfate": {
+          "min": 0,
+          "max": 2290
+        }
+      }
+    },
+    "reported_sulfate_zeros": {
+      "2019-20": 5,
+      "2022-23": 72
+    }
+  },
+  "original_split": "44a7bf61ee90a80f498421e4d46af285b3b122e084063a31089fa28298a4e6ad",
+  "panels": {
+    "chemistry": {
+      "fields": [
+        "ph",
+        "Conductivity",
+        "Hardness",
+        "Sulfate"
+      ],
+      "folds": [
+        {
+          "fold": 0,
+          "train_districts": [
+            "Bagalkot",
+            "Bangalore Rural",
+            "Bangalore Urban",
+            "Belgaum",
+            "Bellary",
+            "Bijapur",
+            "Chamarajanagar",
+            "Chikkamagalur",
+            "Dakshin Kannada",
+            "Davanagere",
+            "Dharwad",
+            "Gadag",
+            "Gulbarga",
+            "Haveri",
+            "Kodagu",
+            "RAMANAGARA",
+            "Udupi",
+            "Uttara Kannada"
+          ],
+          "validation_districts": [
+            "Bidar",
+            "Chitradurga",
+            "Kolar",
+            "Koppal",
+            "Mandya",
+            "Tumkur"
+          ],
+          "test_districts": [
+            "CHIKBALLAPURA",
+            "Hassan",
+            "Mysore",
+            "Raichur",
+            "Shimoga",
+            "Yadgir"
+          ],
+          "rows": [
+            538,
+            104,
+            276
+          ],
+          "validation": {
+            "selected_k": 2,
+            "trials": {
+              "2": {
+                "coverage": 1.0,
+                "counts": {
+                  "0": 93,
+                  "1": 11
+                },
+                "silhouette": 0.5584105628010234,
+                "davies_bouldin": 1.0389407457408097,
+                "group_silhouettes": {
+                  "0": 0.6238883036294909,
+                  "1": 0.004826026705797444
+                },
+                "stability_ari": 0.7712862762089714
+              },
+              "3": {
+                "coverage": 1.0,
+                "counts": {
+                  "0": 41,
+                  "1": 61,
+                  "2": 2
+                },
+                "silhouette": 0.20693051522872014,
+                "davies_bouldin": 1.304025024825243,
+                "group_silhouettes": {
+                  "0": 0.09653094178846633,
+                  "1": 0.2789510524081307,
+                  "2": 0.27349538678190155
+                },
+                "stability_ari": 0.3866078449148603
+              },
+              "4": {
+                "coverage": 1.0,
+                "counts": {
+                  "0": 25,
+                  "1": 31,
+                  "2": 2,
+                  "3": 46
+                },
+                "silhouette": 0.18045479018687816,
+                "davies_bouldin": 1.0281746532153377,
+                "group_silhouettes": {
+                  "0": 0.4904324024683461,
+                  "1": 0.09195412131566734,
+                  "2": 0.23855370794900177,
+                  "3": 0.06910441176180403
+                },
+                "stability_ari": 0.5275130277732242
+              }
+            }
+          },
+          "test": {
+            "selected": {
+              "coverage": 1.0,
+              "counts": {
+                "0": 251,
+                "1": 25
+              },
+              "silhouette": 0.4746424463605102,
+              "davies_bouldin": 1.043751538461329,
+              "group_silhouettes": {
+                "0": 0.5022143363133463,
+                "1": 0.19782067123403427
+              }
+            },
+            "original_only": {
+              "coverage": 1.0,
+              "counts": {
+                "0": 217,
+                "1": 59
+              },
+              "silhouette": 0.3883529326604795,
+              "davies_bouldin": 0.8872416903472989,
+              "group_silhouettes": {
+                "0": 0.35316604199454654,
+                "1": 0.5177691237538259
+              }
+            },
+            "pooled": {
+              "coverage": 1.0,
+              "counts": {
+                "0": 234,
+                "1": 42
+              },
+              "silhouette": 0.38762443511469996,
+              "davies_bouldin": 1.1571170819687546,
+              "group_silhouettes": {
+                "0": 0.42451456256443343,
+                "1": 0.1820937250376137
+              }
+            },
+            "cgwb_k2": {
+              "coverage": 1.0,
+              "counts": {
+                "0": 251,
+                "1": 25
+              },
+              "silhouette": 0.4746424463605102,
+              "davies_bouldin": 1.043751538461329,
+              "group_silhouettes": {
+                "0": 0.5022143363133463,
+                "1": 0.19782067123403427
+              }
+            }
+          },
+          "in_range": {
+            "original_only": {
+              "coverage": 1.0,
+              "counts": {
+                "0": 216,
+                "1": 52
+              },
+              "silhouette": 0.3773172645294623,
+              "davies_bouldin": 0.9160369917478727,
+              "group_silhouettes": {
+                "0": 0.3439202707115154,
+                "1": 0.5160432388501648
+              }
+            },
+            "pooled": {
+              "coverage": 1.0,
+              "counts": {
+                "0": 227,
+                "1": 41
+              },
+              "silhouette": 0.37315339881005377,
+              "davies_bouldin": 1.168641348214681,
+              "group_silhouettes": {
+                "0": 0.4002810432686649,
+                "1": 0.22295887949042667
+              }
+            },
+            "cgwb_k2": {
+              "coverage": 1.0,
+              "counts": {
+                "0": 244,
+                "1": 24
+              },
+              "silhouette": 0.4513976730036398,
+              "davies_bouldin": 1.0509458796033107,
+              "group_silhouettes": {
+                "0": 0.4704710457759251,
+                "1": 0.25748504981873865
+              }
+            }
+          }
+        },
+        {
+          "fold": 1,
+          "train_districts": [
+            "Bangalore Rural",
+            "Bangalore Urban",
+            "Bellary",
+            "CHIKBALLAPURA",
+            "Chamarajanagar",
+            "Dakshin Kannada",
+            "Davanagere",
+            "Dharwad",
+            "Gadag",
+            "Hassan",
+            "Haveri",
+            "Mysore",
+            "RAMANAGARA",
+            "Raichur",
+            "Shimoga",
+            "Udupi",
+            "Uttara Kannada",
+            "Yadgir"
+          ],
+          "validation_districts": [
+            "Bagalkot",
+            "Belgaum",
+            "Bijapur",
+            "Chikkamagalur",
+            "Gulbarga",
+            "Kodagu"
+          ],
+          "test_districts": [
+            "Bidar",
+            "Chitradurga",
+            "Kolar",
+            "Koppal",
+            "Mandya",
+            "Tumkur"
+          ],
+          "rows": [
+            503,
+            211,
+            173
+          ],
+          "validation": {
+            "selected_k": 2,
+            "trials": {
+              "2": {
+                "coverage": 1.0,
+                "counts": {
+                  "0": 135,
+                  "1": 76
+                },
+                "silhouette": 0.44675862457438587,
+                "davies_bouldin": 0.9448340227726404,
+                "group_silhouettes": {
+                  "0": 0.6736062856895783,
+                  "1": 0.043805542330293934
+                },
+                "stability_ari": 0.8063998952043923
+              },
+              "3": {
+                "coverage": 1.0,
+                "counts": {
+                  "0": 104,
+                  "1": 97,
+                  "2": 10
+                },
+                "silhouette": 0.3191540086388993,
+                "davies_bouldin": 0.9744077667689278,
+                "group_silhouettes": {
+                  "0": 0.08386383374058858,
+                  "1": 0.5880236473614691,
+                  "2": 0.15813633197240515
+                },
+                "stability_ari": 0.8979383396748124
+              },
+              "4": {
+                "coverage": 1.0,
+                "counts": {
+                  "0": 78,
+                  "1": 98,
+                  "2": 10,
+                  "3": 25
+                },
+                "silhouette": 0.27499666018575075,
+                "davies_bouldin": 0.9012926398499644,
+                "group_silhouettes": {
+                  "0": 0.5197806046967859,
+                  "1": 0.07888819337525932,
+                  "2": 0.1456027163497545,
+                  "3": 0.33177352074284583
+                },
+                "stability_ari": 0.9196479548167005
+              }
+            }
+          },
+          "test": {
+            "selected": {
+              "coverage": 1.0,
+              "counts": {
+                "0": 125,
+                "1": 48
+              },
+              "silhouette": 0.33097931580741746,
+              "davies_bouldin": 1.3658975691957234,
+              "group_silhouettes": {
+                "0": 0.4386187413901712,
+                "1": 0.050668311685663076
+              }
+            },
+            "original_only": {
+              "coverage": 1.0,
+              "counts": {
+                "0": 168,
+                "1": 5
+              },
+              "silhouette": 0.07393887866564426,
+              "davies_bouldin": 1.139628418516369,
+              "group_silhouettes": {
+                "0": 0.05982937969488242,
+                "1": 0.5480180440832422
+              }
+            },
+            "pooled": {
+              "coverage": 1.0,
+              "counts": {
+                "0": 104,
+                "1": 69
+              },
+              "silhouette": 0.2619432692071228,
+              "davies_bouldin": 1.4347735710830467,
+              "group_silhouettes": {
+                "0": 0.3808728545798146,
+                "1": 0.08268708255842787
+              }
+            },
+            "cgwb_k2": {
+              "coverage": 1.0,
+              "counts": {
+                "0": 125,
+                "1": 48
+              },
+              "silhouette": 0.33097931580741746,
+              "davies_bouldin": 1.3658975691957234,
+              "group_silhouettes": {
+                "0": 0.4386187413901712,
+                "1": 0.050668311685663076
+              }
+            }
+          },
+          "in_range": {
+            "original_only": {
+              "coverage": 1.0,
+              "counts": {
+                "0": 167,
+                "1": 5
+              },
+              "silhouette": 0.08003982888643293,
+              "davies_bouldin": 1.125846395323607,
+              "group_silhouettes": {
+                "0": 0.06607805060303534,
+                "1": 0.5463632235519119
+              }
+            },
+            "pooled": {
+              "coverage": 1.0,
+              "counts": {
+                "0": 103,
+                "1": 69
+              },
+              "silhouette": 0.2645065778287291,
+              "davies_bouldin": 1.4233518529877285,
+              "group_silhouettes": {
+                "0": 0.39234467715449534,
+                "1": 0.07367579187867244
+              }
+            },
+            "cgwb_k2": {
+              "coverage": 1.0,
+              "counts": {
+                "0": 124,
+                "1": 48
+              },
+              "silhouette": 0.3353405686388659,
+              "davies_bouldin": 1.3556376872926248,
+              "group_silhouettes": {
+                "0": 0.4479448686274605,
+                "1": 0.04444612700166311
+              }
+            }
+          }
+        },
+        {
+          "fold": 2,
+          "train_districts": [
+            "Bangalore Rural",
+            "Bangalore Urban",
+            "Bellary",
+            "Bidar",
+            "CHIKBALLAPURA",
+            "Chamarajanagar",
+            "Chitradurga",
+            "Dharwad",
+            "Hassan",
+            "Kolar",
+            "Koppal",
+            "Mandya",
+            "Mysore",
+            "Raichur",
+            "Shimoga",
+            "Tumkur",
+            "Udupi",
+            "Yadgir"
+          ],
+          "validation_districts": [
+            "Dakshin Kannada",
+            "Davanagere",
+            "Gadag",
+            "Haveri",
+            "RAMANAGARA",
+            "Uttara Kannada"
+          ],
+          "test_districts": [
+            "Bagalkot",
+            "Belgaum",
+            "Bijapur",
+            "Chikkamagalur",
+            "Gulbarga",
+            "Kodagu"
+          ],
+          "rows": [
+            400,
+            207,
+            341
+          ],
+          "validation": {
+            "selected_k": null,
+            "trials": {
+              "2": {
+                "coverage": 1.0,
+                "counts": {
+                  "0": 4,
+                  "1": 203
+                },
+                "silhouette": 0.7640785222359023,
+                "davies_bouldin": 0.6547000511909703,
+                "group_silhouettes": {
+                  "0": 0.15886879814464255,
+                  "1": 0.7760038369963213
+                },
+                "stability_ari": 0.538681681766479
+              },
+              "3": {
+                "coverage": 1.0,
+                "counts": {
+                  "0": 151,
+                  "1": 54,
+                  "2": 2
+                },
+                "silhouette": 0.46348212125796107,
+                "davies_bouldin": 0.7560600302595993,
+                "group_silhouettes": {
+                  "0": 0.5121404612268932,
+                  "1": 0.3273681505826071,
+                  "2": 0.464854661838149
+                },
+                "stability_ari": 0.664009105793045
+              },
+              "4": {
+                "coverage": 1.0,
+                "counts": {
+                  "0": 138,
+                  "1": 2,
+                  "2": 23,
+                  "3": 44
+                },
+                "silhouette": 0.5142691019247583,
+                "davies_bouldin": 0.5749247944755357,
+                "group_silhouettes": {
+                  "0": 0.5023309931443599,
+                  "1": 0.44568529311075883,
+                  "2": 0.6907016300869405,
+                  "3": 0.46260270377913937
+                },
+                "stability_ari": 0.7667167973933118
+              }
+            }
+          },
+          "test": {
+            "selected": {},
+            "original_only": {
+              "coverage": 1.0,
+              "counts": {
+                "0": 257,
+                "1": 84
+              },
+              "silhouette": 0.13095632583874267,
+              "davies_bouldin": 1.0928762152304965,
+              "group_silhouettes": {
+                "0": -0.029401093330335932,
+                "1": 0.6215736678203283
+              }
+            },
+            "pooled": {
+              "coverage": 1.0,
+              "counts": {
+                "0": 150,
+                "1": 191
+              },
+              "silhouette": 0.3821752861581785,
+              "davies_bouldin": 0.9567941769599388,
+              "group_silhouettes": {
+                "0": 0.06788846209027782,
+                "1": 0.6289973993005088
+              }
+            },
+            "cgwb_k2": {
+              "coverage": 1.0,
+              "counts": {
+                "0": 28,
+                "1": 313
+              },
+              "silhouette": 0.6773408407350384,
+              "davies_bouldin": 0.7372461658863293,
+              "group_silhouettes": {
+                "0": 0.23434426661573665,
+                "1": 0.7169699272377235
+              }
+            }
+          },
+          "in_range": {
+            "original_only": {
+              "coverage": 1.0,
+              "counts": {
+                "0": 252,
+                "1": 65
+              },
+              "silhouette": 0.14186700935369326,
+              "davies_bouldin": 1.123617487835721,
+              "group_silhouettes": {
+                "0": 0.03226620291023505,
+                "1": 0.5667809051037157
+              }
+            },
+            "pooled": {
+              "coverage": 1.0,
+              "counts": {
+                "0": 145,
+                "1": 172
+              },
+              "silhouette": 0.3884326978976231,
+              "davies_bouldin": 0.9343780474621507,
+              "group_silhouettes": {
+                "0": 0.16394916217087946,
+                "1": 0.5776775390626104
+              }
+            },
+            "cgwb_k2": {
+              "coverage": 1.0,
+              "counts": {
+                "0": 23,
+                "1": 294
+              },
+              "silhouette": 0.612515184481591,
+              "davies_bouldin": 0.6380562157670988,
+              "group_silhouettes": {
+                "0": 0.4617085700071602,
+                "1": 0.6243129808520397
+              }
+            }
+          }
+        },
+        {
+          "fold": 3,
+          "train_districts": [
+            "Bagalkot",
+            "Belgaum",
+            "Bidar",
+            "Bijapur",
+            "CHIKBALLAPURA",
+            "Chikkamagalur",
+            "Chitradurga",
+            "Gulbarga",
+            "Hassan",
+            "Kodagu",
+            "Kolar",
+            "Koppal",
+            "Mandya",
+            "Mysore",
+            "Raichur",
+            "Shimoga",
+            "Tumkur",
+            "Yadgir"
+          ],
+          "validation_districts": [
+            "Bangalore Rural",
+            "Bangalore Urban",
+            "Bellary",
+            "Chamarajanagar",
+            "Dharwad",
+            "Udupi"
+          ],
+          "test_districts": [
+            "Dakshin Kannada",
+            "Davanagere",
+            "Gadag",
+            "Haveri",
+            "RAMANAGARA",
+            "Uttara Kannada"
+          ],
+          "rows": [
+            491,
+            120,
+            263
+          ],
+          "validation": {
+            "selected_k": 4,
+            "trials": {
+              "2": {
+                "coverage": 1.0,
+                "counts": {
+                  "0": 118,
+                  "1": 2
+                },
+                "silhouette": 0.4723721104330781,
+                "davies_bouldin": 0.5799740203190242,
+                "group_silhouettes": {
+                  "0": 0.470091145118128,
+                  "1": 0.60694906401513
+                },
+                "stability_ari": 0.7560156085243698
+              },
+              "3": {
+                "coverage": 1.0,
+                "counts": {
+                  "0": 2,
+                  "1": 22,
+                  "2": 96
+                },
+                "silhouette": 0.43598735190063226,
+                "davies_bouldin": 0.7587878801320995,
+                "group_silhouettes": {
+                  "0": 0.5988212583231143,
+                  "1": 0.36478327115030473,
+                  "2": 0.44891258068878065
+                },
+                "stability_ari": 0.9137200847850943
+              },
+              "4": {
+                "coverage": 1.0,
+                "counts": {
+                  "0": 16,
+                  "1": 21,
+                  "2": 83
+                },
+                "silhouette": 0.511415354933156,
+                "davies_bouldin": 0.7716631015160086,
+                "group_silhouettes": {
+                  "0": 0.4562894318720288,
+                  "1": 0.37385363385697606,
+                  "2": 0.556846811699154
+                },
+                "stability_ari": 0.8978781820311393
+              }
+            }
+          },
+          "test": {
+            "selected": {
+              "coverage": 1.0,
+              "counts": {
+                "0": 23,
+                "1": 8,
+                "2": 229,
+                "3": 3
+              },
+              "silhouette": 0.40627690079180656,
+              "davies_bouldin": 0.7455008343754872,
+              "group_silhouettes": {
+                "0": 0.3922806100849586,
+                "1": 0.6056056924786861,
+                "2": 0.40430638346548864,
+                "3": 0.13245450762156644
+              }
+            },
+            "original_only": {
+              "coverage": 1.0,
+              "counts": {
+                "0": 125,
+                "1": 138
+              },
+              "silhouette": 0.3998623771280432,
+              "davies_bouldin": 0.9642767550700037,
+              "group_silhouettes": {
+                "0": 0.22614632624321276,
+                "1": 0.5572138724947372
+              }
+            },
+            "pooled": {
+              "coverage": 1.0,
+              "counts": {
+                "0": 247,
+                "1": 16
+              },
+              "silhouette": 0.6187925883009029,
+              "davies_bouldin": 0.7417139279585154,
+              "group_silhouettes": {
+                "0": 0.6357932122768014,
+                "1": 0.3563454556729704
+              }
+            },
+            "cgwb_k2": {
+              "coverage": 1.0,
+              "counts": {
+                "0": 251,
+                "1": 12
+              },
+              "silhouette": 0.6476332884548945,
+              "davies_bouldin": 0.7001164534948251,
+              "group_silhouettes": {
+                "0": 0.659907710433399,
+                "1": 0.39089329540451073
+              }
+            }
+          },
+          "in_range": {
+            "original_only": {
+              "coverage": 1.0,
+              "counts": {
+                "0": 117,
+                "1": 28
+              },
+              "silhouette": 0.19889634538421286,
+              "davies_bouldin": 1.0491927957106115,
+              "group_silhouettes": {
+                "0": 0.1026235060064897,
+                "1": 0.6011792813554132
+              }
+            },
+            "pooled": {
+              "coverage": 1.0,
+              "counts": {
+                "0": 131,
+                "1": 14
+              },
+              "silhouette": 0.6054052687186919,
+              "davies_bouldin": 0.6500432483211329,
+              "group_silhouettes": {
+                "0": 0.6205861146560335,
+                "1": 0.46335592459070934
+              }
+            },
+            "cgwb_k2": {
+              "coverage": 1.0,
+              "counts": {
+                "0": 135,
+                "1": 10
+              },
+              "silhouette": 0.6173066604963809,
+              "davies_bouldin": 0.574039485919381,
+              "group_silhouettes": {
+                "0": 0.6228978133912552,
+                "1": 0.541826096415578
+              }
+            }
+          }
+        },
+        {
+          "fold": 4,
+          "train_districts": [
+            "Bagalkot",
+            "Belgaum",
+            "Bidar",
+            "Bijapur",
+            "Chikkamagalur",
+            "Chitradurga",
+            "Dakshin Kannada",
+            "Davanagere",
+            "Gadag",
+            "Gulbarga",
+            "Haveri",
+            "Kodagu",
+            "Kolar",
+            "Koppal",
+            "Mandya",
+            "RAMANAGARA",
+            "Tumkur",
+            "Uttara Kannada"
+          ],
+          "validation_districts": [
+            "CHIKBALLAPURA",
+            "Hassan",
+            "Mysore",
+            "Raichur",
+            "Shimoga",
+            "Yadgir"
+          ],
+          "test_districts": [
+            "Bangalore Rural",
+            "Bangalore Urban",
+            "Bellary",
+            "Chamarajanagar",
+            "Dharwad",
+            "Udupi"
+          ],
+          "rows": [
+            522,
+            176,
+            167
+          ],
+          "validation": {
+            "selected_k": 2,
+            "trials": {
+              "2": {
+                "coverage": 1.0,
+                "counts": {
+                  "0": 167,
+                  "1": 9
+                },
+                "silhouette": 0.6560572668381298,
+                "davies_bouldin": 0.7570523093787778,
+                "group_silhouettes": {
+                  "0": 0.678670060779498,
+                  "1": 0.23646431259274225
+                },
+                "stability_ari": 0.7545345144272586
+              },
+              "3": {
+                "coverage": 1.0,
+                "counts": {
+                  "0": 46,
+                  "1": 126,
+                  "2": 4
+                },
+                "silhouette": 0.3209663562470217,
+                "davies_bouldin": 1.1871126310469258,
+                "group_silhouettes": {
+                  "0": 0.10815548621466578,
+                  "1": 0.39711537394121843,
+                  "2": 0.36959730425191556
+                },
+                "stability_ari": 0.3330069605955452
+              },
+              "4": {
+                "coverage": 1.0,
+                "counts": {
+                  "0": 53,
+                  "1": 79,
+                  "2": 4,
+                  "3": 40
+                },
+                "silhouette": 0.3457208757323658,
+                "davies_bouldin": 0.9357855122614764,
+                "group_silhouettes": {
+                  "0": 0.20707903303756692,
+                  "1": 0.5407985376311518,
+                  "2": 0.3533700196845034,
+                  "3": 0.14337802065765823
+                },
+                "stability_ari": 0.673834820510354
+              }
+            }
+          },
+          "test": {
+            "selected": {
+              "coverage": 1.0,
+              "counts": {
+                "0": 158,
+                "1": 9
+              },
+              "silhouette": 0.581040647422368,
+              "davies_bouldin": 0.6263885314086204,
+              "group_silhouettes": {
+                "0": 0.5840751602230257,
+                "1": 0.5277680893663791
+              }
+            },
+            "original_only": {
+              "coverage": 1.0,
+              "counts": {
+                "0": 108,
+                "1": 59
+              },
+              "silhouette": 0.3175385643404475,
+              "davies_bouldin": 0.8932335757070342,
+              "group_silhouettes": {
+                "0": 0.09399893922294661,
+                "1": 0.7267297425216355
+              }
+            },
+            "pooled": {
+              "coverage": 1.0,
+              "counts": {
+                "0": 153,
+                "1": 14
+              },
+              "silhouette": 0.525708078673425,
+              "davies_bouldin": 0.8220482542770452,
+              "group_silhouettes": {
+                "0": 0.5421152888111379,
+                "1": 0.346400710739847
+              }
+            },
+            "cgwb_k2": {
+              "coverage": 1.0,
+              "counts": {
+                "0": 158,
+                "1": 9
+              },
+              "silhouette": 0.581040647422368,
+              "davies_bouldin": 0.6263885314086204,
+              "group_silhouettes": {
+                "0": 0.5840751602230257,
+                "1": 0.5277680893663791
+              }
+            }
+          },
+          "in_range": {
+            "original_only": {
+              "coverage": 1.0,
+              "counts": {
+                "0": 108,
+                "1": 56
+              },
+              "silhouette": 0.3051911326593184,
+              "davies_bouldin": 0.903226386129182,
+              "group_silhouettes": {
+                "0": 0.08834790229723109,
+                "1": 0.7233887912147724
+              }
+            },
+            "pooled": {
+              "coverage": 1.0,
+              "counts": {
+                "0": 150,
+                "1": 14
+              },
+              "silhouette": 0.5243762074861894,
+              "davies_bouldin": 0.824248429877804,
+              "group_silhouettes": {
+                "0": 0.5412673120228981,
+                "1": 0.3434000874500233
+              }
+            },
+            "cgwb_k2": {
+              "coverage": 1.0,
+              "counts": {
+                "0": 155,
+                "1": 9
+              },
+              "silhouette": 0.5801397322769442,
+              "davies_bouldin": 0.6275541671447564,
+              "group_silhouettes": {
+                "0": 0.5832755490408174,
+                "1": 0.5261339991213513
+              }
+            }
+          }
+        }
+      ],
+      "summary": {
+        "selected": {
+          "scored_folds": 4,
+          "scored_rows": 879,
+          "weighted_silhouette": 0.44612667788164345,
+          "fold_silhouettes": [
+            0.4746424463605102,
+            0.33097931580741746,
+            null,
+            0.40627690079180656,
+            0.581040647422368
+          ],
+          "folds_passing_size_and_separation": 3
+        },
+        "original_only": {
+          "scored_folds": 5,
+          "scored_rows": 1220,
+          "weighted_silhouette": 0.2646112196426149,
+          "fold_silhouettes": [
+            0.3883529326604795,
+            0.07393887866564426,
+            0.13095632583874267,
+            0.3998623771280432,
+            0.3175385643404475
+          ],
+          "folds_passing_size_and_separation": 3,
+          "in_range": {
+            "scored_folds": 5,
+            "scored_rows": 1066,
+            "weighted_silhouette": 0.22396907623294768,
+            "fold_silhouettes": [
+              0.3773172645294623,
+              0.08003982888643293,
+              0.14186700935369326,
+              0.19889634538421286,
+              0.3051911326593184
+            ],
+            "folds_passing_size_and_separation": 4
+          }
+        },
+        "pooled": {
+          "scored_folds": 5,
+          "scored_rows": 1220,
+          "weighted_silhouette": 0.4370147558246129,
+          "fold_silhouettes": [
+            0.38762443511469996,
+            0.2619432692071228,
+            0.3821752861581785,
+            0.6187925883009029,
+            0.525708078673425
+          ],
+          "folds_passing_size_and_separation": 5,
+          "in_range": {
+            "scored_folds": 5,
+            "scored_rows": 1066,
+            "weighted_silhouette": 0.415023329730889,
+            "fold_silhouettes": [
+              0.37315339881005377,
+              0.2645065778287291,
+              0.3884326978976231,
+              0.6054052687186919,
+              0.5243762074861894
+            ],
+            "folds_passing_size_and_separation": 5
+          }
+        },
+        "cgwb_k2": {
+          "scored_folds": 5,
+          "scored_rows": 1220,
+          "weighted_silhouette": 0.5627830381180368,
+          "fold_silhouettes": [
+            0.4746424463605102,
+            0.33097931580741746,
+            0.6773408407350384,
+            0.6476332884548945,
+            0.581040647422368
+          ],
+          "folds_passing_size_and_separation": 4,
+          "in_range": {
+            "scored_folds": 5,
+            "scored_rows": 1066,
+            "weighted_silhouette": 0.5229576449502052,
+            "fold_silhouettes": [
+              0.4513976730036398,
+              0.3353405686388659,
+              0.612515184481591,
+              0.6173066604963809,
+              0.5801397322769442
+            ],
+            "folds_passing_size_and_separation": 5
+          },
+          "weighted_validation_silhouette": 0.5900437098225109
+        }
+      }
+    },
+    "mineralization": {
+      "fields": [
+        "Conductivity",
+        "Hardness",
+        "Sulfate"
+      ],
+      "folds": [
+        {
+          "fold": 0,
+          "train_districts": [
+            "Bagalkot",
+            "Bangalore Rural",
+            "Bangalore Urban",
+            "Belgaum",
+            "Bellary",
+            "Bijapur",
+            "Chamarajanagar",
+            "Chikkamagalur",
+            "Dakshin Kannada",
+            "Davanagere",
+            "Dharwad",
+            "Gadag",
+            "Gulbarga",
+            "Haveri",
+            "Kodagu",
+            "RAMANAGARA",
+            "Udupi",
+            "Uttara Kannada"
+          ],
+          "validation_districts": [
+            "Bidar",
+            "Chitradurga",
+            "Kolar",
+            "Koppal",
+            "Mandya",
+            "Tumkur"
+          ],
+          "test_districts": [
+            "CHIKBALLAPURA",
+            "Hassan",
+            "Mysore",
+            "Raichur",
+            "Shimoga",
+            "Yadgir"
+          ],
+          "rows": [
+            538,
+            104,
+            276
+          ],
+          "validation": {
+            "selected_k": 2,
+            "trials": {
+              "2": {
+                "coverage": 1.0,
+                "counts": {
+                  "0": 94,
+                  "1": 10
+                },
+                "silhouette": 0.7078675298679167,
+                "davies_bouldin": 0.7914830138154446,
+                "group_silhouettes": {
+                  "0": 0.778803453144537,
+                  "1": 0.04106985106768663
+                },
+                "stability_ari": 0.747138186897909
+              },
+              "3": {
+                "coverage": 1.0,
+                "counts": {
+                  "0": 33,
+                  "1": 69,
+                  "2": 2
+                },
+                "silhouette": 0.4309933200053005,
+                "davies_bouldin": 0.8005806875597591,
+                "group_silhouettes": {
+                  "0": 0.0998358802093382,
+                  "1": 0.5956984818619709,
+                  "2": 0.2127629925835411
+                },
+                "stability_ari": 0.8049765040343357
+              },
+              "4": {
+                "coverage": 1.0,
+                "counts": {
+                  "0": 67,
+                  "1": 35,
+                  "2": 2
+                },
+                "silhouette": 0.4193171052667048,
+                "davies_bouldin": 0.8007817129877939,
+                "group_silhouettes": {
+                  "0": 0.592424295424064,
+                  "1": 0.09943525509381623,
+                  "2": 0.21815861302071873
+                },
+                "stability_ari": 0.4346744489713268
+              }
+            }
+          },
+          "test": {
+            "selected": {
+              "coverage": 1.0,
+              "counts": {
+                "0": 251,
+                "1": 25
+              },
+              "silhouette": 0.6000557185890728,
+              "davies_bouldin": 0.8465772760384443,
+              "group_silhouettes": {
+                "0": 0.6370402567436365,
+                "1": 0.2287309555172528
+              }
+            },
+            "original_only": {
+              "coverage": 1.0,
+              "counts": {
+                "0": 58,
+                "1": 218
+              },
+              "silhouette": 0.3216387380015909,
+              "davies_bouldin": 0.6022895560175702,
+              "group_silhouettes": {
+                "0": 0.9237202767709959,
+                "1": 0.1614519065858777
+              }
+            },
+            "pooled": {
+              "coverage": 1.0,
+              "counts": {
+                "0": 236,
+                "1": 40
+              },
+              "silhouette": 0.5363664484832387,
+              "davies_bouldin": 0.9059488562643426,
+              "group_silhouettes": {
+                "0": 0.593485093036885,
+                "1": 0.19936644561672512
+              }
+            },
+            "cgwb_k2": {
+              "coverage": 1.0,
+              "counts": {
+                "0": 251,
+                "1": 25
+              },
+              "silhouette": 0.6000557185890728,
+              "davies_bouldin": 0.8465772760384443,
+              "group_silhouettes": {
+                "0": 0.6370402567436365,
+                "1": 0.2287309555172528
+              }
+            }
+          },
+          "in_range": {
+            "original_only": {
+              "coverage": 1.0,
+              "counts": {
+                "0": 51,
+                "1": 217
+              },
+              "silhouette": 0.3160209961882,
+              "davies_bouldin": 0.5927498981095524,
+              "group_silhouettes": {
+                "0": 0.9266755838466264,
+                "1": 0.17250309770626568
+              }
+            },
+            "pooled": {
+              "coverage": 1.0,
+              "counts": {
+                "0": 229,
+                "1": 39
+              },
+              "silhouette": 0.5175709810540208,
+              "davies_bouldin": 0.9041561142733434,
+              "group_silhouettes": {
+                "0": 0.5616235592035296,
+                "1": 0.2589032785863918
+              }
+            },
+            "cgwb_k2": {
+              "coverage": 1.0,
+              "counts": {
+                "0": 244,
+                "1": 24
+              },
+              "silhouette": 0.5747078911645151,
+              "davies_bouldin": 0.8396998382859926,
+              "group_silhouettes": {
+                "0": 0.6012255886794106,
+                "1": 0.3051112997630774
+              }
+            }
+          }
+        },
+        {
+          "fold": 1,
+          "train_districts": [
+            "Bangalore Rural",
+            "Bangalore Urban",
+            "Bellary",
+            "CHIKBALLAPURA",
+            "Chamarajanagar",
+            "Dakshin Kannada",
+            "Davanagere",
+            "Dharwad",
+            "Gadag",
+            "Hassan",
+            "Haveri",
+            "Mysore",
+            "RAMANAGARA",
+            "Raichur",
+            "Shimoga",
+            "Udupi",
+            "Uttara Kannada",
+            "Yadgir"
+          ],
+          "validation_districts": [
+            "Bagalkot",
+            "Belgaum",
+            "Bijapur",
+            "Chikkamagalur",
+            "Gulbarga",
+            "Kodagu"
+          ],
+          "test_districts": [
+            "Bidar",
+            "Chitradurga",
+            "Kolar",
+            "Koppal",
+            "Mandya",
+            "Tumkur"
+          ],
+          "rows": [
+            503,
+            211,
+            173
+          ],
+          "validation": {
+            "selected_k": 2,
+            "trials": {
+              "2": {
+                "coverage": 1.0,
+                "counts": {
+                  "0": 134,
+                  "1": 77
+                },
+                "silhouette": 0.5068032496329052,
+                "davies_bouldin": 0.8328458608332654,
+                "group_silhouettes": {
+                  "0": 0.7734023910161122,
+                  "1": 0.04285149709589553
+                },
+                "stability_ari": 0.9049421103299267
+              },
+              "3": {
+                "coverage": 1.0,
+                "counts": {
+                  "0": 102,
+                  "1": 99,
+                  "2": 10
+                },
+                "silhouette": 0.4023028493829874,
+                "davies_bouldin": 0.8094639742994043,
+                "group_silhouettes": {
+                  "0": 0.0972161042414514,
+                  "1": 0.741628140891894,
+                  "2": 0.1548672638884802
+                },
+                "stability_ari": 0.9488297518665005
+              },
+              "4": {
+                "coverage": 1.0,
+                "counts": {
+                  "0": 83,
+                  "1": 9,
+                  "2": 60,
+                  "3": 59
+                },
+                "silhouette": 0.3216376756781007,
+                "davies_bouldin": 0.859704302528582,
+                "group_silhouettes": {
+                  "0": 0.22655167040415597,
+                  "1": 0.07977295685112117,
+                  "2": 0.1982434437436352,
+                  "3": 0.6177830116653579
+                },
+                "stability_ari": 0.8395818489812732
+              }
+            }
+          },
+          "test": {
+            "selected": {
+              "coverage": 1.0,
+              "counts": {
+                "0": 121,
+                "1": 52
+              },
+              "silhouette": 0.4236506070379862,
+              "davies_bouldin": 1.047939382815644,
+              "group_silhouettes": {
+                "0": 0.5746579905631253,
+                "1": 0.0722680415275662
+              }
+            },
+            "original_only": {
+              "coverage": 1.0,
+              "counts": {
+                "0": 5,
+                "1": 168
+              },
+              "silhouette": 0.1133844495309428,
+              "davies_bouldin": 0.7022656336367087,
+              "group_silhouettes": {
+                "0": 0.8806084167673316,
+                "1": 0.09055040288700267
+              }
+            },
+            "pooled": {
+              "coverage": 1.0,
+              "counts": {
+                "0": 105,
+                "1": 68
+              },
+              "silhouette": 0.3650167164535084,
+              "davies_bouldin": 1.0839951664180374,
+              "group_silhouettes": {
+                "0": 0.5601150850448415,
+                "1": 0.06376188259924385
+              }
+            },
+            "cgwb_k2": {
+              "coverage": 1.0,
+              "counts": {
+                "0": 121,
+                "1": 52
+              },
+              "silhouette": 0.4236506070379862,
+              "davies_bouldin": 1.047939382815644,
+              "group_silhouettes": {
+                "0": 0.5746579905631253,
+                "1": 0.0722680415275662
+              }
+            }
+          },
+          "in_range": {
+            "original_only": {
+              "coverage": 1.0,
+              "counts": {
+                "0": 5,
+                "1": 168
+              },
+              "silhouette": 0.1133844495309428,
+              "davies_bouldin": 0.7022656336367087,
+              "group_silhouettes": {
+                "0": 0.8806084167673317,
+                "1": 0.09055040288700267
+              }
+            },
+            "pooled": {
+              "coverage": 1.0,
+              "counts": {
+                "0": 105,
+                "1": 68
+              },
+              "silhouette": 0.3650167164535084,
+              "davies_bouldin": 1.0839951664180374,
+              "group_silhouettes": {
+                "0": 0.5601150850448416,
+                "1": 0.06376188259924384
+              }
+            },
+            "cgwb_k2": {
+              "coverage": 1.0,
+              "counts": {
+                "0": 121,
+                "1": 52
+              },
+              "silhouette": 0.4236506070379862,
+              "davies_bouldin": 1.047939382815644,
+              "group_silhouettes": {
+                "0": 0.5746579905631253,
+                "1": 0.07226804152756618
+              }
+            }
+          }
+        },
+        {
+          "fold": 2,
+          "train_districts": [
+            "Bangalore Rural",
+            "Bangalore Urban",
+            "Bellary",
+            "Bidar",
+            "CHIKBALLAPURA",
+            "Chamarajanagar",
+            "Chitradurga",
+            "Dharwad",
+            "Hassan",
+            "Kolar",
+            "Koppal",
+            "Mandya",
+            "Mysore",
+            "Raichur",
+            "Shimoga",
+            "Tumkur",
+            "Udupi",
+            "Yadgir"
+          ],
+          "validation_districts": [
+            "Dakshin Kannada",
+            "Davanagere",
+            "Gadag",
+            "Haveri",
+            "RAMANAGARA",
+            "Uttara Kannada"
+          ],
+          "test_districts": [
+            "Bagalkot",
+            "Belgaum",
+            "Bijapur",
+            "Chikkamagalur",
+            "Gulbarga",
+            "Kodagu"
+          ],
+          "rows": [
+            400,
+            207,
+            341
+          ],
+          "validation": {
+            "selected_k": null,
+            "trials": {
+              "2": {
+                "coverage": 1.0,
+                "counts": {
+                  "0": 202,
+                  "1": 5
+                },
+                "silhouette": 0.8266370939033645,
+                "davies_bouldin": 0.614121668105015,
+                "group_silhouettes": {
+                  "0": 0.8414725467510639,
+                  "1": 0.22728479885631883
+                },
+                "stability_ari": 0.6303659380457931
+              },
+              "3": {
+                "coverage": 1.0,
+                "counts": {
+                  "0": 2,
+                  "1": 163,
+                  "2": 42
+                },
+                "silhouette": 0.7069344094964415,
+                "davies_bouldin": 0.4649095518223605,
+                "group_silhouettes": {
+                  "0": 0.44311887090954516,
+                  "1": 0.7698989522480222,
+                  "2": 0.47513466208373084
+                },
+                "stability_ari": 0.8930925741017564
+              },
+              "4": {
+                "coverage": 1.0,
+                "counts": {
+                  "0": 147,
+                  "1": 48,
+                  "2": 2,
+                  "3": 10
+                },
+                "silhouette": 0.6740585158535306,
+                "davies_bouldin": 0.5990085983996251,
+                "group_silhouettes": {
+                  "0": 0.8002291106565812,
+                  "1": 0.3694759751553071,
+                  "2": 0.356337134447982,
+                  "3": 0.3448912438812711
+                },
+                "stability_ari": 0.9103264667454886
+              }
+            }
+          },
+          "test": {
+            "selected": {},
+            "original_only": {
+              "coverage": 1.0,
+              "counts": {
+                "0": 80,
+                "1": 261
+              },
+              "silhouette": 0.11816466426414693,
+              "davies_bouldin": 0.8026729010010447,
+              "group_silhouettes": {
+                "0": 0.9262698789167517,
+                "1": -0.12953042068684303
+              }
+            },
+            "pooled": {
+              "coverage": 1.0,
+              "counts": {
+                "0": 222,
+                "1": 119
+              },
+              "silhouette": 0.5267661098124667,
+              "davies_bouldin": 0.7984371140216888,
+              "group_silhouettes": {
+                "0": 0.7656076790046596,
+                "1": 0.08119612358837576
+              }
+            },
+            "cgwb_k2": {
+              "coverage": 1.0,
+              "counts": {
+                "0": 310,
+                "1": 31
+              },
+              "silhouette": 0.7128365847987082,
+              "davies_bouldin": 0.6997435736850012,
+              "group_silhouettes": {
+                "0": 0.760823774246046,
+                "1": 0.23296469032533132
+              }
+            }
+          },
+          "in_range": {
+            "original_only": {
+              "coverage": 1.0,
+              "counts": {
+                "0": 61,
+                "1": 256
+              },
+              "silhouette": 0.11452589736632295,
+              "davies_bouldin": 0.7625640802520726,
+              "group_silhouettes": {
+                "0": 0.925346308119242,
+                "1": -0.07867740363339604
+              }
+            },
+            "pooled": {
+              "coverage": 1.0,
+              "counts": {
+                "0": 203,
+                "1": 114
+              },
+              "silhouette": 0.5360482190683649,
+              "davies_bouldin": 0.739926011535062,
+              "group_silhouettes": {
+                "0": 0.723364705239041,
+                "1": 0.2024934235188279
+              }
+            },
+            "cgwb_k2": {
+              "coverage": 1.0,
+              "counts": {
+                "0": 291,
+                "1": 26
+              },
+              "silhouette": 0.6615521560682844,
+              "davies_bouldin": 0.5900136517076668,
+              "group_silhouettes": {
+                "0": 0.6790462723517391,
+                "1": 0.46575262381884974
+              }
+            }
+          }
+        },
+        {
+          "fold": 3,
+          "train_districts": [
+            "Bagalkot",
+            "Belgaum",
+            "Bidar",
+            "Bijapur",
+            "CHIKBALLAPURA",
+            "Chikkamagalur",
+            "Chitradurga",
+            "Gulbarga",
+            "Hassan",
+            "Kodagu",
+            "Kolar",
+            "Koppal",
+            "Mandya",
+            "Mysore",
+            "Raichur",
+            "Shimoga",
+            "Tumkur",
+            "Yadgir"
+          ],
+          "validation_districts": [
+            "Bangalore Rural",
+            "Bangalore Urban",
+            "Bellary",
+            "Chamarajanagar",
+            "Dharwad",
+            "Udupi"
+          ],
+          "test_districts": [
+            "Dakshin Kannada",
+            "Davanagere",
+            "Gadag",
+            "Haveri",
+            "RAMANAGARA",
+            "Uttara Kannada"
+          ],
+          "rows": [
+            491,
+            120,
+            263
+          ],
+          "validation": {
+            "selected_k": 3,
+            "trials": {
+              "2": {
+                "coverage": 1.0,
+                "counts": {
+                  "0": 118,
+                  "1": 2
+                },
+                "silhouette": 0.6714430249821132,
+                "davies_bouldin": 0.4153417301187669,
+                "group_silhouettes": {
+                  "0": 0.6729511484715021,
+                  "1": 0.5824637391081608
+                },
+                "stability_ari": 0.7560156085243698
+              },
+              "3": {
+                "coverage": 1.0,
+                "counts": {
+                  "0": 100,
+                  "2": 20
+                },
+                "silhouette": 0.7282502973082461,
+                "davies_bouldin": 0.4973738493369739,
+                "group_silhouettes": {
+                  "0": 0.7703306626919206,
+                  "2": 0.5178484703898721
+                },
+                "stability_ari": 0.9638451176394234
+              },
+              "4": {
+                "coverage": 1.0,
+                "counts": {
+                  "0": 23,
+                  "1": 95,
+                  "2": 2
+                },
+                "silhouette": 0.6936951399726732,
+                "davies_bouldin": 0.6561015592260618,
+                "group_silhouettes": {
+                  "0": 0.3537769548563414,
+                  "1": 0.785304165155663,
+                  "2": 0.25132557261846067
+                },
+                "stability_ari": 0.8472161748166341
+              }
+            }
+          },
+          "test": {
+            "selected": {
+              "coverage": 1.0,
+              "counts": {
+                "0": 237,
+                "1": 3,
+                "2": 23
+              },
+              "silhouette": 0.7257429962725161,
+              "davies_bouldin": 0.6223385925110592,
+              "group_silhouettes": {
+                "0": 0.7656506757969723,
+                "1": 0.14535329748662684,
+                "2": 0.39022338973552456
+              }
+            },
+            "original_only": {
+              "coverage": 1.0,
+              "counts": {
+                "0": 134,
+                "1": 129
+              },
+              "silhouette": 0.4303202038263826,
+              "davies_bouldin": 0.7624624426711972,
+              "group_silhouettes": {
+                "0": 0.929076182055722,
+                "1": -0.08776740144923685
+              }
+            },
+            "pooled": {
+              "coverage": 1.0,
+              "counts": {
+                "0": 246,
+                "1": 17
+              },
+              "silhouette": 0.7936756562116688,
+              "davies_bouldin": 0.5818258739329749,
+              "group_silhouettes": {
+                "0": 0.8264561737825833,
+                "1": 0.3193222843258318
+              }
+            },
+            "cgwb_k2": {
+              "coverage": 1.0,
+              "counts": {
+                "0": 248,
+                "1": 15
+              },
+              "silhouette": 0.8002585629358301,
+              "davies_bouldin": 0.5745517204381406,
+              "group_silhouettes": {
+                "0": 0.8282796696461434,
+                "1": 0.33697626534952885
+              }
+            }
+          },
+          "in_range": {
+            "original_only": {
+              "coverage": 1.0,
+              "counts": {
+                "0": 56,
+                "1": 125
+              },
+              "silhouette": 0.23790766399815996,
+              "davies_bouldin": 0.75127648891107,
+              "group_silhouettes": {
+                "0": 0.9215764510344007,
+                "1": -0.06837595259407588
+              }
+            },
+            "pooled": {
+              "coverage": 1.0,
+              "counts": {
+                "0": 165,
+                "1": 16
+              },
+              "silhouette": 0.7382015103965965,
+              "davies_bouldin": 0.5605191556061981,
+              "group_silhouettes": {
+                "0": 0.7711578082146575,
+                "1": 0.3983396891478431
+              }
+            },
+            "cgwb_k2": {
+              "coverage": 1.0,
+              "counts": {
+                "0": 167,
+                "1": 14
+              },
+              "silhouette": 0.7445622105238219,
+              "davies_bouldin": 0.5419002279133278,
+              "group_silhouettes": {
+                "0": 0.7712258237624786,
+                "1": 0.42650339546270233
+              }
+            }
+          }
+        },
+        {
+          "fold": 4,
+          "train_districts": [
+            "Bagalkot",
+            "Belgaum",
+            "Bidar",
+            "Bijapur",
+            "Chikkamagalur",
+            "Chitradurga",
+            "Dakshin Kannada",
+            "Davanagere",
+            "Gadag",
+            "Gulbarga",
+            "Haveri",
+            "Kodagu",
+            "Kolar",
+            "Koppal",
+            "Mandya",
+            "RAMANAGARA",
+            "Tumkur",
+            "Uttara Kannada"
+          ],
+          "validation_districts": [
+            "CHIKBALLAPURA",
+            "Hassan",
+            "Mysore",
+            "Raichur",
+            "Shimoga",
+            "Yadgir"
+          ],
+          "test_districts": [
+            "Bangalore Rural",
+            "Bangalore Urban",
+            "Bellary",
+            "Chamarajanagar",
+            "Dharwad",
+            "Udupi"
+          ],
+          "rows": [
+            522,
+            176,
+            167
+          ],
+          "validation": {
+            "selected_k": 2,
+            "trials": {
+              "2": {
+                "coverage": 1.0,
+                "counts": {
+                  "0": 167,
+                  "1": 9
+                },
+                "silhouette": 0.7574109676826946,
+                "davies_bouldin": 0.6723429423256215,
+                "group_silhouettes": {
+                  "0": 0.7864989309200262,
+                  "1": 0.21766764983442843
+                },
+                "stability_ari": 0.7622397557525578
+              },
+              "3": {
+                "coverage": 1.0,
+                "counts": {
+                  "0": 34,
+                  "1": 138,
+                  "2": 4
+                },
+                "silhouette": 0.5205483941628182,
+                "davies_bouldin": 0.8257069837767994,
+                "group_silhouettes": {
+                  "0": 0.18825698630752982,
+                  "1": 0.6078583676674354,
+                  "2": 0.33283127502347626
+                },
+                "stability_ari": 0.8081831926395907
+              },
+              "4": {
+                "coverage": 1.0,
+                "counts": {
+                  "0": 136,
+                  "1": 4,
+                  "3": 36
+                },
+                "silhouette": 0.516532314511485,
+                "davies_bouldin": 0.8257860483205527,
+                "group_silhouettes": {
+                  "0": 0.6099086800591804,
+                  "1": 0.3385814585191249,
+                  "3": 0.1835494731082311
+                },
+                "stability_ari": 0.5558535444615027
+              }
+            }
+          },
+          "test": {
+            "selected": {
+              "coverage": 1.0,
+              "counts": {
+                "0": 158,
+                "1": 9
+              },
+              "silhouette": 0.7330881328451337,
+              "davies_bouldin": 0.4835911107244854,
+              "group_silhouettes": {
+                "0": 0.7450295948314423,
+                "1": 0.5234491335299378
+              }
+            },
+            "original_only": {
+              "coverage": 1.0,
+              "counts": {
+                "0": 56,
+                "1": 111
+              },
+              "silhouette": 0.23325933133806195,
+              "davies_bouldin": 0.7847302195759847,
+              "group_silhouettes": {
+                "0": 0.9410487643474151,
+                "1": -0.12382362585584589
+              }
+            },
+            "pooled": {
+              "coverage": 1.0,
+              "counts": {
+                "0": 13,
+                "1": 154
+              },
+              "silhouette": 0.7059418408291187,
+              "davies_bouldin": 0.617061007829368,
+              "group_silhouettes": {
+                "0": 0.3472883577607506,
+                "1": 0.7362177842050198
+              }
+            },
+            "cgwb_k2": {
+              "coverage": 1.0,
+              "counts": {
+                "0": 158,
+                "1": 9
+              },
+              "silhouette": 0.7330881328451337,
+              "davies_bouldin": 0.4835911107244854,
+              "group_silhouettes": {
+                "0": 0.7450295948314423,
+                "1": 0.5234491335299378
+              }
+            }
+          },
+          "in_range": {
+            "original_only": {
+              "coverage": 1.0,
+              "counts": {
+                "0": 53,
+                "1": 111
+              },
+              "silhouette": 0.2187987850383513,
+              "davies_bouldin": 0.7862663025237782,
+              "group_silhouettes": {
+                "0": 0.9427846401893555,
+                "1": -0.12688815480852467
+              }
+            },
+            "pooled": {
+              "coverage": 1.0,
+              "counts": {
+                "0": 13,
+                "1": 151
+              },
+              "silhouette": 0.7035624545663415,
+              "davies_bouldin": 0.6200861242796517,
+              "group_silhouettes": {
+                "0": 0.34448031382838834,
+                "1": 0.7344768110537148
+              }
+            },
+            "cgwb_k2": {
+              "coverage": 1.0,
+              "counts": {
+                "0": 155,
+                "1": 9
+              },
+              "silhouette": 0.7311068373225091,
+              "davies_bouldin": 0.48589418491192027,
+              "group_silhouettes": {
+                "0": 0.743269672947132,
+                "1": 0.5216357793428913
+              }
+            }
+          }
+        }
+      ],
+      "summary": {
+        "selected": {
+          "scored_folds": 4,
+          "scored_rows": 879,
+          "weighted_silhouette": 0.628217360128515,
+          "fold_silhouettes": [
+            0.6000557185890728,
+            0.4236506070379862,
+            null,
+            0.7257429962725161,
+            0.7330881328451337
+          ],
+          "folds_passing_size_and_separation": 3
+        },
+        "original_only": {
+          "scored_folds": 5,
+          "scored_rows": 1220,
+          "weighted_silhouette": 0.24656596222226335,
+          "fold_silhouettes": [
+            0.3216387380015909,
+            0.1133844495309428,
+            0.11816466426414693,
+            0.4303202038263826,
+            0.23325933133806195
+          ],
+          "folds_passing_size_and_separation": 1,
+          "in_range": {
+            "scored_folds": 5,
+            "scored_rows": 1103,
+            "weighted_silhouette": 0.19905542533306586,
+            "fold_silhouettes": [
+              0.3160209961882,
+              0.1133844495309428,
+              0.11452589736632295,
+              0.23790766399815996,
+              0.2187987850383513
+            ],
+            "folds_passing_size_and_separation": 1
+          }
+        },
+        "pooled": {
+          "scored_folds": 5,
+          "scored_rows": 1220,
+          "weighted_silhouette": 0.5880666067016507,
+          "fold_silhouettes": [
+            0.5363664484832387,
+            0.3650167164535084,
+            0.5267661098124667,
+            0.7936756562116688,
+            0.7059418408291187
+          ],
+          "folds_passing_size_and_separation": 5,
+          "in_range": {
+            "scored_folds": 5,
+            "scored_rows": 1103,
+            "weighted_silhouette": 0.5628131606929013,
+            "fold_silhouettes": [
+              0.5175709810540208,
+              0.3650167164535084,
+              0.5360482190683649,
+              0.7382015103965965,
+              0.7035624545663415
+            ],
+            "folds_passing_size_and_separation": 5
+          }
+        },
+        "cgwb_k2": {
+          "scored_folds": 5,
+          "scored_rows": 1220,
+          "weighted_silhouette": 0.6679327286899802,
+          "fold_silhouettes": [
+            0.6000557185890728,
+            0.4236506070379862,
+            0.7128365847987082,
+            0.8002585629358301,
+            0.7330881328451337
+          ],
+          "folds_passing_size_and_separation": 5,
+          "in_range": {
+            "scored_folds": 5,
+            "scored_rows": 1103,
+            "weighted_silhouette": 0.627101164776982,
+            "fold_silhouettes": [
+              0.5747078911645151,
+              0.4236506070379862,
+              0.6615521560682844,
+              0.7445622105238219,
+              0.7311068373225091
+            ],
+            "folds_passing_size_and_separation": 5
+          },
+          "weighted_validation_silhouette": 0.6913754040670056
+        }
+      }
+    }
+  },
+  "scope": "Descriptive Karnataka groundwater chemistry only. No potability labels or safety inference."
+}

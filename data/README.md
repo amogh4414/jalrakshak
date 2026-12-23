@@ -1,5 +1,9 @@
 # Dataset Acquisition Instructions
 
+From the project root, run `python -m jalrakshak.prepare_demo --download` in the configured environment. The command verifies the pinned mirror, recreates the frozen split and generates the local row-level test exports, reference dashboard and five demo records without retraining. If you already have the audited CSV, omit `--download`.
+
+The separate [Karnataka CGWB extract](external/README.md) is included for descriptive groundwater comparisons only.
+
 The raw `water_potability.csv` dataset and row-level derived CSV exports are **intentionally excluded** from this Git repository because current redistribution rights on the primary Kaggle publisher page could not be independently verified at publication time.
 
 > Archived Kaggle version 3 metadata cites **CC0: Public Domain**, attributed to Aditya Kadiwal (*Water Quality / Water Potability*), but always verify the current license terms directly before redistributing raw rows.

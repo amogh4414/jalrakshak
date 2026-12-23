@@ -1,0 +1,73 @@
+{
+  "model_id": "cgwb-karnataka-2019-20-k2-v1",
+  "sklearn_version": "1.9.1",
+  "source_sha256": "77beed39b37c9f2f6c345f6fb0819e6b1d63da8b14b9ac34ef489cc847d430e5",
+  "model_sha256": "41dd37a042263db323aed064f2c4ca613068dcfab2ca7c773fa8c684dea3071f",
+  "features": [
+    "Conductivity",
+    "Hardness",
+    "Sulfate"
+  ],
+  "training_ranges": {
+    "Conductivity": {
+      "min": 100,
+      "max": 9980
+    },
+    "Hardness": {
+      "min": 5,
+      "max": 1890
+    },
+    "Sulfate": {
+      "min": 0,
+      "max": 2980
+    }
+  },
+  "profiles": {
+    "0": {
+      "label": "Higher mineralization profile",
+      "medians": {
+        "Conductivity": 2955.0,
+        "Hardness": 632.5,
+        "Sulfate": 318.0
+      },
+      "training_count": 88
+    },
+    "1": {
+      "label": "Lower mineralization profile",
+      "medians": {
+        "Conductivity": 591.5,
+        "Hardness": 160.0,
+        "Sulfate": 52.0
+      },
+      "training_count": 730
+    }
+  },
+  "evaluation": {
+    "scored_folds": 5,
+    "scored_rows": 1220,
+    "weighted_silhouette": 0.6679327286899802,
+    "fold_silhouettes": [
+      0.6000557185890728,
+      0.4236506070379862,
+      0.7128365847987082,
+      0.8002585629358301,
+      0.7330881328451337
+    ],
+    "folds_passing_size_and_separation": 5,
+    "in_range": {
+      "scored_folds": 5,
+      "scored_rows": 1103,
+      "weighted_silhouette": 0.627101164776982,
+      "fold_silhouettes": [
+        0.5747078911645151,
+        0.4236506070379862,
+        0.6615521560682844,
+        0.7445622105238219,
+        0.7311068373225091
+      ],
+      "folds_passing_size_and_separation": 5
+    },
+    "weighted_validation_silhouette": 0.6913754040670056
+  },
+  "scope": "Descriptive Karnataka groundwater chemistry only. No potability labels or safety inference."
+}

@@ -1,0 +1,12 @@
+* text=auto
+*.py text eol=lf
+*.md text eol=lf
+*.joblib binary
+*.png binary
+*.webp binary
+*.jar binary
+*.pptx binary
+*.pdf binary
+android-app/gradlew text eol=lf
+android-app/gradlew.bat text eol=crlf
+data/external/*.csv text eol=lf

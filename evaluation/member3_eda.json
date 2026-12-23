@@ -1,0 +1,957 @@
+{
+  "limitation": "Screening prototype only. Confirm findings with appropriate laboratory testing. This tool cannot certify drinking water.",
+  "component": "member3_eda_and_clustering_diagnostics",
+  "split_integrity": {
+    "split_sha256": "44a7bf61ee90a80f498421e4d46af285b3b122e084063a31089fa28298a4e6ad",
+    "matches_dataset_audit": true,
+    "raw_csv_sha256_matches": true,
+    "expected_split_counts": {
+      "train": 1965,
+      "test": 656,
+      "validation": 655
+    }
+  },
+  "missingness": {
+    "by_split": {
+      "train": {
+        "n": 1965,
+        "rows_with_any_missing": 756,
+        "fraction_any_missing": 0.38473,
+        "per_feature": {
+          "ph": {
+            "count": 287,
+            "fraction": 0.14606
+          },
+          "Sulfate": {
+            "count": 467,
+            "fraction": 0.23766
+          },
+          "Trihalomethanes": {
+            "count": 99,
+            "fraction": 0.05038
+          }
+        },
+        "missing_count_distribution": {
+          "0": 1209,
+          "1": 666,
+          "2": 83,
+          "3": 7
+        },
+        "nullable_patterns": {
+          "complete": 1209,
+          "Sulfate": 384,
+          "ph": 215,
+          "Trihalomethanes": 67,
+          "Sulfate+ph": 58,
+          "Sulfate+Trihalomethanes": 18,
+          "Sulfate+Trihalomethanes+ph": 7,
+          "Trihalomethanes+ph": 7
+        }
+      },
+      "validation": {
+        "n": 655,
+        "rows_with_any_missing": 252,
+        "fraction_any_missing": 0.38473,
+        "per_feature": {
+          "ph": {
+            "count": 96,
+            "fraction": 0.14656
+          },
+          "Sulfate": {
+            "count": 168,
+            "fraction": 0.25649
+          },
+          "Trihalomethanes": {
+            "count": 25,
+            "fraction": 0.03817
+          }
+        },
+        "missing_count_distribution": {
+          "0": 403,
+          "1": 216,
+          "2": 35,
+          "3": 1
+        },
+        "nullable_patterns": {
+          "complete": 403,
+          "Sulfate": 135,
+          "ph": 65,
+          "Sulfate+ph": 27,
+          "Trihalomethanes": 16,
+          "Sulfate+Trihalomethanes": 5,
+          "Trihalomethanes+ph": 3,
+          "Sulfate+Trihalomethanes+ph": 1
+        }
+      },
+      "test": {
+        "n": 656,
+        "rows_with_any_missing": 257,
+        "fraction_any_missing": 0.39177,
+        "per_feature": {
+          "ph": {
+            "count": 108,
+            "fraction": 0.16463
+          },
+          "Sulfate": {
+            "count": 146,
+            "fraction": 0.22256
+          },
+          "Trihalomethanes": {
+            "count": 38,
+            "fraction": 0.05793
+          }
+        },
+        "missing_count_distribution": {
+          "0": 399,
+          "1": 223,
+          "2": 33,
+          "3": 1
+        },
+        "nullable_patterns": {
+          "complete": 399,
+          "Sulfate": 119,
+          "ph": 82,
+          "Trihalomethanes": 22,
+          "Sulfate+ph": 18,
+          "Sulfate+Trihalomethanes": 8,
+          "Trihalomethanes+ph": 7,
+          "Sulfate+Trihalomethanes+ph": 1
+        }
+      }
+    },
+    "train_missingness_by_label": {
+      "Sulfate": {
+        "class_0_missing_rate": 0.24875,
+        "class_1_missing_rate": 0.22034,
+        "diff_class0_minus_class1": 0.02841
+      },
+      "Trihalomethanes": {
+        "class_0_missing_rate": 0.05843,
+        "class_1_missing_rate": 0.03781,
+        "diff_class0_minus_class1": 0.02062
+      },
+      "ph": {
+        "class_0_missing_rate": 0.15192,
+        "class_1_missing_rate": 0.1369,
+        "diff_class0_minus_class1": 0.01502
+      }
+    },
+    "missingness_only_classifier": {
+      "features": [
+        "Sulfate",
+        "Trihalomethanes",
+        "ph"
+      ],
+      "validation_roc_auc_class_0": 0.47977,
+      "validation_ap_class_0": 0.60148,
+      "validation_balanced_accuracy": 0.5,
+      "interpretation": "Near-chance (~0.50 ROC-AUC) indicates missingness alone carries little shortcut signal."
+    }
+  },
+  "near_duplicates": {
+    "space": "train-fitted median-imputed StandardScaler Euclidean distance (9 features)",
+    "train_exact_feature_duplicates": 0,
+    "all_split_exact_feature_duplicates": 0,
+    "nearest_neighbor_to_train": {
+      "train_to_other_train": {
+        "min": 0.64875,
+        "p01": 0.76619,
+        "p05": 0.9125,
+        "median": 1.37642,
+        "counts_le_threshold": {
+          "0.0": 0,
+          "0.25": 0,
+          "0.5": 0,
+          "0.75": 12,
+          "1.0": 214
+        }
+      },
+      "validation_to_train": {
+        "min": 0.64493,
+        "p01": 0.73641,
+        "p05": 0.89323,
+        "median": 1.36455,
+        "counts_le_threshold": {
+          "0.0": 0,
+          "0.25": 0,
+          "0.5": 0,
+          "0.75": 9,
+          "1.0": 81
+        }
+      },
+      "test_to_train": {
+        "min": 0.52624,
+        "p01": 0.71027,
+        "p05": 0.89904,
+        "median": 1.37837,
+        "counts_le_threshold": {
+          "0.0": 0,
+          "0.25": 0,
+          "0.5": 0,
+          "0.75": 10,
+          "1.0": 69
+        }
+      }
+    }
+  },
+  "distributions_and_correlations": {
+    "train_feature_summary": {
+      "ph": {
+        "unit": "pH (unitless, 0-14)",
+        "unit_status": "standard",
+        "n_observed": 1678,
+        "n_missing": 287,
+        "mean": 7.0943,
+        "std": 1.5962,
+        "min": 0.2275,
+        "q1": 6.0924,
+        "median": 7.0318,
+        "q3": 8.0895,
+        "max": 13.5412,
+        "iqr": 1.9971,
+        "skewness": 0.094,
+        "excess_kurtosis": 0.455,
+        "tukey_1_5_iqr_outliers": 24,
+        "tukey_1_5_iqr_outlier_pct": 1.43,
+        "extreme_3_0_iqr_outliers": 0
+      },
+      "Hardness": {
+        "unit": "mg/L",
+        "unit_status": "reported",
+        "n_observed": 1965,
+        "n_missing": 0,
+        "mean": 196.7772,
+        "std": 33.0841,
+        "min": 47.432,
+        "q1": 176.896,
+        "median": 197.4605,
+        "q3": 216.7622,
+        "max": 323.124,
+        "iqr": 39.8661,
+        "skewness": -0.0022,
+        "excess_kurtosis": 0.6903,
+        "tukey_1_5_iqr_outliers": 52,
+        "tukey_1_5_iqr_outlier_pct": 2.65,
+        "extreme_3_0_iqr_outliers": 1
+      },
+      "Solids": {
+        "unit": "source ppm",
+        "unit_status": "ambiguous_source_scale",
+        "n_observed": 1965,
+        "n_missing": 0,
+        "mean": 21830.1776,
+        "std": 8839.8088,
+        "min": 320.9426,
+        "q1": 15335.5114,
+        "median": 20784.5679,
+        "q3": 27071.1186,
+        "max": 61227.196,
+        "iqr": 11735.6072,
+        "skewness": 0.6156,
+        "excess_kurtosis": 0.4829,
+        "tukey_1_5_iqr_outliers": 25,
+        "tukey_1_5_iqr_outlier_pct": 1.27,
+        "extreme_3_0_iqr_outliers": 0
+      },
+      "Chloramines": {
+        "unit": "source scale",
+        "unit_status": "ambiguous_ppm_vs_mgL",
+        "n_observed": 1965,
+        "n_missing": 0,
+        "mean": 7.0954,
+        "std": 1.6194,
+        "min": 1.684,
+        "q1": 6.1136,
+        "median": 7.1082,
+        "q3": 8.1056,
+        "max": 13.0438,
+        "iqr": 1.992,
+        "skewness": 0.0243,
+        "excess_kurtosis": 0.5074,
+        "tukey_1_5_iqr_outliers": 46,
+        "tukey_1_5_iqr_outlier_pct": 2.34,
+        "extreme_3_0_iqr_outliers": 0
+      },
+      "Sulfate": {
+        "unit": "mg/L",
+        "unit_status": "reported",
+        "n_observed": 1498,
+        "n_missing": 467,
+        "mean": 333.6655,
+        "std": 42.1094,
+        "min": 129.0,
+        "q1": 307.5533,
+        "median": 333.0677,
+        "q3": 360.6543,
+        "max": 481.0306,
+        "iqr": 53.101,
+        "skewness": -0.0929,
+        "excess_kurtosis": 0.8088,
+        "tukey_1_5_iqr_outliers": 28,
+        "tukey_1_5_iqr_outlier_pct": 1.87,
+        "extreme_3_0_iqr_outliers": 1
+      },
+      "Conductivity": {
+        "unit": "uS/cm",
+        "unit_status": "reported",
+        "n_observed": 1965,
+        "n_missing": 0,
+        "mean": 427.3682,
+        "std": 81.273,
+        "min": 181.4838,
+        "q1": 366.3707,
+        "median": 424.4612,
+        "q3": 484.8433,
+        "max": 708.2264,
+        "iqr": 118.4726,
+        "skewness": 0.2246,
+        "excess_kurtosis": -0.3092,
+        "tukey_1_5_iqr_outliers": 5,
+        "tukey_1_5_iqr_outlier_pct": 0.25,
+        "extreme_3_0_iqr_outliers": 0
+      },
+      "Organic_carbon": {
+        "unit": "source scale",
+        "unit_status": "ambiguous_ppm_vs_mgL",
+        "n_observed": 1965,
+        "n_missing": 0,
+        "mean": 14.2505,
+        "std": 3.2223,
+        "min": 4.3719,
+        "q1": 12.0922,
+        "median": 14.1753,
+        "q3": 16.4028,
+        "max": 27.0067,
+        "iqr": 4.3106,
+        "skewness": 0.0547,
+        "excess_kurtosis": 0.0552,
+        "tukey_1_5_iqr_outliers": 18,
+        "tukey_1_5_iqr_outlier_pct": 0.92,
+        "extreme_3_0_iqr_outliers": 0
+      },
+      "Trihalomethanes": {
+        "unit": "source scale",
+        "unit_status": "ambiguous_verify_convention",
+        "n_observed": 1866,
+        "n_missing": 99,
+        "mean": 66.2195,
+        "std": 16.1244,
+        "min": 8.1759,
+        "q1": 55.5257,
+        "median": 66.6716,
+        "q3": 77.0088,
+        "max": 120.0301,
+        "iqr": 21.4831,
+        "skewness": -0.0439,
+        "excess_kurtosis": 0.2108,
+        "tukey_1_5_iqr_outliers": 20,
+        "tukey_1_5_iqr_outlier_pct": 1.07,
+        "extreme_3_0_iqr_outliers": 0
+      },
+      "Turbidity": {
+        "unit": "NTU",
+        "unit_status": "reported",
+        "n_observed": 1965,
+        "n_missing": 0,
+        "mean": 3.9741,
+        "std": 0.7887,
+        "min": 1.4922,
+        "q1": 3.4218,
+        "median": 3.966,
+        "q3": 4.5104,
+        "max": 6.739,
+        "iqr": 1.0886,
+        "skewness": 0.0061,
+        "excess_kurtosis": -0.1516,
+        "tukey_1_5_iqr_outliers": 7,
+        "tukey_1_5_iqr_outlier_pct": 0.36,
+        "extreme_3_0_iqr_outliers": 0
+      }
+    },
+    "train_label_stratified_shifts": {
+      "ph": {
+        "class_0_median": 6.9975,
+        "class_1_median": 7.0609,
+        "class_0_mean": 7.0907,
+        "class_1_mean": 7.0999,
+        "cohens_d_0_minus_1": -0.0058
+      },
+      "Hardness": {
+        "class_0_median": 197.1789,
+        "class_1_median": 197.7856,
+        "class_0_mean": 196.6663,
+        "class_1_mean": 196.9506,
+        "cohens_d_0_minus_1": -0.0086
+      },
+      "Solids": {
+        "class_0_median": 20573.7094,
+        "class_1_median": 21043.6269,
+        "class_0_mean": 21611.356,
+        "class_1_mean": 22171.9615,
+        "cohens_d_0_minus_1": -0.0634
+      },
+      "Chloramines": {
+        "class_0_median": 7.092,
+        "class_1_median": 7.1453,
+        "class_0_mean": 7.0559,
+        "class_1_mean": 7.1572,
+        "cohens_d_0_minus_1": -0.0626
+      },
+      "Sulfate": {
+        "class_0_median": 332.967,
+        "class_1_median": 333.1724,
+        "class_0_mean": 333.8394,
+        "class_1_mean": 333.4037,
+        "cohens_d_0_minus_1": 0.0103
+      },
+      "Conductivity": {
+        "class_0_median": 425.1152,
+        "class_1_median": 422.2938,
+        "class_0_mean": 427.3378,
+        "class_1_mean": 427.4157,
+        "cohens_d_0_minus_1": -0.001
+      },
+      "Organic_carbon": {
+        "class_0_median": 14.1715,
+        "class_1_median": 14.1824,
+        "class_0_mean": 14.2812,
+        "class_1_mean": 14.2025,
+        "cohens_d_0_minus_1": 0.0244
+      },
+      "Trihalomethanes": {
+        "class_0_median": 66.4811,
+        "class_1_median": 66.8112,
+        "class_0_mean": 66.2926,
+        "class_1_mean": 66.1077,
+        "cohens_d_0_minus_1": 0.0115
+      },
+      "Turbidity": {
+        "class_0_median": 3.994,
+        "class_1_median": 3.9513,
+        "class_0_mean": 3.9865,
+        "class_1_mean": 3.9547,
+        "cohens_d_0_minus_1": 0.0404
+      }
+    },
+    "strongest_feature_pairs_spearman": [
+      {
+        "a": "Solids",
+        "b": "Sulfate",
+        "pearson": -0.2137,
+        "spearman": -0.1819
+      },
+      {
+        "a": "ph",
+        "b": "Solids",
+        "pearson": -0.1051,
+        "spearman": -0.1064
+      },
+      {
+        "a": "ph",
+        "b": "Hardness",
+        "pearson": 0.0499,
+        "spearman": 0.0984
+      },
+      {
+        "a": "Solids",
+        "b": "Chloramines",
+        "pearson": -0.1073,
+        "spearman": -0.0871
+      },
+      {
+        "a": "Hardness",
+        "b": "Sulfate",
+        "pearson": -0.082,
+        "spearman": -0.069
+      },
+      {
+        "a": "Hardness",
+        "b": "Solids",
+        "pearson": -0.0566,
+        "spearman": -0.0593
+      },
+      {
+        "a": "ph",
+        "b": "Organic_carbon",
+        "pearson": 0.0596,
+        "spearman": 0.0568
+      },
+      {
+        "a": "Chloramines",
+        "b": "Sulfate",
+        "pearson": 0.0429,
+        "spearman": 0.0482
+      }
+    ],
+    "correlations_with_ph": [
+      {
+        "feature": "Solids",
+        "pearson": -0.1051,
+        "spearman": -0.1064
+      },
+      {
+        "feature": "Hardness",
+        "pearson": 0.0499,
+        "spearman": 0.0984
+      },
+      {
+        "feature": "Organic_carbon",
+        "pearson": 0.0596,
+        "spearman": 0.0568
+      },
+      {
+        "feature": "Turbidity",
+        "pearson": -0.0343,
+        "spearman": -0.0473
+      },
+      {
+        "feature": "Chloramines",
+        "pearson": -0.0373,
+        "spearman": -0.0445
+      },
+      {
+        "feature": "Sulfate",
+        "pearson": 0.0215,
+        "spearman": 0.0167
+      },
+      {
+        "feature": "Conductivity",
+        "pearson": 0.0205,
+        "spearman": 0.0102
+      },
+      {
+        "feature": "Trihalomethanes",
+        "pearson": 0.0044,
+        "spearman": 0.0008
+      }
+    ],
+    "correlations_with_potability": [
+      {
+        "feature": "Solids",
+        "pearson": 0.0309,
+        "spearman": 0.0236
+      },
+      {
+        "feature": "Chloramines",
+        "pearson": 0.0305,
+        "spearman": 0.0228
+      },
+      {
+        "feature": "Turbidity",
+        "pearson": -0.0197,
+        "spearman": -0.0187
+      },
+      {
+        "feature": "Organic_carbon",
+        "pearson": -0.0119,
+        "spearman": -0.0096
+      },
+      {
+        "feature": "ph",
+        "pearson": 0.0028,
+        "spearman": 0.007
+      },
+      {
+        "feature": "Conductivity",
+        "pearson": 0.0005,
+        "spearman": -0.0061
+      },
+      {
+        "feature": "Sulfate",
+        "pearson": -0.0051,
+        "spearman": 0.0059
+      },
+      {
+        "feature": "Hardness",
+        "pearson": 0.0042,
+        "spearman": 0.0043
+      },
+      {
+        "feature": "Trihalomethanes",
+        "pearson": -0.0056,
+        "spearman": -0.0023
+      }
+    ],
+    "label_counts_train": {
+      "0": 1198,
+      "1": 767
+    }
+  },
+  "clustering_diagnostics": {
+    "incumbent_k": 2,
+    "incumbent_test_silhouette": 0.07474,
+    "pca_explained_variance_ratio_all_components": [
+      0.13933,
+      0.12521,
+      0.11771,
+      0.11315,
+      0.11083,
+      0.10746,
+      0.10397,
+      0.10021,
+      0.08212
+    ],
+    "pca_cumulative_2pc": 0.26454,
+    "pca_cumulative_5pc": 0.60623,
+    "k_sweep_validation": {
+      "2": {
+        "counts": {
+          "0": 291,
+          "1": 364
+        },
+        "min_cluster_fraction": 0.44427,
+        "silhouette": 0.07428,
+        "calinski_harabasz": 52.335,
+        "davies_bouldin": 3.38886,
+        "train_inertia": 16198.35,
+        "multi_seed_ari_mean": 0.7522,
+        "multi_seed_ari_min": 0.67657,
+        "multi_seed_ari_max": 0.79189,
+        "multi_seed_ari_std": 0.03221,
+        "n_seeds_compared": 9
+      },
+      "3": {
+        "counts": {
+          "0": 182,
+          "1": 238,
+          "2": 235
+        },
+        "min_cluster_fraction": 0.27786,
+        "silhouette": 0.07378,
+        "calinski_harabasz": 52.042,
+        "davies_bouldin": 2.78542,
+        "train_inertia": 15150.13,
+        "multi_seed_ari_mean": 0.93079,
+        "multi_seed_ari_min": 0.85051,
+        "multi_seed_ari_max": 0.97659,
+        "multi_seed_ari_std": 0.04026,
+        "n_seeds_compared": 9
+      },
+      "4": {
+        "counts": {
+          "0": 140,
+          "1": 193,
+          "2": 166,
+          "3": 156
+        },
+        "min_cluster_fraction": 0.21374,
+        "silhouette": 0.07097,
+        "calinski_harabasz": 48.774,
+        "davies_bouldin": 2.52917,
+        "train_inertia": 14418.63,
+        "multi_seed_ari_mean": 0.53266,
+        "multi_seed_ari_min": 0.39536,
+        "multi_seed_ari_max": 0.69245,
+        "multi_seed_ari_std": 0.09524,
+        "n_seeds_compared": 9
+      },
+      "5": {
+        "counts": {
+          "0": 157,
+          "1": 139,
+          "2": 132,
+          "3": 122,
+          "4": 105
+        },
+        "min_cluster_fraction": 0.16031,
+        "silhouette": 0.06729,
+        "calinski_harabasz": 43.295,
+        "davies_bouldin": 2.46486,
+        "train_inertia": 13800.86,
+        "multi_seed_ari_mean": 0.49753,
+        "multi_seed_ari_min": 0.32876,
+        "multi_seed_ari_max": 0.78151,
+        "multi_seed_ari_std": 0.15242,
+        "n_seeds_compared": 9
+      },
+      "6": {
+        "counts": {
+          "0": 107,
+          "1": 94,
+          "2": 114,
+          "3": 104,
+          "4": 99,
+          "5": 137
+        },
+        "min_cluster_fraction": 0.14351,
+        "silhouette": 0.06655,
+        "calinski_harabasz": 41.458,
+        "davies_bouldin": 2.29877,
+        "train_inertia": 13294.79,
+        "multi_seed_ari_mean": 0.45967,
+        "multi_seed_ari_min": 0.23997,
+        "multi_seed_ari_max": 0.55951,
+        "multi_seed_ari_std": 0.09268,
+        "n_seeds_compared": 9
+      }
+    },
+    "alternatives_validation": {
+      "kmeans_standard_k2": {
+        "counts": {
+          "0": 291,
+          "1": 364
+        },
+        "min_cluster_fraction": 0.44427,
+        "silhouette": 0.07428,
+        "calinski_harabasz": 52.335,
+        "davies_bouldin": 3.38886,
+        "own_space_silhouette": 0.07428,
+        "alternate_seed_ari": 0.76488
+      },
+      "kmeans_standard_k3": {
+        "counts": {
+          "0": 182,
+          "1": 238,
+          "2": 235
+        },
+        "min_cluster_fraction": 0.27786,
+        "silhouette": 0.07378,
+        "calinski_harabasz": 52.042,
+        "davies_bouldin": 2.78542,
+        "own_space_silhouette": 0.07378,
+        "alternate_seed_ari": 0.91404
+      },
+      "kmeans_robust_k2": {
+        "counts": {
+          "0": 355,
+          "1": 300
+        },
+        "min_cluster_fraction": 0.45802,
+        "silhouette": 0.06751,
+        "calinski_harabasz": 50.563,
+        "davies_bouldin": 3.45481,
+        "own_space_silhouette": 0.09502,
+        "alternate_seed_ari": 0.89871
+      },
+      "kmeans_robust_k3": {
+        "counts": {
+          "0": 129,
+          "1": 260,
+          "2": 266
+        },
+        "min_cluster_fraction": 0.19695,
+        "silhouette": 0.06327,
+        "calinski_harabasz": 44.133,
+        "davies_bouldin": 3.15203,
+        "own_space_silhouette": 0.08682,
+        "alternate_seed_ari": 0.94896
+      },
+      "kmeans_log1p_solids_standard_k2": {
+        "counts": {
+          "0": 346,
+          "1": 309
+        },
+        "min_cluster_fraction": 0.47176,
+        "silhouette": 0.07295,
+        "calinski_harabasz": 53.452,
+        "davies_bouldin": 3.35837,
+        "own_space_silhouette": 0.07356,
+        "alternate_seed_ari": 0.81384
+      },
+      "kmeans_log1p_solids_standard_k3": {
+        "counts": {
+          "0": 220,
+          "1": 177,
+          "2": 258
+        },
+        "min_cluster_fraction": 0.27023,
+        "silhouette": 0.05629,
+        "calinski_harabasz": 43.349,
+        "davies_bouldin": 3.16697,
+        "own_space_silhouette": 0.05685,
+        "alternate_seed_ari": 0.77984
+      },
+      "gmm_standard_k2": {
+        "counts": {
+          "0": 237,
+          "1": 418
+        },
+        "min_cluster_fraction": 0.36183,
+        "silhouette": 0.0686,
+        "calinski_harabasz": 6.488,
+        "davies_bouldin": 9.69986,
+        "own_space_silhouette": 0.0686,
+        "validation_bic": 17099.57
+      },
+      "gmm_standard_k3": {
+        "counts": {
+          "0": 263,
+          "1": 218,
+          "2": 174
+        },
+        "min_cluster_fraction": 0.26565,
+        "silhouette": -0.0299,
+        "calinski_harabasz": 3.258,
+        "davies_bouldin": 14.57627,
+        "own_space_silhouette": -0.0299,
+        "validation_bic": 16295.12
+      }
+    },
+    "solids_ablation_validation": {
+      "dropped_feature": "Solids",
+      "remaining_features": 8,
+      "ablation_own_space_silhouette": 0.08702,
+      "ablation_standard_space_silhouette": 0.07865,
+      "ari_vs_incumbent_k2": 0.09468
+    },
+    "incumbent_profiles_post_hoc": {
+      "0": {
+        "label": "Higher dissolved solids profile",
+        "counts": {
+          "train": 893,
+          "validation": 291,
+          "test": 295
+        },
+        "fractions": {
+          "train": 0.4545,
+          "validation": 0.4443,
+          "test": 0.4497
+        },
+        "missingness_rates_train": {
+          "Sulfate": 0.2172,
+          "Trihalomethanes": 0.0426,
+          "ph": 0.1489
+        },
+        "post_hoc_potability_class0_rate": {
+          "train": 0.6215,
+          "validation": 0.5773
+        },
+        "feature_effect_sizes_train": {
+          "Solids": {
+            "median": 26931.2435,
+            "ref_median": 20784.5679,
+            "iqr_shift": 0.5238,
+            "z_mean_shift": 0.6714
+          },
+          "Sulfate": {
+            "median": 314.7996,
+            "ref_median": 333.0677,
+            "iqr_shift": -0.344,
+            "z_mean_shift": -0.4939
+          },
+          "ph": {
+            "median": 6.5964,
+            "ref_median": 7.0318,
+            "iqr_shift": -0.218,
+            "z_mean_shift": -0.3388
+          },
+          "Chloramines": {
+            "median": 6.7361,
+            "ref_median": 7.1082,
+            "iqr_shift": -0.1868,
+            "z_mean_shift": -0.2153
+          },
+          "Turbidity": {
+            "median": 4.1547,
+            "ref_median": 3.966,
+            "iqr_shift": 0.1733,
+            "z_mean_shift": 0.1754
+          },
+          "Conductivity": {
+            "median": 444.6786,
+            "ref_median": 424.4612,
+            "iqr_shift": 0.1707,
+            "z_mean_shift": 0.2146
+          },
+          "Hardness": {
+            "median": 191.1355,
+            "ref_median": 197.4605,
+            "iqr_shift": -0.1587,
+            "z_mean_shift": -0.1844
+          },
+          "Trihalomethanes": {
+            "median": 65.3044,
+            "ref_median": 66.6716,
+            "iqr_shift": -0.0636,
+            "z_mean_shift": -0.0736
+          },
+          "Organic_carbon": {
+            "median": 14.0836,
+            "ref_median": 14.1753,
+            "iqr_shift": -0.0213,
+            "z_mean_shift": -0.0368
+          }
+        }
+      },
+      "1": {
+        "label": "Lower dissolved solids profile",
+        "counts": {
+          "train": 1072,
+          "validation": 364,
+          "test": 361
+        },
+        "fractions": {
+          "train": 0.5455,
+          "validation": 0.5557,
+          "test": 0.5503
+        },
+        "missingness_rates_train": {
+          "Sulfate": 0.2547,
+          "Trihalomethanes": 0.0569,
+          "ph": 0.1437
+        },
+        "post_hoc_potability_class0_rate": {
+          "train": 0.5998,
+          "validation": 0.6374
+        },
+        "feature_effect_sizes_train": {
+          "Solids": {
+            "median": 16717.345,
+            "ref_median": 20784.5679,
+            "iqr_shift": -0.3466,
+            "z_mean_shift": -0.5593
+          },
+          "Sulfate": {
+            "median": 349.9232,
+            "ref_median": 333.0677,
+            "iqr_shift": 0.3174,
+            "z_mean_shift": 0.4321
+          },
+          "ph": {
+            "median": 7.462,
+            "ref_median": 7.0318,
+            "iqr_shift": 0.2154,
+            "z_mean_shift": 0.2805
+          },
+          "Conductivity": {
+            "median": 406.7095,
+            "ref_median": 424.4612,
+            "iqr_shift": -0.1498,
+            "z_mean_shift": -0.1788
+          },
+          "Chloramines": {
+            "median": 7.3643,
+            "ref_median": 7.1082,
+            "iqr_shift": 0.1286,
+            "z_mean_shift": 0.1793
+          },
+          "Turbidity": {
+            "median": 3.8437,
+            "ref_median": 3.966,
+            "iqr_shift": -0.1123,
+            "z_mean_shift": -0.1461
+          },
+          "Hardness": {
+            "median": 201.63,
+            "ref_median": 197.4605,
+            "iqr_shift": 0.1046,
+            "z_mean_shift": 0.1536
+          },
+          "Trihalomethanes": {
+            "median": 67.503,
+            "ref_median": 66.6716,
+            "iqr_shift": 0.0387,
+            "z_mean_shift": 0.0622
+          },
+          "Organic_carbon": {
+            "median": 14.2194,
+            "ref_median": 14.1753,
+            "iqr_shift": 0.0102,
+            "z_mean_shift": 0.0307
+          }
+        }
+      }
+    },
+    "scientific_note": "Potability class-0 rates are post-hoc diagnostics only; labels never enter clustering. Silhouettes across different scaling geometries are not directly comparable."
+  }
+}

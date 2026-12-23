@@ -16,7 +16,7 @@ ipconfig
 The Wi-Fi address observed during validation was **10.60.218.182**. The commands used to bind and test that interface are below. Replace the address if you switch networks, enable a hotspot, or receive a different DHCP address. Use the hotspot-facing interface IPv4 if this PC hosts the hotspot.
 
 ```powershell
-Set-Location -LiteralPath 'C:\Users\Amogh B V\Documents\Hackathon\Muse'
+Set-Location -LiteralPath '.'
 $JalLanIp = '10.60.218.182'
 $env:OMP_NUM_THREADS = '2'
 $env:OPENBLAS_NUM_THREADS = '2'
@@ -46,7 +46,7 @@ Refresh the rule's address and alias when the interface changes. A Public except
 ## Demo verification
 
 1. Open the LAN URL on each device and check that all four components report ready.
-2. In Sample analysis, manually enter measurements from one row of [the held-out demo CSV](../evaluation/demo_samples.csv), then submit. WQ-0047 is a classifier-only flag and WQ-0113 is an anomaly-only flag.
+2. In Sample analysis, enter one row of `evaluation/demo_samples.csv` after [preparing the demo](../data/README.md), then submit. WQ-0047 is a classifier-only flag and WQ-0113 is an anomaly-only flag.
 3. In Batch screening, upload the same file. Expect two live responses and zero validation errors. Devices can submit at the same time.
 
 The host reached the actual Wi-Fi-bound socket. Desktop and mobile-sized Edge browser sessions used manual entry and uploaded the demo CSV concurrently. Both flows displayed live results and returned matching evidence for the shared sample. The dashboard, API, and Analyst used the same LAN origin. A separate HTTP check sent 16 simultaneous requests and all returned complete results. The lifecycle test checks eight overlapping requests, one artifact-load call, identical fitted model objects before and after, and zero calls to fit. A second physical device was not available. The active Public profile prevents treating the host-side test as proof of peer connectivity.

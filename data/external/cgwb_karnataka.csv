@@ -1,0 +1,2043 @@
+campaign,serial,district,site,ph,Conductivity,Hardness,Sulfate
+2019-20,1,Bagalkot,Badami1,8.80,593,90,110
+2019-20,2,Bagalkot,Kerur A,7.99,1389,340,100
+2019-20,3,Bagalkot,Pattadakal,8.80,2960,440,100
+2019-20,4,Bagalkot,Amingad,9.03,2910,590,240
+2019-20,5,Bagalkot,Ilhal,8.90,1091,200,106
+2019-20,6,Bagalkot,Kardi (A),8.51,4730,550,1350
+2019-20,7,Bagalkot,Alagur,8.53,9980,1500,2980
+2019-20,8,Bagalkot,Banhatti,7.98,1469,440,300
+2019-20,9,Bagalkot,Jamakhandi A,7.72,418,130,67
+2019-20,10,Bagalkot,Kumbarhal,8.35,2090,630,380
+2019-20,11,Bagalkot,Rabakavi,9.51,1629,260,364
+2019-20,12,Bagalkot,Savalgi2,8.34,2950,820,280
+2019-20,13,Bagalkot,Mudhol A,7.83,3720,1340,660
+2019-20,14,Bagalkot,Badagandi,8.75,2090,310,144
+2019-20,15,Bangalore Rural,Avathi,8.63,2490,285,104
+2019-20,16,Bangalore Rural,Bairasandra,8.08,2140,735,132
+2019-20,17,Bangalore Rural,Kodagurki A,8.22,1500,165,83
+2019-20,18,Bangalore Rural,Vishwanathapura,8.05,2010,450,80
+2019-20,19,Bangalore Rural,Dodballapur,8.16,2810,495,155
+2019-20,20,Bangalore Rural,Mahadevapura,8.55,655,130,62
+2019-20,21,Bangalore Rural,Shivagange1,8.98,450,100,34
+2019-20,22,Bangalore Urban,Begihalli,7.84,1660,365,154
+2019-20,23,Bangalore Urban,Jigani,7.86,1070,210,67
+2019-20,24,Bangalore Urban,Basavanagudi,7.96,940,160,86
+2019-20,25,Bangalore Urban,Gollahalli,8.12,2350,360,374
+2019-20,26,Bangalore Urban,Hebbal2,7.84,940,190,67
+2019-20,27,Bangalore Urban,Kodigehalli,8.10,1150,310,53
+2019-20,28,Bangalore Urban,Malleswaram,8.06,610,230,22
+2019-20,29,Bangalore Urban,Gottigere A,8.24,980,205,125
+2019-20,30,Bangalore Urban,Hsr Layout,8.12,520,105,43
+2019-20,31,Bangalore Urban,Vasanthpura,7.86,1640,480,154
+2019-20,32,Bangalore Urban,Ulsoor,7.98,960,180,53
+2019-20,33,Belgaum,Athni,7.89,2000,500,274
+2019-20,34,Belgaum,Badchi,7.65,1680,615,284
+2019-20,35,Belgaum,Halyal1,9.13,2040,475,376
+2019-20,36,Belgaum,Khotanatti,7.90,1900,755,308
+2019-20,37,Belgaum,Mallabad1,8.10,1340,545,228
+2019-20,38,Belgaum,Mangsuli,8.16,3160,1000,316
+2019-20,39,Belgaum,Mole,8.47,7450,1585,640
+2019-20,40,Belgaum,Radderhatti,8.00,2030,880,374
+2019-20,41,Belgaum,Belgaum1,7.97,660,205,55
+2019-20,42,Belgaum,Changad,8.06,700,215,101
+2019-20,43,Belgaum,Halaga,7.92,790,330,74
+2019-20,44,Belgaum,Sulebhavi,8.25,1130,355,115
+2019-20,45,Belgaum,Sutagatti,7.96,600,245,88
+2019-20,46,Belgaum,Uchagaon,9.14,390,170,47
+2019-20,47,Belgaum,Vantamuri,9.93,510,105,58
+2019-20,48,Belgaum,Belakud,7.87,3760,1415,576
+2019-20,49,Belgaum,Examba,7.82,3200,765,428
+2019-20,50,Belgaum,Galatga,7.60,990,345,115
+2019-20,51,Belgaum,Kabbur,7.75,950,335,101
+2019-20,52,Belgaum,Nippani1,7.98,1090,340,118
+2019-20,53,Belgaum,Soundalga1,7.99,1000,360,100
+2019-20,54,Belgaum,Arabhavi,7.84,1030,260,94
+2019-20,55,Belgaum,CHIKKANANDI,8.56,440,120,57
+2019-20,56,Belgaum,Ghodageri,7.68,1090,260,114
+2019-20,57,Belgaum,Khanagaon,8.22,1330,350,138
+2019-20,58,Belgaum,Kundargi,7.97,830,165,60
+2019-20,59,Belgaum,Mamadapur,8.19,1110,290,127
+2019-20,60,Belgaum,Naganur,8.27,1640,685,300
+2019-20,61,Belgaum,Parthanhalli,7.87,1830,530,352
+2019-20,62,Belgaum,Sangankeri,7.82,950,375,99
+2019-20,63,Belgaum,Bastwad,7.86,860,250,64
+2019-20,64,Belgaum,Bellad Bagewadi,9.43,750,130,60
+2019-20,65,Belgaum,Gotur,8.12,500,155,88
+2019-20,66,Belgaum,Gumachinamardi,8.30,1850,295,132
+2019-20,67,Belgaum,Hukeri1,9.53,840,125,84
+2019-20,68,Belgaum,Hulloli,8.40,590,200,68
+2019-20,69,Belgaum,Hunuru,7.92,460,150,49
+2019-20,70,Belgaum,Madihalli,9.73,450,95,51
+2019-20,71,Belgaum,Sankeshwar,7.86,1070,480,86
+2019-20,72,Belgaum,Sarapur,8.08,840,255,70
+2019-20,73,Belgaum,Yeli Munoli,9.00,1490,385,152
+2019-20,74,Belgaum,Gunji,9.34,280,55,40
+2019-20,75,Belgaum,Khanapur1,7.66,510,125,38
+2019-20,76,Belgaum,Bailhongal,7.89,780,220,86
+2019-20,77,Belgaum,Hallakki,8.19,640,295,54
+2019-20,78,Belgaum,Sopadla,7.89,1620,365,252
+2019-20,79,Belgaum,Godachi,7.81,1040,345,153
+2019-20,80,Belgaum,Ainapur,7.33,1710,515,290
+2019-20,81,Belgaum,Bekud,8.44,1980,635,208
+2019-20,82,Belgaum,Kuduchi,8.15,730,280,72
+2019-20,83,Belgaum,Yebaratti,9.48,1750,560,356
+2019-20,84,Belgaum,Yedrav,8.00,3100,1315,396
+2019-20,85,Belgaum,Kittur1,8.03,820,175,145
+2019-20,86,Belgaum,Sutagatti1,8.78,440,150,65
+2019-20,87,Bellary,Allipuram1,8.50,3600,565,277
+2019-20,88,Bellary,Emmiganur,8.40,3000,410,99
+2019-20,89,Bellary,Sindgeri,8.76,900,210,19
+2019-20,90,Bellary,Dasarahally Tanda,8.71,930,180,22
+2019-20,91,Bellary,Magala,10.38,2900,350,97
+2019-20,92,Bellary,Uthangi,9.45,3400,375,167
+2019-20,93,Bellary,Danapura,8.40,3500,480,116
+2019-20,94,Bellary,Hampi-A,8.94,600,265,80
+2019-20,95,Bellary,Hospet-A,8.76,770,200,56
+2019-20,96,Bellary,Mariyammanahalli1,10.20,2600,210,150
+2019-20,97,Bellary,Muddapura,10.90,690,200,106
+2019-20,98,Bellary,Ramasagara,8.53,1370,210,52
+2019-20,99,Bellary,Venkatapura,8.92,1250,350,41
+2019-20,100,Bellary,Jogikallu,8.43,2200,325,90
+2019-20,101,Bellary,Kakkuppi,8.43,1470,380,131
+2019-20,102,Bellary,Thorangal,9.22,2100,340,201
+2019-20,103,Bellary,Yeswanthanagar,8.59,2400,425,116
+2019-20,104,Bellary,Ganikallu,8.98,590,160,17
+2019-20,105,Bellary,Sirigeri,8.40,2700,370,118
+2019-20,106,Bellary,Tekkalakote A,9.23,3700,295,165
+2019-20,107,Bidar,Aurad1,8.57,1600,250,189
+2019-20,108,Bidar,Borgi,8.73,1336,220,95
+2019-20,109,Bidar,Dongargaon,8.56,595,175,58
+2019-20,110,Bidar,Ekamba,8.61,956,140,116
+2019-20,111,Bidar,Kandikheri,8.47,1022,235,120
+2019-20,112,Bidar,Wadegaon,8.67,1274,265,157
+2019-20,113,Bidar,Islampur,8.2,302,105,9
+2019-20,114,Bidar,Rajeshwar,8.56,479,145,28
+2019-20,115,Bidar,Yarandagi,8.25,712,170,51
+2019-20,116,Bidar,Saigaon,8.48,690,175,60
+2019-20,117,Bidar,Bidar1,8.44,931,175,81
+2019-20,118,Bidar,Chickpet A,8.52,1400,235,200
+2019-20,119,Bidar,Hallikhed A,7.98,804,210,62
+2019-20,120,Bidar,Nirna,8.6,597,130,23
+2019-20,121,Bidar,Rampur,8.52,749,145,50
+2019-20,122,Bidar,Rumnagodu,8.52,1476,295,219
+2019-20,123,Bijapur,Agasabala Cross,8.17,845,250,58
+2019-20,124,Bijapur,Basavanabagewadi,8.54,910,290,65
+2019-20,125,Bijapur,Dindawar,8.90,1182,380,58
+2019-20,126,Bijapur,Huvinahipparagi,7.79,2210,360,210
+2019-20,127,Bijapur,Ingaleshwar,7.33,1510,450,128
+2019-20,128,Bijapur,Kolhar,7.69,1272,550,142
+2019-20,129,Bijapur,Nidagundi,8.77,1486,100,112
+2019-20,130,Bijapur,Satihal,8.96,5920,1530,880
+2019-20,131,Bijapur,Aliyabad,8.21,1270,350,114
+2019-20,132,Bijapur,Honnutagi,8.16,2450,920,254
+2019-20,133,Bijapur,Kumatagi A,8.13,1015,390,120
+2019-20,134,Bijapur,Sarawad,8.21,1115,300,120
+2019-20,135,Bijapur,Bhudihala,8.21,1162,520,98
+2019-20,136,Bijapur,Chadchan,8.16,7630,1450,648
+2019-20,137,Bijapur,Halsangi,7.19,1932,480,124
+2019-20,138,Bijapur,Inchageri,7.83,2230,450,198
+2019-20,139,Bijapur,Newdhulikhed,8.79,2720,1050,390
+2019-20,140,Bijapur,Nimbal,7.69,945,200,78
+2019-20,141,Bijapur,Salotgi,8.17,2165,750,230
+2019-20,142,Bijapur,Sawalanga,8.91,926,370,35
+2019-20,143,Bijapur,Yelagi,7.10,1182,550,122
+2019-20,144,Bijapur,Bavur,8.17,3715,720,395
+2019-20,145,Bijapur,Maileswar A,8.14,3720,640,224
+2019-20,146,Bijapur,Muddebihal A,7.58,1570,400,165
+2019-20,147,Bijapur,Nagarbetta,8.12,1295,450,105
+2019-20,148,Bijapur,Nebageri,9.16,3590,800,318
+2019-20,149,Bijapur,Ambalanur,8.73,1610,150,40
+2019-20,150,Bijapur,Ayeri,8.70,2212,800,185
+2019-20,151,Bijapur,Bhudihaldon,8.18,3325,470,142
+2019-20,152,Bijapur,Deur tanda,8.08,942,350,78
+2019-20,153,Bijapur,Devanagao,8.19,3020,670,318
+2019-20,154,Bijapur,Sindgi 1,7.78,2218,600,214
+2019-20,155,Bijapur,Vibhutihalli,8.25,4010,500,480
+2019-20,156,Bijapur,Yankanchi,8.71,3620,750,362
+2019-20,157,Bijapur,Hullur,7.80,732,240,48
+2019-20,158,Bijapur,Nagadhana,8.19,2270,620,126
+2019-20,159,Bijapur,Rampura,7.81,1112,550,54
+2019-20,160,Chamarajanagar,Begur,9.75,614,155,13
+2019-20,161,Chamarajanagar,Honnegowdanahalli,7.71,723,200,39
+2019-20,162,Chamarajanagar,Kekan Halla,8.58,787,195,46
+2019-20,163,Chamarajanagar,Kurubaradoddi,8.21,520,145,43
+2019-20,164,Chamarajanagar,Mahadeswarabetta,9.61,509,115,20
+2019-20,165,Chamarajanagar,Uttaballi,9.72,1558,230,137
+2019-20,166,CHIKBALLAPURA,Gudibandeii,8.34,416,85,68
+2019-20,167,CHIKBALLAPURA,Namagondlu,8.72,1501,450,99
+2019-20,168,CHIKBALLAPURA,Pura,8.54,1363,275,150
+2019-20,169,CHIKBALLAPURA,Hampasandra,8.83,1673,225,112
+2019-20,170,Chikkamagalur,Aldur,7.64,450,163,32
+2019-20,171,Chikkamagalur,Arenuru,7.24,335,128,12
+2019-20,172,Chikkamagalur,Bannur_CKM,7.98,325,128,19
+2019-20,173,Chikkamagalur,Chikkamagalur Town,7.35,550,222,35
+2019-20,174,Chikkamagalur,Handi,7.64,190,69,14
+2019-20,175,Chikkamagalur,Hukkunda,7.79,785,281,58
+2019-20,176,Chikkamagalur,Hunsehalli,8.65,278,57,4
+2019-20,177,Chikkamagalur,Kadubugere,8.55,958,293,98
+2019-20,178,Chikkamagalur,Kanati,7.58,255,87,19
+2019-20,179,Chikkamagalur,Kooduvalli,7.25,870,329,65
+2019-20,180,Chikkamagalur,Magadi Kaimara,7.56,273,120,6
+2019-20,181,Chikkamagalur,Mugthihalli,7.42,760,234,75
+2019-20,182,Chikkamagalur,Muthinakoppa,7.95,350,128,23
+2019-20,183,Chikkamagalur,Thali Halla,7.65,220,93,9
+2019-20,184,Chikkamagalur,Vasthare,7.1,260,116,12
+2019-20,185,Chikkamagalur,Hirenallur,8.16,180,81,17
+2019-20,186,Chikkamagalur,Machcheri,8.25,1560,281,118
+2019-20,187,Chikkamagalur,Hariharapura,7.86,155,57,12
+2019-20,188,Chikkamagalur,Jayapura,7.3,225,69,22
+2019-20,189,Chikkamagalur,Menase(Bharatinagar),8.7,3820,388,65
+2019-20,190,Chikkamagalur,Samse,7.62,215,63,7
+2019-20,191,Chikkamagalur,Bankal,7.36,390,163,32
+2019-20,192,Chikkamagalur,Halemudigere,7.65,460,175,45
+2019-20,193,Chikkamagalur,Hire Bile,7.25,170,69,12
+2019-20,194,Chikkamagalur,Horatti,7.21,180,69,8
+2019-20,195,Chikkamagalur,Hornad,7.31,165,69,12
+2019-20,196,Chikkamagalur,Jannapura,7.81,435,140,35
+2019-20,197,Chikkamagalur,Thodlu Karegadde,7.14,145,57,9
+2019-20,198,Chikkamagalur,Alehalli,9.54,370,81,18
+2019-20,199,Chikkamagalur,Balehonnur,7.9,170,69,16
+2019-20,200,Chikkamagalur,Mahalgodu,8.56,410,140,12
+2019-20,201,Chikkamagalur,Seegodu,8.92,450,128,18
+2019-20,202,Chikkamagalur,Shanakarapura,8.14,380,128,19
+2019-20,203,Chikkamagalur,Begaru,7.15,110,45,10
+2019-20,204,Chikkamagalur,Holekoppa,6.98,125,57,12
+2019-20,205,Chikkamagalur,Rangenahalli,7.58,1313,506,174
+2019-20,206,Chitradurga,Bommenanahalli,8.07,1330,270,68
+2019-20,207,Chitradurga,Chitradurga1,7.61,980,210,46
+2019-20,208,Chitradurga,Hampanur,7.95,1540,405,95
+2019-20,209,Chitradurga,Siddavvanadurga,8.42,2830,210,173
+2019-20,210,Chitradurga,Arehalli,8.26,3580,480,364
+2019-20,211,Chitradurga,Dogganal,8.36,1633,330,92
+2019-20,212,Chitradurga,Dummi,8.33,3480,440,290
+2019-20,213,Chitradurga,Hanumali,8.09,2330,555,132
+2019-20,214,Chitradurga,Ramgiri,10.41,3400,150,183
+2019-20,215,Dakshin Kannada,Bantwal1,7.84,280,160,32
+2019-20,216,Dakshin Kannada,Bollangadi,7.72,320,110,36
+2019-20,217,Dakshin Kannada,Kabaka,9.88,190,40,29
+2019-20,218,Dakshin Kannada,Kaval Maduru,7.75,230,90,32
+2019-20,219,Dakshin Kannada,Kelagina Ogga,7.65,250,50,24
+2019-20,220,Dakshin Kannada,Kudupadaru,7.22,200,20,42
+2019-20,221,Dakshin Kannada,Mani,8.18,430,170,31
+2019-20,222,Dakshin Kannada,Mittur,8.18,290,100,45
+2019-20,223,Dakshin Kannada,Nayanaadu,7.16,170,40,33
+2019-20,224,Dakshin Kannada,Ukkuda,7.79,270,90,27
+2019-20,225,Dakshin Kannada,Veerkambha,7.89,280,160,33
+2019-20,226,Dakshin Kannada,Vittala,7.46,210,100,26
+2019-20,227,Dakshin Kannada,Adantadka,8.04,190,50,24
+2019-20,228,Dakshin Kannada,Alandangadi,7.47,160,50,28
+2019-20,229,Dakshin Kannada,Badanaje Macharu,7.34,190,50,37
+2019-20,230,Dakshin Kannada,Ballalu,7.40,210,50,30
+2019-20,231,Dakshin Kannada,Belthangadi1,7.70,240,80,32
+2019-20,232,Dakshin Kannada,Dharmasthala A,8.29,280,120,30
+2019-20,233,Dakshin Kannada,Kokkada,8.31,250,80,29
+2019-20,234,Dakshin Kannada,Kukeadi,7.28,160,30,27
+2019-20,235,Dakshin Kannada,Nidigal,7.53,170,30,31
+2019-20,236,Dakshin Kannada,Nidle,8.03,320,120,28
+2019-20,237,Dakshin Kannada,Padangadi,7.17,140,30,31
+2019-20,238,Dakshin Kannada,Surya,8.24,320,100,33
+2019-20,239,Dakshin Kannada,Ujire,8.06,330,100,24
+2019-20,240,Dakshin Kannada,Venur,8.13,330,140,32
+2019-20,241,Dakshin Kannada,Adyar,7.02,130,30,28
+2019-20,242,Dakshin Kannada,Bajpe,7.43,270,70,25
+2019-20,243,Dakshin Kannada,Bala,3.81,470,50,40
+2019-20,244,Dakshin Kannada,Bore Gudde,8.22,260,110,27
+2019-20,245,Dakshin Kannada,Elathur,7.74,210,60,28
+2019-20,246,Dakshin Kannada,Haleangady,7.63,280,70,41
+2019-20,247,Dakshin Kannada,Kateel,7.50,690,110,41
+2019-20,248,Dakshin Kannada,Kenchanekere,7.48,170,50,35
+2019-20,249,Dakshin Kannada,Kenjaru,6.98,210,60,20
+2019-20,250,Dakshin Kannada,Kesargadde,7.68,250,110,38
+2019-20,251,Dakshin Kannada,Kinni Kambala,7.09,120,40,28
+2019-20,252,Dakshin Kannada,Kinnigoli,7.42,680,100,43
+2019-20,253,Dakshin Kannada,Kotekar Dw,7.62,330,100,33
+2019-20,254,Dakshin Kannada,Mangalore Attawara,7.31,150,30,26
+2019-20,255,Dakshin Kannada,Mangalore Bandaru,7.09,240,40,25
+2019-20,256,Dakshin Kannada,Mangalore Jappu,7.49,230,50,29
+2019-20,257,Dakshin Kannada,Mangalore Kankanadi,7.29,150,30,29
+2019-20,258,Dakshin Kannada,Mukka,8.07,1140,150,58
+2019-20,259,Dakshin Kannada,Mulki,7.45,190,50,28
+2019-20,260,Dakshin Kannada,Padil,7.67,180,40,33
+2019-20,261,Dakshin Kannada,Pakshikere,7.11,130,30,24
+2019-20,262,Dakshin Kannada,Panambur Beach,7.92,1220,280,138
+2019-20,263,Dakshin Kannada,Perar,7.85,230,60,32
+2019-20,264,Dakshin Kannada,Permude,7.89,610,80,47
+2019-20,265,Dakshin Kannada,Shirtadi,6.95,130,40,31
+2019-20,266,Dakshin Kannada,Surathkal,7.39,300,60,28
+2019-20,267,Dakshin Kannada,Talapady,7.58,220,50,33
+2019-20,268,Dakshin Kannada,Ullal Beach,7.56,6400,1460,980
+2019-20,269,Dakshin Kannada,Ullal-A,7.56,280,70,40
+2019-20,270,Dakshin Kannada,Addhole,7.28,180,60,30
+2019-20,271,Dakshin Kannada,Athoor Koyla,7.81,290,120,27
+2019-20,272,Dakshin Kannada,Balya,7.89,250,100,26
+2019-20,273,Dakshin Kannada,Bantra(Mardala),9.40,170,60,31
+2019-20,274,Dakshin Kannada,Bilinele,7.88,220,60,29
+2019-20,275,Dakshin Kannada,Kalleri,8.13,300,120,28
+2019-20,276,Dakshin Kannada,Kanayana,6.82,130,70,27
+2019-20,277,Dakshin Kannada,Kavu,7.48,200,60,33
+2019-20,278,Dakshin Kannada,KEMAR(Hirebandadi),7.90,270,140,33
+2019-20,279,Dakshin Kannada,Kudtha Muger,7.57,130,20,30
+2019-20,280,Dakshin Kannada,Madavu,7.79,280,100,28
+2019-20,281,Dakshin Kannada,Mannikara,7.81,170,30,32
+2019-20,282,Dakshin Kannada,Nelliadka,7.62,140,10,37
+2019-20,283,Dakshin Kannada,Nellyadi,8.31,300,100,32
+2019-20,284,Dakshin Kannada,Shiradi A,7.13,130,30,34
+2019-20,285,Dakshin Kannada,Sunkadakatte Ithoor,8.03,330,100,34
+2019-20,286,Dakshin Kannada,Thingaldi,7.37,140,50,38
+2019-20,287,Dakshin Kannada,Ajjavra,8.00,310,120,33
+2019-20,288,Dakshin Kannada,Allety Mevinadka,7.20,160,70,30
+2019-20,289,Dakshin Kannada,Aranthodu,6.98,120,50,18
+2019-20,290,Dakshin Kannada,Balpa,8.03,250,80,34
+2019-20,291,Dakshin Kannada,Bellare,7.94,350,80,49
+2019-20,292,Dakshin Kannada,Chowdichar-A,7.64,210,90,28
+2019-20,293,Dakshin Kannada,Goonadka,7.74,200,70,27
+2019-20,294,Dakshin Kannada,Kallugundi,7.47,120,50,27
+2019-20,295,Dakshin Kannada,Panja,8.18,370,100,29
+2019-20,296,Dakshin Kannada,Sampaje,7.59,140,30,29
+2019-20,297,Dakshin Kannada,Sonnagiri,6.98,140,30,33
+2019-20,298,Dakshin Kannada,Subramanya1,7.51,160,50,28
+2019-20,299,Dakshin Kannada,Vinobanagar,7.95,160,80,29
+2019-20,300,Dakshin Kannada,Yenekal,7.82,240,130,31
+2019-20,301,Davanagere,Arasinaghatta,8.00,1020,360,79
+2019-20,302,Davanagere,Basavapatna,7.72,1430,480,129
+2019-20,303,Davanagere,Chennagiri,8.56,520,190,60
+2019-20,304,Davanagere,Daginakatte,8.56,1490,270,99
+2019-20,305,Davanagere,Hire Kogalur,8.32,1060,350,13
+2019-20,306,Davanagere,Kanavabelichi,7.99,1110,330,73
+2019-20,307,Davanagere,Mathi,8.36,1030,290,76
+2019-20,308,Davanagere,Santhebennur,7.52,2600,880,164
+2019-20,309,Davanagere,Thyavanige,8.43,510,220,72
+2019-20,310,Davanagere,Attigere,8.44,850,300,16
+2019-20,311,Davanagere,Avaragere,8.31,1690,190,68
+2019-20,312,Davanagere,B.Kalpanahalli,8.36,690,250,32
+2019-20,313,Davanagere,Bada,7.97,2200,530,164
+2019-20,314,Davanagere,Belavanoor,8.46,1110,400,87
+2019-20,315,Davanagere,Chikka togalgere,8.13,1290,450,52
+2019-20,316,Davanagere,Gopanal,8.18,1840,560,86
+2019-20,317,Davanagere,Kabbala,7.85,1470,520,78
+2019-20,318,Davanagere,Kukuvada,7.99,1670,490,112
+2019-20,319,Davanagere,Kuntapalana halli,8.49,1100,320,82
+2019-20,320,Davanagere,Kurki,9.18,870,220,22
+2019-20,321,Davanagere,Lokikere,8.16,2300,610,236
+2019-20,322,Davanagere,Mangammnahalli,8.32,3100,690,240
+2019-20,323,Davanagere,Tanegere,8.37,1620,470,101
+2019-20,324,Davanagere,Tole hunse,8.34,1020,310,44
+2019-20,325,Davanagere,Harakanalu-Dw,8.30,1170,340,71
+2019-20,326,Davanagere,Harpanahalli(Alternative),8.31,1800,470,102
+2019-20,327,Davanagere,Bhanuvalli,8.30,730,290,71
+2019-20,328,Davanagere,Byaladahalli,8.00,3000,740,226
+2019-20,329,Davanagere,Nandi Tavare,8.37,1110,400,78
+2019-20,330,Davanagere,Vasana,8.06,1740,450,120
+2019-20,331,Davanagere,Arakere,7.83,1070,460,89
+2019-20,332,Davanagere,G.Bevinahalli,7.80,2200,610,140
+2019-20,333,Davanagere,Haliyal,8.10,1330,410,98
+2019-20,334,Davanagere,Hindasaghatta,7.99,1170,390,120
+2019-20,335,Davanagere,Kammaraghatta,8.33,1580,380,119
+2019-20,336,Dharwad,Gummagola,8.12,760,240,48
+2019-20,337,Dharwad,Mugad,8.23,1245,315,148
+2019-20,338,Dharwad,Sherewad A,8.17,760,260,28
+2019-20,339,Dharwad,Sulla,7.98,1576,580,97
+2019-20,340,Dharwad,Kundgol,7.83,360,105,12
+2019-20,341,Gadag,Hulkoti,8.16,1850,290,128
+2019-20,342,Gadag,Viruppapur,8.17,920,220,32
+2019-20,343,Gadag,Nargund1,7.84,5340,1800,346
+2019-20,344,Gadag,BElhatti,8.23,2120,435,120
+2019-20,345,Gadag,Shirhatti1,8.23,834,210,98
+2019-20,346,Gulbarga,Chinamgeri,7.86,1587,270,372
+2019-20,347,Gulbarga,Choudepur,7.80,3270,950,688
+2019-20,348,Gulbarga,Ghattarga,7.70,2230,740,528
+2019-20,349,Gulbarga,Battarga,8.13,3240,1250,820
+2019-20,350,Gulbarga,Kamalanagar,8.07,2100,600,448
+2019-20,351,Gulbarga,Karahari,8.00,1121,300,232
+2019-20,352,Gulbarga,Moga Buzurga,8.45,1504,360,296
+2019-20,353,Gulbarga,Nimbala,7.75,1701,440,312
+2019-20,354,Gulbarga,Salgar,7.83,1805,430,90
+2019-20,355,Gulbarga,Ainapur1,8.53,1003,220,170
+2019-20,356,Gulbarga,Chimanchode,8.69,1064,170,268
+2019-20,357,Gulbarga,Chincholi,8.18,1049,240,232
+2019-20,358,Gulbarga,Chitaguppa,8.79,692,60,172
+2019-20,359,Gulbarga,Narnal,8.25,599,270,32
+2019-20,360,Gulbarga,Sasargaon,8.53,1589,250,368
+2019-20,361,Gulbarga,Chitapur A,7.86,978,200,148
+2019-20,362,Gulbarga,Haldihal,7.90,1574,480,248
+2019-20,363,Gulbarga,Ravur,8.42,1376,170,312
+2019-20,364,Gulbarga,Wadi A,8.35,2830,280,488
+2019-20,365,Gulbarga,Jogur,7.82,1915,380,396
+2019-20,366,Gulbarga,Kamalapur,8.56,617,230,114
+2019-20,367,Gulbarga,Kawalga1,8.03,1594,250,368
+2019-20,368,Gulbarga,Pathan,8.02,1096,210,308
+2019-20,369,Gulbarga,Uplai,8.07,1546,530,122
+2019-20,370,Gulbarga,Jeratgi,8.40,2010,150,488
+2019-20,371,Gulbarga,Revannur,8.19,2200,390,396
+2019-20,372,Gulbarga,Sona,7.91,2060,590,432
+2019-20,373,Gulbarga,Huda,8.02,1131,200,90
+2019-20,374,Gulbarga,Madarki,7.51,1032,300,188
+2019-20,375,Hassan,Alur1,9.47,727,330,97
+2019-20,376,Hassan,Harihalli,8.7,131,100,40
+2019-20,377,Hassan,Hosapalya,8.58,830,380,79
+2019-20,378,Hassan,Kenchammana Hoskote,7.47,261,220,16
+2019-20,379,Hassan,Bidurmalai Koppalu,8.9,721,370,71
+2019-20,380,Hassan,Budanuru,8.09,1591,930,77
+2019-20,381,Hassan,Hulikal,10.24,848,220,84
+2019-20,382,Hassan,Keralapura,9.36,869,360,48
+2019-20,383,Hassan,Koneguru (Kaniyara),10.1,387,110,46
+2019-20,384,Hassan,Sheradanahally,8.21,664,560,54
+2019-20,385,Hassan,Vaddarahalli,10.57,956,210,132
+2019-20,386,Hassan,Arasikere,8.35,876,510,78
+2019-20,387,Hassan,Agadalu,8.71,818,560,62
+2019-20,388,Hassan,Belur1,8.93,558,390,20
+2019-20,389,Hassan,Biccodu A,8.29,878,340,120
+2019-20,390,Hassan,Hagare,8.72,1113,520,102
+2019-20,391,Hassan,Baaguru,10.2,1252,270,117
+2019-20,392,Hassan,Ballupet,7.76,599,180,48
+2019-20,393,Hassan,K.Mallenahalli,8.3,1226,620,161
+2019-20,394,Hassan,Navile,8.45,443,300,45
+2019-20,395,Hassan,Nuggehalli,10.28,1254,370,70
+2019-20,396,Hassan,Shravan belgola,10.12,894,220,38
+2019-20,397,Hassan,Srinivasapura,9.2,882,670,45
+2019-20,398,Hassan,Hennali,8.67,194,110,35
+2019-20,399,Hassan,Kallenahalli,9.53,789,290,77
+2019-20,400,Hassan,Kuppalli,7.84,956,530,80
+2019-20,401,Hassan,Naymanahalli,9.42,1238,580,91
+2019-20,402,Hassan,Parsanahalli,9.88,815,220,54
+2019-20,403,Hassan,Rameshwaranagar,8.15,911,410,71
+2019-20,404,Hassan,Settihalli,10.16,1354,230,110
+2019-20,405,Hassan,Elleshpura,9.75,956,300,60
+2019-20,406,Hassan,Hirenahalli Koppalu,8.45,2050,1040,174
+2019-20,407,Hassan,Holenarsipur,9.42,322,220,22
+2019-20,408,Hassan,Kuppe,8.1,1135,880,81
+2019-20,409,Hassan,Anemall,8.2,346,190,38
+2019-20,410,Hassan,Balasinda,9.4,771,490,52
+2019-20,411,Hassan,Harlakudi,8.21,243,170,29
+2019-20,412,Hassan,Hullahally,7.73,274,110,26
+2019-20,413,Hassan,Kelagadale,7.8,268,120,44
+2019-20,414,Hassan,Kunigal,7.81,251,160,57
+2019-20,415,Hassan,Sakaleshpura,7.48,792,400,31
+2019-20,416,Hassan,Sukvarsanthe,8.37,408,180,60
+2019-20,417,Haveri,Hanumakoppa,8.12,1020,430,91
+2019-20,418,Haveri,Hirekerur (A),8.18,940,295,67
+2019-20,419,Haveri,Satenahalli,7.98,1550,595,120
+2019-20,420,Haveri,Mallanayakanahalli,8.15,1650,370,206
+2019-20,421,Haveri,Ranibennur A,8.24,980,380,134
+2019-20,422,Haveri,Kuppelur,8.23,820,290,86
+2019-20,423,Haveri,Tumminkatti,7.76,870,355,77
+2019-20,424,Kodagu,Ayyangeri,8.50,370,215,130
+2019-20,425,Kodagu,Ballamavathu,9.70,420,230,108
+2019-20,426,Kodagu,Chattahalli,8.20,1260,815,526
+2019-20,427,Kodagu,Cheerambane,7.70,360,185,157
+2019-20,428,Kodagu,Cheyyandane,7.90,370,270,157
+2019-20,429,Kodagu,Devarakolli,8.20,270,150,61
+2019-20,430,Kodagu,Heravanadu,8.24,250,135,40
+2019-20,431,Kodagu,Kakkabe,8.10,430,225,144
+2019-20,432,Kodagu,Khegodu,7.80,380,180,78
+2019-20,433,Kodagu,Madikeri A,8.00,460,215,74
+2019-20,434,Kodagu,Napoklu(alternative),7.80,410,120,51
+2019-20,435,Kodagu,Neerkolli,8.10,240,140,63
+2019-20,436,Kodagu,Nelaje,9.30,390,235,138
+2019-20,437,Kodagu,Suntikoppa,8.20,380,215,19
+2019-20,438,Kodagu,Abhayath mangala,9.20,415,235,160
+2019-20,439,Kodagu,Basavanahalli A,8.20,870,355,210
+2019-20,440,Kodagu,Basavanare,8.00,290,130,65
+2019-20,441,Kodagu,Beluru,8.00,310,155,75
+2019-20,442,Kodagu,Gopalapura,7.80,490,340,172
+2019-20,443,Kodagu,Hoodur,8.10,260,145,66
+2019-20,444,Kodagu,Hosapatna,8.26,490,265,67
+2019-20,445,Kodagu,Huduguru,7.70,280,195,44
+2019-20,446,Kodagu,Igoor,8.40,420,285,103
+2019-20,447,Kodagu,Kodlipet,8.00,310,200,71
+2019-20,448,Kodagu,Kushalanagara,8.10,560,250,15
+2019-20,449,Kodagu,Shanivarasante,8.10,520,280,86
+2019-20,450,Kodagu,Somvarpet1,7.80,410,160,64
+2019-20,451,Kodagu,Ammatti,7.20,900,255,127
+2019-20,452,Kodagu,Bittangala,8.20,320,280,47
+2019-20,453,Kodagu,Devapura,8.20,610,260,44
+2019-20,454,Kodagu,Gonikoppal,9.60,570,275,76
+2019-20,455,Kodagu,Haathuru,8.23,425,225,62
+2019-20,456,Kodagu,Hosuru Betekeri,7.60,330,155,13
+2019-20,457,Kodagu,Kaarekaadu,8.10,480,145,76
+2019-20,458,Kodagu,Kadanga,8.00,390,195,50
+2019-20,459,Kodagu,Kadanur,8.23,330,235,57
+2019-20,460,Kodagu,Kaimane,8.23,540,240,87
+2019-20,461,Kodagu,T.settigere,8.50,510,240,81
+2019-20,462,Kodagu,Titimathi,8.13,610,320,79
+2019-20,463,Kodagu,Virajendrapet,7.70,610,190,43
+2019-20,464,Kodagu,Marandodu,7.90,380,220,62
+2019-20,465,Kolar,Budikote,8.5,1285,285,60
+2019-20,466,Kolar,Budikunte,8.3,1053,215,55
+2019-20,467,Kolar,Chintamani A,9.41,2080,345,135
+2019-20,468,Kolar,Gajahalli,9.08,1661,275,143
+2019-20,469,Kolar,Upparpet,8.46,602,165,22
+2019-20,470,Kolar,Arabi Kottanuru,8.09,269,75,20
+2019-20,471,Kolar,Avani,8.39,373,115,16
+2019-20,472,Kolar,Kurugal A,8.55,1476,295,98
+2019-20,473,Kolar,Vadagere,9.27,2430,375,152
+2019-20,474,Kolar,Angondanahalli,8.45,1211,150,117
+2019-20,475,Kolar,Bairakur,8.66,1925,390,202
+2019-20,476,Kolar,Devarayasamudra,8.91,1497,235,108
+2019-20,477,Kolar,Gudpalli,8.26,1244,330,157
+2019-20,478,Kolar,Keilolli,8.71,829,110,110
+2019-20,479,Kolar,Kurudmale,8.95,2440,395,176
+2019-20,480,Kolar,Mallasandra,9.29,435,130,10
+2019-20,481,Kolar,Mulbagal Dw,11.00,1414,230,163
+2019-20,482,Kolar,Sangasandra,8.57,1712,360,192
+2019-20,483,Koppal,Herur,8.17,3645,510,596
+2019-20,484,Koppal,Kanakgiri,8.17,1018,190,10
+2019-20,485,Koppal,Karatgi,8.28,1480,290,71
+2019-20,486,Koppal,Siddapur1,7.19,1123,265,89
+2019-20,487,Koppal,Igalkere,7.78,1780,275,99
+2019-20,488,Koppal,Koppal1,8.12,1236,230,82
+2019-20,489,Koppal,K. Gonal,7.36,860,205,77
+2019-20,490,Koppal,K. Hosur,7.29,1196,235,66
+2019-20,491,Koppal,Itagi,8.18,5318,360,443
+2019-20,492,Koppal,Kuknoor,7.87,740,290,2
+2019-20,493,Koppal,Sanganhal Dw,7.65,7250,1890,1140
+2019-20,494,Koppal,Talakal,7.46,5472,920,654
+2019-20,495,Koppal,Bandi,8.23,1382,140,60
+2019-20,496,Mandya,Baligatta,10.71,901,95,59
+2019-20,497,Mandya,Basavanapura,8.26,1549,210,115
+2019-20,498,Mandya,Bharati Nagar,8.26,1852,310,146
+2019-20,499,Mandya,Koppa1,8.53,1265,275,117
+2019-20,500,Mandya,Maddur2,8.22,1202,95,106
+2019-20,501,Mandya,Shivapura,8.15,1211,225,104
+2019-20,502,Mandya,Anchedoddi,8.02,1591,250,148
+2019-20,503,Mandya,Hadli,7.98,2640,320,128
+2019-20,504,Mandya,Hunnada Doddi,7.96,1522,220,89
+2019-20,505,Mandya,Shivanasamudra,8.25,734,170,68
+2019-20,506,Mandya,G.Kundipatna,9.18,748,145,86
+2019-20,507,Mandya,Kallahallimandya,8.87,1269,270,81
+2019-20,508,Mandya,Yaliyur,8.11,878,100,55
+2019-20,509,Mandya,Bindiganavale,9.99,511,125,64
+2019-20,510,Mandya,Nagamangala2,7.84,542,85,63
+2019-20,511,Mandya,Nelligere,7.78,503,150,43
+2019-20,512,Mandya,Tirumala Sagara Chatra,8.15,1084,230,128
+2019-20,513,Mandya,Bydarahalli,8.29,1347,230,154
+2019-20,514,Mandya,Devegowdana Koppalu,7.93,1120,215,100
+2019-20,515,Mandya,Haralahalli-A,10.01,851,90,114
+2019-20,516,Mandya,Kyatanahalli,8.24,439,135,44
+2019-20,517,Mandya,Melukote-1,8.01,1359,445,121
+2019-20,518,Mandya,Arakere1,9.54,890,110,87
+2019-20,519,Mandya,Chikapalya,9.14,936,170,75
+2019-20,520,Mandya,Mahadevapura1,9.14,1034,215,154
+2019-20,521,Mandya,Mandya koppalu,10.70,825,80,87
+2019-20,522,Mandya,Naguvanahalli,9.98,310,85,23
+2019-20,523,Mandya,Sreenivasa Agrahara,9.51,1031,140,83
+2019-20,524,Mandya,Srirangapatna,10.83,891,45,58
+2019-20,525,Mandya,Tadagavadi,8.23,2014,225,130
+2019-20,526,Mysore,Hampapur,7.73,1385,220,66
+2019-20,527,Mysore,Hanagodu,8.69,1250,220,56
+2019-20,528,Mysore,Mulluru,9.21,746,150,25
+2019-20,529,Mysore,Saragur,8.60,966,170,30
+2019-20,530,Mysore,Gowdagere,8.27,1058,200,54
+2019-20,531,Mysore,Hunsur A,8.63,1032,180,22
+2019-20,532,Mysore,Krishnarajanagara1,7.86,915,180,23
+2019-20,533,Mysore,Rathnapuri,7.70,1486,230,62
+2019-20,534,Mysore,Badakanakoppalu,8.47,2320,300,138
+2019-20,535,Mysore,Mayagowdanahalli,7.74,1522,200,55
+2019-20,536,Mysore,Bevinahalli,8.40,1091,160,22
+2019-20,537,Mysore,Deveerammanahalli,8.19,981,160,28
+2019-20,538,Mysore,Kethupura,8.19,1056,180,37
+2019-20,539,Mysore,Siddalingapura,7.94,670,130,20
+2019-20,540,Mysore,Beeredevanapura,8.62,1068,200,46
+2019-20,541,Mysore,Chikkayyanachathra,8.17,416,100,10
+2019-20,542,Mysore,Ibjala,8.16,1679,230,55
+2019-20,543,Mysore,Kahalli,8.61,1429,230,61
+2019-20,544,Mysore,Kannenuru,8.19,393,110,14
+2019-20,545,Mysore,Motha,8.33,767,140,22
+2019-20,546,Mysore,Bylakuppe,8.30,684,90,9
+2019-20,547,Mysore,Depuru,8.32,1651,230,62
+2019-20,548,Mysore,Kittur,8.08,870,160,20
+2019-20,549,Mysore,Konasuru,8.60,1324,190,70
+2019-20,550,Mysore,Punnadahalli koppalu,8.12,1390,200,63
+2019-20,551,Mysore,Alaguda,8.60,1319,210,39
+2019-20,552,Mysore,Somanathapura,8.39,1623,170,37
+2019-20,553,Raichur,Chikkahonakuni,8.52,1140,200,148
+2019-20,554,Raichur,Galaga,8.42,1206,430,136
+2019-20,555,Raichur,Hemanur,8.52,1299,310,140
+2019-20,556,Raichur,Jalahalli A,8.42,1733,310,152
+2019-20,557,Raichur,Kakargal,8.75,1267,250,112
+2019-20,558,Raichur,Mustoor,8.46,1655,280,196
+2019-20,559,Raichur,Ankusha Doddy,8.33,3030,960,310
+2019-20,560,Raichur,Bagalwad,8.39,2770,420,316
+2019-20,561,Raichur,Bomanhal,8.21,2220,440,284
+2019-20,562,Raichur,Chaatra,7.88,1473,420,174
+2019-20,563,Raichur,Chikksarur,8.15,2050,670,568
+2019-20,564,Raichur,GOUDUR,8.25,1893,420,208
+2019-20,565,Raichur,Lingasugur A,8.86,1194,270,144
+2019-20,566,Raichur,Maski A,8.22,1615,360,208
+2019-20,567,Raichur,Chincherki,8.17,883,330,88
+2019-20,568,Raichur,Janekal,8.03,5550,1510,890
+2019-20,569,Raichur,Kapgal,8.70,687,150,84
+2019-20,570,Raichur,Kurdi A,7.80,2320,700,180
+2019-20,571,Raichur,Watgal,8.22,4320,840,850
+2019-20,572,Raichur,Shaktinagar,8.11,2010,620,564
+2019-20,573,Raichur,Yeragara,8.25,955,310,92
+2019-20,574,Raichur,Chikbergi,7.66,1529,440,136
+2019-20,575,Raichur,Hanchihal,8.03,6720,1280,1600
+2019-20,576,Raichur,Jawalgeri A,9.05,1150,200,264
+2019-20,577,Raichur,Kalamangi,8.48,3070,390,910
+2019-20,578,Raichur,Sindhnur,7.79,1493,380,280
+2019-20,579,RAMANAGARA,Malagalu,8.20,1425,335,95
+2019-20,580,RAMANAGARA,Nunnuru,7.85,1597,340,152
+2019-20,581,RAMANAGARA,Ganaldoddi,7.70,1578,360,125
+2019-20,582,RAMANAGARA,Harohalli A,7.58,1175,390,142
+2019-20,583,RAMANAGARA,Hegganur,7.98,1263,260,120
+2019-20,584,RAMANAGARA,Naikanahalli,9.25,760,65,42
+2019-20,585,RAMANAGARA,Banavadi,8.69,452,55,12
+2019-20,586,RAMANAGARA,Magadi2,8.10,970,280,108
+2019-20,587,RAMANAGARA,Talacha Kuppe,8.18,790,190,32
+2019-20,588,RAMANAGARA,Jalamangala A,8.16,965,210,65
+2019-20,589,RAMANAGARA,S.B.Doddi,8.36,865,175,136
+2019-20,590,Shimoga,Arabilachi,8.39,1469,210,168
+2019-20,591,Shimoga,Arahatolalu,8.07,821,190,72
+2019-20,592,Shimoga,Bhadravati1,10.36,619,55,81
+2019-20,593,Shimoga,Hiriyur,8.36,1079,235,162
+2019-20,594,Shimoga,Holehonnur,8.85,2260,310,76
+2019-20,595,Shimoga,Kempegowdanagara,8.34,992,205,76
+2019-20,596,Shimoga,Kudligere,8.36,1063,255,74
+2019-20,597,Shimoga,Melinahanasavadi,9.48,1021,70,68
+2019-20,598,Shimoga,Virapur,8.36,1119,185,78
+2019-20,599,Shimoga,Battemallappa,9.43,304,35,71
+2019-20,600,Shimoga,Bilehalli,7.52,241,35,30
+2019-20,601,Shimoga,Brahmeeshwara,8.18,267,75,27
+2019-20,602,Shimoga,Gartikere,7.54,378,70,25
+2019-20,603,Shimoga,Heddaripura,8.42,291,75,45
+2019-20,604,Shimoga,Hosanagara1,8.92,376,90,67
+2019-20,605,Shimoga,Humacha,8.04,405,95,55
+2019-20,606,Shimoga,Kaijegebulu,7.76,256,40,41
+2019-20,607,Shimoga,Riponpet,8.00,211,20,44
+2019-20,608,Shimoga,Balasagodu,8.06,348,70,70
+2019-20,609,Shimoga,Bheemankone,9.22,313,35,82
+2019-20,610,Shimoga,Hosur,8.38,300,30,53
+2019-20,611,Shimoga,Sagar,9.50,241,45,20
+2019-20,612,Shimoga,Ullur(thyagarthi cross),8.15,269,25,60
+2019-20,613,Shimoga,Shikarpur1,9.24,820,85,54
+2019-20,614,Shimoga,Gajanur,8.36,666,115,88
+2019-20,615,Shimoga,Pillangere,8.59,1020,180,152
+2019-20,616,Shimoga,Purale,8.38,502,100,44
+2019-20,617,Shimoga,Shimoga,9.70,416,45,61
+2019-20,618,Shimoga,Sugur,8.59,511,80,84
+2019-20,619,Shimoga,Tevarachatnahalli,8.38,740,145,92
+2019-20,620,Shimoga,Umblibailu,8.33,943,210,176
+2019-20,621,Shimoga,Ankaravalli,9.60,427,45,86
+2019-20,622,Shimoga,Chandraguthi,9.43,276,40,42
+2019-20,623,Shimoga,Madsur Lingadalli,9.29,1568,195,312
+2019-20,624,Shimoga,Agumbe,8.40,235,30,60
+2019-20,625,Shimoga,Araga,7.51,254,35,52
+2019-20,626,Shimoga,Bagavalli,8.06,390,65,75
+2019-20,627,Shimoga,Devangi,9.07,235,20,50
+2019-20,628,Shimoga,Gabadi,8.07,265,30,77
+2019-20,629,Shimoga,Ganapathikatte(surani),7.62,164,30,29
+2019-20,630,Shimoga,Guddekeri,8.20,197,30,49
+2019-20,631,Shimoga,Guddekoppa,7.60,246,25,55
+2019-20,632,Shimoga,Hosahalli,7.93,446,115,80
+2019-20,633,Shimoga,Hulkod,8.97,182,40,27
+2019-20,634,Shimoga,Kalmane,9.21,249,35,63
+2019-20,635,Shimoga,Kavurehakkalu,8.23,135,25,22
+2019-20,636,Shimoga,Kodlu,8.47,176,30,29
+2019-20,637,Shimoga,Kodur1,8.09,245,25,34
+2019-20,638,Shimoga,Konandur Dw,7.78,354,85,75
+2019-20,639,Shimoga,Kudumallige,7.64,281,35,50
+2019-20,640,Shimoga,Malur (shimoga),8.27,154,30,34
+2019-20,641,Shimoga,Mandagadde,8.04,209,55,28
+2019-20,642,Shimoga,Megaravalli,8.19,238,20,60
+2019-20,643,Shimoga,Mytheri,8.22,192,50,38
+2019-20,644,Shimoga,Naluru,8.29,133,20,22
+2019-20,645,Shimoga,Nandikatte,8.29,286,35,58
+2019-20,646,Shimoga,Nidagalale,7.95,320,70,66
+2019-20,647,Shimoga,Taluve,9.26,210,30,29
+2019-20,648,Shimoga,Tirthahalli,7.74,103,30,33
+2019-20,649,Shimoga,Tirthamatthur,8.28,199,45,31
+2019-20,650,Shimoga,Tudki,8.25,284,35,48
+2019-20,651,Tumkur,Chattasandra,8.98,660,200,54
+2019-20,652,Tumkur,Huliyar,8.44,1130,455,205
+2019-20,653,Tumkur,Mysorappan palya,9.11,1160,235,58
+2019-20,654,Tumkur,Gubbi,8.50,1910,335,68
+2019-20,655,Tumkur,Singanahalli,8.19,1720,290,100
+2019-20,656,Tumkur,Gatlagollahalli,8.37,1480,245,31
+2019-20,657,Tumkur,Koratagere-A,8.70,460,125,41
+2019-20,658,Tumkur,Neelagondanahalli,10.03,790,165,205
+2019-20,659,Tumkur,Badavanahalli(A),8.38,1850,350,98
+2019-20,660,Tumkur,Madhugiri,8.68,330,130,13
+2019-20,661,Tumkur,Midigeshi,8.60,430,180,33
+2019-20,662,Tumkur,Karekyathanahalli,8.40,1190,335,94
+2019-20,663,Tumkur,Nonavinakere,8.57,1740,175,56
+2019-20,664,Tumkur,Siddagangamatha,8.66,1130,285,119
+2019-20,665,Tumkur,Tumkur,8.77,1160,410,56
+2019-20,666,Tumkur,Mayasandra,9.07,4300,125,193
+2019-20,667,Tumkur,Turuvekere,8.41,1200,325,64
+2019-20,668,Tumkur,Nagenahalli,8.60,770,225,15
+2019-20,669,Udupi,Jodu Katte Guddeanngadi,7.83,190,25,14
+2019-20,670,Udupi,Ajekar,7.22,150,20,12
+2019-20,671,Udupi,Bailur,8.17,440,45,50
+2019-20,672,Udupi,Bajegoli,9.12,150,20,15
+2019-20,673,Udupi,Belvai,7.41,110,5,11
+2019-20,674,Udupi,Hebri,7.56,170,10,12
+2019-20,675,Udupi,Hosmar,9.52,130,15,11
+2019-20,676,Udupi,Kukundur,7.02,180,10,11
+2019-20,677,Udupi,Maathbettu-Maniyala,8.09,170,10,13
+2019-20,678,Udupi,Miyar,7.39,130,10,6
+2019-20,679,Udupi,Mudubidri A,7.50,120,10,12
+2019-20,680,Udupi,Mundargi,9.58,220,30,17
+2019-20,681,Udupi,Nitte,6.51,170,15,10
+2019-20,682,Udupi,Samplge,7.06,120,10,9
+2019-20,683,Udupi,Someswar,8.95,160,30,12
+2019-20,684,Udupi,Thodaaru,8.33,280,55,21
+2019-20,685,Udupi,Yennehole,7.36,130,10,13
+2019-20,686,Udupi,Ampaaru,7.21,180,15,32
+2019-20,687,Udupi,Ankadakatte,7.46,170,20,36
+2019-20,688,Udupi,Arasa Katte,7.37,150,15,26
+2019-20,689,Udupi,Ardi,7.41,250,20,36
+2019-20,690,Udupi,Areshirur,7.22,130,15,25
+2019-20,691,Udupi,Asodu-Kalavara,7.91,260,25,32
+2019-20,692,Udupi,Baindur 1,8.34,5300,625,180
+2019-20,693,Udupi,Golihole,7.37,130,10,8
+2019-20,694,Udupi,Gopadi,7.19,160,10,14
+2019-20,695,Udupi,Halbadi Jn,7.11,260,20,11
+2019-20,696,Udupi,Halkal,7.30,120,15,12
+2019-20,697,Udupi,Hangarakatte,8.11,460,50,20
+2019-20,698,Udupi,Hunsemakki,9.17,170,15,10
+2019-20,699,Udupi,Idooru Kunjadi,7.77,230,35,16
+2019-20,700,Udupi,Kandlur,8.01,320,60,8
+2019-20,701,Udupi,Karebylu,7.54,180,15,12
+2019-20,702,Udupi,Kirimanjeshwar,7.38,210,15,13
+2019-20,703,Udupi,Madamakki,6.85,140,10,12
+2019-20,704,Udupi,Maikome,6.84,160,20,8
+2019-20,705,Udupi,Maravanthe,7.35,130,10,9
+2019-20,706,Udupi,Margoli-Basrur,7.64,200,30,15
+2019-20,707,Udupi,Nandanavana,8.28,300,45,20
+2019-20,708,Udupi,Neralakatte,8.86,160,30,13
+2019-20,709,Udupi,Shankarnarayana,7.04,190,20,17
+2019-20,710,Udupi,Siddapura1,7.26,300,35,14
+2019-20,711,Udupi,Thekkatte,9.62,210,20,15
+2019-20,712,Udupi,Trasi,7.36,190,20,18
+2019-20,713,Udupi,Vandse,7.92,480,25,23
+2019-20,714,Udupi,Vastre,7.31,210,35,20
+2019-20,715,Udupi,Airodi,7.52,340,45,18
+2019-20,716,Udupi,Badamikatte,7.68,140,10,28
+2019-20,717,Udupi,Bantkal,8.06,140,10,10
+2019-20,718,Udupi,Brahmavara,7.61,160,15,10
+2019-20,719,Udupi,Goliangadi,7.42,170,15,9
+2019-20,720,Udupi,Hiriadka,7.68,150,10,16
+2019-20,721,Udupi,Karje,7.58,180,15,11
+2019-20,722,Udupi,Katpadi,7.68,220,35,10
+2019-20,723,Udupi,Kokkarne,7.43,220,25,15
+2019-20,724,Udupi,Kota,7.42,180,20,9
+2019-20,725,Udupi,Kukkehalli,7.18,120,10,8
+2019-20,726,Udupi,Kunjaragiri Cross,6.90,140,10,7
+2019-20,727,Udupi,Kunjibettu,9.61,230,20,10
+2019-20,728,Udupi,Kurkal,9.28,220,30,19
+2019-20,729,Udupi,Malpe,8.09,620,150,22
+2019-20,730,Udupi,Mandarti,7.44,140,10,11
+2019-20,731,Udupi,Mannuru,7.20,210,25,16
+2019-20,732,Udupi,Parkala,6.93,170,15,12
+2019-20,733,Udupi,Sabrikatta,7.13,230,15,22
+2019-20,734,Udupi,Saligrama,7.21,200,25,18
+2019-20,735,Udupi,Santhekatte,7.66,430,45,32
+2019-20,736,Udupi,Sasthana,6.77,160,25,13
+2019-20,737,Udupi,Shiroor,7.42,210,15,24
+2019-20,738,Udupi,Uchila,5.93,420,45,10
+2019-20,739,Udupi,Udupi,7.11,250,30,19
+2019-20,740,Uttara Kannada,Ankola1,7.82,428,140,33
+2019-20,741,Uttara Kannada,Belekeri,7.73,250,65,21
+2019-20,742,Uttara Kannada,Keni,8.53,173,110,10
+2019-20,743,Uttara Kannada,Bhatkal1,8.08,343,80,28
+2019-20,744,Uttara Kannada,Manki1,9.06,476,105,16
+2019-20,745,Uttara Kannada,Murudeswar,8.63,480,110,41
+2019-20,746,Uttara Kannada,Bhagavathi,8.38,826,185,50
+2019-20,747,Uttara Kannada,Dandeli Dw,7.92,646,135,55
+2019-20,748,Uttara Kannada,Kulgi,8.2,1043,290,89
+2019-20,749,Uttara Kannada,Chandavar,8.03,423,45,31
+2019-20,750,Uttara Kannada,Dibbanagal,8.16,356,155,44
+2019-20,751,Uttara Kannada,Gerusoppa Kpc Colony,8.17,601,130,38
+2019-20,752,Uttara Kannada,Haldipur,7.58,240,95,10
+2019-20,753,Uttara Kannada,Hirematha,8.19,363,110,20
+2019-20,754,Uttara Kannada,Idagunji,7.51,246,90,23
+2019-20,755,Uttara Kannada,Kabbinahakkalu,7.75,118,70,12
+2019-20,756,Uttara Kannada,Amdalli,8.13,463,100,22
+2019-20,757,Uttara Kannada,Arge Karwar,7.66,155,75,2
+2019-20,758,Uttara Kannada,Gopishitta,8.34,230,100,3
+2019-20,759,Uttara Kannada,Gotegali,9.36,257,105,13
+2019-20,760,Uttara Kannada,Hapkarni,9.05,401,100,10
+2019-20,761,Uttara Kannada,Honakona,8.37,329,105,8
+2019-20,762,Uttara Kannada,Kadra,8.4,363,75,6
+2019-20,763,Uttara Kannada,Karwar1,8.06,496,125,35
+2019-20,764,Uttara Kannada,Majali,8.03,216,85,14
+2019-20,765,Uttara Kannada,Sadashivgad,7.89,534,130,42
+2019-20,766,Uttara Kannada,Alakod,8.05,343,60,26
+2019-20,767,Uttara Kannada,Antarvalli,8.46,412,50,30
+2019-20,768,Uttara Kannada,Badal,9.41,273,85,2
+2019-20,769,Uttara Kannada,Deevalli,8.24,355,90,40
+2019-20,770,Uttara Kannada,Dhareshwara,7.77,108,70,0
+2019-20,771,Uttara Kannada,Kumta1,7.76,227,120,6
+2019-20,772,Uttara Kannada,Malgi,9.28,451,100,39
+2019-20,773,Uttara Kannada,Vadageri,8.59,488,60,48
+2019-20,774,Uttara Kannada,Bilgi1,9.55,222,60,11
+2019-20,775,Uttara Kannada,Golgod,7.65,293,65,31
+2019-20,776,Uttara Kannada,Hematemane,7.68,100,45,0
+2019-20,777,Uttara Kannada,Hosalli,7.7,234,65,20
+2019-20,778,Uttara Kannada,Kanagod,7.64,233,95,28
+2019-20,779,Uttara Kannada,Kansur1,9.46,544,95,40
+2019-20,780,Uttara Kannada,Mavinagundi,7.65,152,65,18
+2019-20,781,Uttara Kannada,Siddapur2,7.65,553,115,34
+2019-20,782,Uttara Kannada,Sunkatti,7.54,306,85,29
+2019-20,783,Uttara Kannada,Tyagli,9.20,280,40,0
+2019-20,784,Uttara Kannada,Uppadike-haladota cross,8.30,218,55,3
+2019-20,785,Uttara Kannada,Amminalli,9.09,386,85,31
+2019-20,786,Uttara Kannada,Arekoppa,8.37,365,65,25
+2019-20,787,Uttara Kannada,Banavasi,8.36,580,115,35
+2019-20,788,Uttara Kannada,Bandal,8.36,165,55,0
+2019-20,789,Uttara Kannada,Islur,8.82,646,145,42
+2019-20,790,Uttara Kannada,Kolgibis,9.65,229,40,11
+2019-20,791,Uttara Kannada,Kursi,8.97,197,30,1
+2019-20,792,Uttara Kannada,Ragi hosalli,8.86,373,55,23
+2019-20,793,Uttara Kannada,Sirsi1,7.75,381,70,36
+2019-20,794,Uttara Kannada,Unchalli,9.52,370,50,22
+2019-20,795,Uttara Kannada,Vandatte,9.15,484,55,38
+2019-20,796,Uttara Kannada,Yekkambi,7.88,411,100,22
+2019-20,797,Uttara Kannada,Anshi,8.71,269,75,0
+2019-20,798,Uttara Kannada,Joida,8.21,483,95,23
+2019-20,799,Uttara Kannada,Nujje,9.25,278,65,20
+2019-20,800,Uttara Kannada,Kannegeri,9.44,422,100,11
+2019-20,801,Uttara Kannada,Madanur,9.17,660,170,54
+2019-20,802,Uttara Kannada,Yellapur1,8.98,711,175,62
+2019-20,803,Yadgir,Mallabad,8.14,632,215,31
+2019-20,804,Yadgir,Alur2,7.84,1376,305,340
+2019-20,805,Yadgir,Shivpur Tanda,7.99,856,335,32
+2019-20,806,Yadgir,Ukinal,8.43,1858,285,86
+2019-20,807,Yadgir,Googi,8.19,1240,145,82
+2019-20,808,Yadgir,Mudbal,7.82,785,180,65
+2019-20,809,Yadgir,Bolashettihal,7.81,874,195,155
+2019-20,810,Yadgir,Devapur A,7.70,778,260,47
+2019-20,811,Yadgir,Hebbal B,8.02,2360,310,332
+2019-20,812,Yadgir,Hunsihole,7.95,2670,375,300
+2019-20,813,Yadgir,Kakkeri,8.10,1080,310,109
+2019-20,814,Yadgir,Kembhavi1,7.77,512,140,52
+2019-20,815,Yadgir,Malla,8.05,3140,545,1070
+2019-20,816,Yadgir,Shorapur A,7.87,2110,425,226
+2019-20,817,Yadgir,Vajjal,7.58,1557,365,268
+2019-20,818,Yadgir,Gurmitkal1,7.75,1320,300,334
+2022-23,1,Bagalkot,Badami (Alternate Well),8.03,606,124,7
+2022-23,2,Bagalkot,Guledagudda,7.54,2106,617,92
+2022-23,3,Bagalkot,Yedahalli,7.81,1010,208,23
+2022-23,4,Bagalkot,Lakhmapur,7.54,570,212,54
+2022-23,5,Bagalkot,Iihal,7.76,860,273,74
+2022-23,6,Bagalkot,Malapura,7.45,1120,379,180
+2022-23,7,Bagalkot,Belagalli,7.54,1130,354,124
+2022-23,8,Bagalkot,Nagur,8.12,1530,273,200
+2022-23,9,Bagalkot,Rabakivi,7.56,1690,369,310
+2022-23,10,Bagalkot,Kerur A,7.46,1690,379,100
+2022-23,11,Bagalkot,Teggi,6.97,1710,581,215
+2022-23,12,Bagalkot,Banhatti,7.40,1750,550,302
+2022-23,13,Bagalkot,Wadageri,6.92,2100,631,190
+2022-23,14,Bagalkot,Kardi (Alternate Well),7.50,2410,303,457
+2022-23,15,Bagalkot,Amingarh,7.78,2780,576,225
+2022-23,16,Bagalkot,Badagandi,8.31,3100,404,288
+2022-23,17,Bagalkot,Kodihal,7.09,3250,611,406
+2022-23,18,Bagalkot,Kumbarhal,7.48,3350,1212,420
+2022-23,19,Bagalkot,Mudhol,7.32,3680,1212,440
+2022-23,20,Bagalkot,Patadkal,7.30,3830,853,375
+2022-23,21,Bagalkot,Savalgi,7.64,3870,1061,404
+2022-23,22,Bagalkot,Binjawadige,7.72,4290,712,380
+2022-23,23,Bagalkot,Tumb,7.91,5030,444,416
+2022-23,24,Bagalkot,Gorbal,8.33,7900,1010,388
+2022-23,25,Bagalkot,Algur,7.95,9620,965,2290
+2022-23,26,Bagalkot,Guledgudda,6.89,10600,2545,412
+2022-23,27,Ballari,Genikahal,8.35,1370,232,84
+2022-23,28,Ballari,Sirigeri,7.42,4740,1086,382
+2022-23,29,Ballari,Tekalakota(A),8.14,3060,187,211
+2022-23,30,Ballari,Vinayakanagara,8.47,720,167,88
+2022-23,31,Ballari,Allipuram I,8.15,1680,268,105
+2022-23,32,Ballari,Bailuru,7.64,1940,697,249
+2022-23,33,Belagavi,Gotur,9.58,130,50,5
+2022-23,34,Belagavi,Gunji,9.57,180,50,8
+2022-23,35,Belagavi,Khanapur,8.09,190,75,6
+2022-23,36,Belagavi,Vantamuri,10.13,260,75,5
+2022-23,37,Belagavi,Uchagaon,8.91,280,110,6
+2022-23,38,Belagavi,Nandgad,7.56,350,95,6
+2022-23,39,Belagavi,Madihalli,8.36,410,60,60
+2022-23,40,Belagavi,Chikka Nandi,7.82,420,140,30
+2022-23,41,Belagavi,Hulloli,7.48,420,100,35
+2022-23,42,Belagavi,Hunuru,8.04,430,160,4
+2022-23,43,Belagavi,Bidi,7.50,500,110,4
+2022-23,44,Belagavi,Soundalga,9.85,500,110,22
+2022-23,45,Belagavi,Sutgatti (Nesargi),7.67,500,55,90
+2022-23,46,Belagavi,Sankeswar,9.99,520,80,10
+2022-23,47,Belagavi,Gurlapur,8.34,530,180,65
+2022-23,48,Belagavi,Kittur,7.91,540,185,3
+2022-23,49,Belagavi,Sutgatti,8.06,540,230,7
+2022-23,50,Belagavi,Munavalli,7.70,570,165,6
+2022-23,51,Belagavi,Londa,7.47,580,170,9
+2022-23,52,Belagavi,Watre,6.64,600,240,11
+2022-23,53,Belagavi,Galatga,8.31,620,205,10
+2022-23,54,Belagavi,Chandgad,8.25,660,160,9
+2022-23,55,Belagavi,Belgaum,8.81,680,215,9
+2022-23,56,Belagavi,Bailhongal,7.62,680,245,6
+2022-23,57,Belagavi,Godache,8.37,680,195,4
+2022-23,58,Belagavi,Kudichi,8.05,730,285,8
+2022-23,59,Belagavi,Bellad Bagewadi,9.53,750,180,50
+2022-23,60,Belagavi,Murgod(Alternate),7.93,760,235,9
+2022-23,61,Belagavi,Yabarhatti,7.96,760,175,90
+2022-23,62,Belagavi,Piranwadi,8.13,770,195,7
+2022-23,63,Belagavi,Hallakki,7.65,770,300,7
+2022-23,64,Belagavi,Kundargi,8.10,770,230,8
+2022-23,65,Belagavi,Ramdurg,8.39,780,180,11
+2022-23,66,Belagavi,Sulibhavi,8.41,800,230,16
+2022-23,67,Belagavi,Halyal,9.57,800,130,110
+2022-23,68,Belagavi,Sangankeri,7.75,810,200,135
+2022-23,69,Belagavi,Bastwad,7.91,810,175,130
+2022-23,70,Belagavi,Hukkeri,8.77,820,175,55
+2022-23,71,Belagavi,Sopadla,7.52,850,260,25
+2022-23,72,Belagavi,Sindhikurbet,7.54,870,230,60
+2022-23,73,Belagavi,Nipani,8.42,880,160,12
+2022-23,74,Belagavi,Kuduchi,9.40,880,235,235
+2022-23,75,Belagavi,Hattargi,7.78,910,210,50
+2022-23,76,Belagavi,Islampura,7.70,950,345,13
+2022-23,77,Belagavi,Raibag,7.58,960,240,90
+2022-23,78,Belagavi,Halaga,7.66,990,345,11
+2022-23,79,Belagavi,Salahalli,8.21,1000,310,10
+2022-23,80,Belagavi,Ghodegeri,7.72,1020,300,9
+2022-23,81,Belagavi,Yadgud,7.44,1020,380,11
+2022-23,82,Belagavi,Parthanhalli,7.86,1050,240,200
+2022-23,83,Belagavi,Arabhavi,7.70,1090,195,95
+2022-23,84,Belagavi,Saundatti,7.35,1140,390,6
+2022-23,85,Belagavi,Hanjamhatti,7.74,1150,400,9
+2022-23,86,Belagavi,Hubruvadi,7.70,1210,295,120
+2022-23,87,Belagavi,Nesargi,7.45,1260,490,11
+2022-23,88,Belagavi,Hire Bagewadi,7.53,1290,360,8
+2022-23,89,Belagavi,Mallabad,7.63,1360,420,230
+2022-23,90,Belagavi,Khangaon(Alternative),7.76,1380,340,12
+2022-23,91,Belagavi,Chinchali,7.71,1390,295,210
+2022-23,92,Belagavi,Gondwad,7.64,1430,410,170
+2022-23,93,Belagavi,Badchi,7.84,1440,370,221
+2022-23,94,Belagavi,Yeraganeri,7.50,1450,490,130
+2022-23,95,Belagavi,Mamadapur,7.50,1460,370,110
+2022-23,96,Belagavi,Kabbur,8.10,1510,310,17
+2022-23,97,Belagavi,Ainapur,9.12,1510,390,200
+2022-23,98,Belagavi,Naganur,7.74,1570,420,130
+2022-23,99,Belagavi,Kakmari,7.71,1600,460,170
+2022-23,100,Belagavi,Koligudde,8.08,1690,480,360
+2022-23,101,Belagavi,Yelimunoli,7.68,1700,500,22
+2022-23,102,Belagavi,Khotanatti,7.72,1710,470,72
+2022-23,103,Belagavi,Ankeligudiketra,7.82,1750,480,9
+2022-23,104,Belagavi,Radderhatti,7.72,1870,660,221
+2022-23,105,Belagavi,Athani,7.59,1940,480,154
+2022-23,106,Belagavi,Yedrav,7.62,2000,660,17
+2022-23,107,Belagavi,Eskamba,8.31,2080,280,17
+2022-23,108,Belagavi,Belakud,7.37,2140,620,29
+2022-23,109,Belagavi,Bekud,7.94,2200,540,15
+2022-23,110,Belagavi,Gumachinemaradi,7.68,2250,400,10
+2022-23,111,Belagavi,Mangsuli,8.14,2330,500,120
+2022-23,112,Belagavi,Basapur,7.46,2660,710,11
+2022-23,113,Belagavi,Naslapur,8.04,3160,600,26
+2022-23,114,Belagavi,Nandagaon,7.48,4180,1050,374
+2022-23,115,Belagavi,Rupnal,8.13,5100,920,16
+2022-23,116,Belagavi,Mole,7.96,7850,1650,1200
+2022-23,117,Bengaluru Rural,Kodagurki,8.41,1600,420,120
+2022-23,118,Bengaluru Rural,Devanahalli,8.50,1840,540,140
+2022-23,119,Bengaluru Rural,Avathi,8.39,1800,480,140
+2022-23,120,Bengaluru Rural,Vishwanathapura,8.26,850,290,70
+2022-23,121,Bengaluru Rural,Bairasandra,8.06,1450,500,100
+2022-23,122,Bengaluru Rural,Siddanaikanahalli,8.09,2350,1020,180
+2022-23,123,Bengaluru Rural,Doddaballapura,8.13,2030,580,140
+2022-23,124,Bengaluru Rural,Shivgange,8.59,500,160,15
+2022-23,125,Bengaluru Rural,Gangenpura,8.40,700,180,40
+2022-23,126,Bengaluru Rural,Mahadevapura,8.46,740,285,48
+2022-23,127,Bengaluru Urban,Basavanagudi,8.00,760,145,39
+2022-23,128,Bengaluru Urban,Beguru,7.57,1110,160,45
+2022-23,129,Bengaluru Urban,Gollahalli,7.44,1230,290,99
+2022-23,130,Bengaluru Urban,Gottigere,7.85,610,140,43
+2022-23,131,Bengaluru Urban,Jayanagara,7.94,550,165,13
+2022-23,132,Bengaluru Urban,Kodigehalli,8.08,910,210,45
+2022-23,133,Bengaluru Urban,Rajajinagara,8.28,915,200,60
+2022-23,134,Bengaluru Urban,Srinagara,8.07,612,150,19
+2022-23,135,Bengaluru Urban,Ulsoor,7.58,756,170,12
+2022-23,136,Bengaluru Urban,Vasanthpur,7.76,1662,480,154
+2022-23,137,Bengaluru Urban,Wilsongarden,8.22,607,125,36
+2022-23,138,Bengaluru Urban,H.S.R Layout,8.40,900,150,242
+2022-23,139,Bengaluru Urban,Seva Kshetra Hospital,8.16,463,125,9
+2022-23,140,Bengaluru Urban,Haragadde,8.23,895,230,35
+2022-23,141,Bengaluru Urban,Jigani,7.58,2370,260,40
+2022-23,142,Bidar,Rajola,7.34,610,160,29
+2022-23,143,Bidar,Islampur,7.40,400,95,21
+2022-23,144,Bidar,Yerandgi,7.66,1265,280,40
+2022-23,145,Bidar,Saigoan,7.79,775,190,31
+2022-23,146,Bidar,Handikerewadi,7.64,1075,295,34
+2022-23,147,Bidar,Ghatboral,8.24,800,190,43
+2022-23,148,Bidar,Andur,8.17,725,160,35
+2022-23,149,Bidar,Bidar,8.60,450,115,29
+2022-23,150,Bidar,Janawada,7.90,890,330,64
+2022-23,151,Bidar,Wadgoan,7.81,1260,455,65
+2022-23,152,Bidar,Borgi,8.05,945,300,57
+2022-23,153,Bidar,Nagur N,8.20,1065,360,40
+2022-23,154,Bidar,Santhpur,7.76,1015,380,64
+2022-23,155,Bidar,Boral,8.49,1080,200,37
+2022-23,156,Bidar,Kandikere,8.04,1075,340,58
+2022-23,157,Bidar,Ekamba,7.77,895,275,34
+2022-23,158,Bidar,Danargoan,7.87,870,305,53
+2022-23,159,Bidar,Rampur,7.94,825,260,43
+2022-23,160,Bijapur,Sarawad,8.51,909,150,18
+2022-23,161,Bijapur,Jumnal,7.58,2640,1190,206
+2022-23,162,Bijapur,Honaganahalli,7.88,5240,1610,663
+2022-23,163,Bijapur,Kolhar,8.10,828,330,100
+2022-23,164,Bijapur,Telgi,8.23,1573,340,184
+2022-23,165,Bijapur,Hullur,8.17,1184,270,100
+2022-23,166,Bijapur,Nidugundi,8.28,910,310,78
+2022-23,167,Bijapur,Multagi,7.87,2680,790,289
+2022-23,168,Bijapur,Basvan Bagewadi,8.36,1549,330,130
+2022-23,169,Bijapur,Mangoli,7.90,2800,1000,293
+2022-23,170,Bijapur,Ukkali,7.58,2800,1110,209
+2022-23,171,Bijapur,Ingleswar,8.03,1979,570,175
+2022-23,172,Bijapur,Dindawar,8.38,1407,430,160
+2022-23,173,Bijapur,Sathihal(Santhal),8.36,5110,1150,537
+2022-23,174,Bijapur,Shivangi,8.38,1444,320,159
+2022-23,175,Bijapur,Kumatgi A,8.20,1238,320,118
+2022-23,176,Bijapur,Honnutagi,8.02,882,260,77
+2022-23,177,Bijapur,Bijapur(Alternate),8.20,1095,220,101
+2022-23,178,Bijapur,Khatijapur,7.16,9590,2640,672
+2022-23,179,Bijapur,Tikota,8.46,828,220,99
+2022-23,180,Bijapur,Aliabad,8.20,1282,470,162
+2022-23,181,Bijapur,Nagadhana,7.88,1946,490,155
+2022-23,182,Bijapur,Rugi,7.92,1892,610,153
+2022-23,183,Bijapur,Tadavallanga,8.53,773,230,18
+2022-23,184,Bijapur,Nimbal,8.08,1343,450,109
+2022-23,185,Bijapur,Sawalsanga,7.75,5204,1730,337
+2022-23,186,Bijapur,Incharagi,8.18,1037,390,101
+2022-23,187,Bijapur,Jagjiwani,8.31,2850,620,296
+2022-23,188,Bijapur,Chadchan,8.25,1028,180,71
+2022-23,189,Bijapur,Bardol,7.90,1979,480,205
+2022-23,190,Bijapur,Newdhulikhed,7.74,2200,640,221
+2022-23,191,Bijapur,Yelagi,7.83,2430,780,249
+2022-23,192,Bijapur,Halsangi,7.75,1516,440,203
+2022-23,193,Bijapur,Bhudhihala,7.99,1718,350,129
+2022-23,194,Bijapur,Salotgi,7.99,1294,440,119
+2022-23,195,Bijapur,Sattalgaon,7.92,1590,490,150
+2022-23,196,Bijapur,Nadkurd,7.97,1951,560,188
+2022-23,197,Bijapur,Vibhutihalli,7.85,4930,1200,808
+2022-23,198,Bijapur,Devanagaon,8.35,3730,580,264
+2022-23,199,Bijapur,Korahalli,8.02,3200,770,348
+2022-23,200,Bijapur,Kallolli,8.23,1450,300,149
+2022-23,201,Bijapur,Rampura,7.94,1356,360,117
+2022-23,202,Bijapur,Sindagi(Alternative),8.01,1292,390,70
+2022-23,203,Bijapur,Ayeri,8.09,883,220,87
+2022-23,204,Bijapur,Moratgi,8.10,1755,450,152
+2022-23,205,Bijapur,Yankanchi,7.97,915,310,103
+2022-23,206,Bijapur,Kannolli,7.95,3660,760,213
+2022-23,207,Bijapur,Deur Tanda,8.11,908,260,75
+2022-23,208,Bijapur,Bhudihaldon,8.55,4130,850,396
+2022-23,209,Bijapur,Hanchali,8.14,1307,190,152
+2022-23,210,Bijapur,Ambalanur,8.66,1447,220,125
+2022-23,211,Bijapur,Pettepur,8.62,2160,520,226
+2022-23,212,Bijapur,Mileshwara(Alternative ),8.32,3210,610,242
+2022-23,213,Bijapur,Minajigi,8.44,3150,510,257
+2022-23,214,Bijapur,Bavur,8.42,4780,880,349
+2022-23,215,Bijapur,Devar Hulagbal,8.02,1865,380,171
+2022-23,216,Bijapur,Muddebihal(A),8.00,1395,340,125
+2022-23,217,Bijapur,Hiremural,8.71,1391,280,89
+2022-23,218,Bijapur,Nagarbetta,8.08,2470,500,206
+2022-23,219,Bijapur,Agasabala Cross,8.42,1357,280,107
+2022-23,220,Bijapur,Huvinahippargi,8.25,2300,220,167
+2022-23,221,Bijapur,Dhavalgi(Alternative),8.34,1911,320,168
+2022-23,222,Bijapur,Nebgeri,8.20,3110,440,228
+2022-23,223,Bijapur,Tangadgi,8.36,1042,260,90
+2022-23,224,Chamarajanagar a,Kurubarahundi,8.31,982,250,44
+2022-23,225,Chamarajanagar a,Begur,10.13,1470,200,121
+2022-23,226,Chamarajanagar a,Thagarapur,9.55,356,50,11
+2022-23,227,Chamarajanagar a,Kunturu,8.56,1004,140,42
+2022-23,228,Chamarajanagar a,Uttamballi,9.13,2580,300,140
+2022-23,229,Chamarajanagar a,Agara,10.20,584,40,28
+2022-23,230,Chamarajanagar a,Maddur (Yelandur),10.00,2700,80,118
+2022-23,231,Chamarajanagar a,Yeriyuru,8.40,880,190,32
+2022-23,232,Chamarajanagar a,Devalapur,8.41,491,150,12
+2022-23,233,Chamarajanagar a,Maddur(Gundulepet),8.04,525,175,13
+2022-23,234,Chamarajanagar a,Honnegowdanahalli,7.21,1176,272,76
+2022-23,235,Chamarajanagar a,Devarahalli,8.66,160,60,0
+2022-23,236,Chamarajanagar a,Kekan Halla,7.88,766,172,23
+2022-23,237,Chamarajanagar a,Muduvanahalli,8.31,896,180,17
+2022-23,238,Chamarajanagar a,Hanur,8.88,1070,290,165
+2022-23,239,Chamarajanagar a,Kurubaradoddi,7.81,1530,460,65
+2022-23,240,Chamarajanagar a,Ramapura,10.15,564,75,42
+2022-23,241,Chamarajanagar a,Palanimedu,9.80,1910,370,210
+2022-23,242,Chamarajanagar a,Vadekahalla,8.80,1480,380,135
+2022-23,243,Chamarajanagar a,Metitiruvu,8.61,1762,500,295
+2022-23,244,Chamarajanagar a,Kombutuki,10.02,400,45,14
+2022-23,245,Chikballapura,Gajalahalli,8.23,1630,360,180
+2022-23,246,Chikballapura,Upparpet,8.08,1410,500,80
+2022-23,247,Chikballapura,Chintamani,8.55,2150,720,140
+2022-23,248,Chikballapura,Murugumale,8.65,1780,420,120
+2022-23,249,Chikballapura,Settigere,8.47,1080,345,200
+2022-23,250,Chikballapura,Hampasandra,8.56,1010,360,60
+2022-23,251,Chikballapura,Gudibonde-Ii,8.99,260,100,10
+2022-23,252,Chikballapura,Bevinahalli,8.48,1090,400,70
+2022-23,253,Chikballapura,Thondebhavi,8.32,810,300,106
+2022-23,254,Chikballapura,Pura,8.15,1250,400,106
+2022-23,255,Chikballapura,Namagondlu,8.41,1460,440,130
+2022-23,256,Chikmagaluru,Agalagundi,6.91,120,40,5
+2022-23,257,Chikmagaluru,Ajjampura,8.21,3080,621,205
+2022-23,258,Chikmagaluru,Aladagudde,7.27,230,101,9
+2022-23,259,Chikmagaluru,Aldur,7.04,450,162,20
+2022-23,260,Chikmagaluru,Balehonnur,6.82,150,35,2
+2022-23,261,Chikmagaluru,Bankal,6.96,240,81,18
+2022-23,262,Chikmagaluru,Bannur_Ckm (Card),7.08,370,131,15
+2022-23,263,Chikmagaluru,Bannur_N.R.Pura,7.58,280,81,2
+2022-23,264,Chikmagaluru,Begaru,6.29,110,40,2
+2022-23,265,Chikmagaluru,Bhavikere,6.98,1310,470,65
+2022-23,266,Chikmagaluru,Bidarahalli,7.45,250,101,2
+2022-23,267,Chikmagaluru,Bilagula,7.48,180,51,7
+2022-23,268,Chikmagaluru,Channapura,7.74,1880,621,140
+2022-23,269,Chikmagaluru,Chikkamagaluru Town,7.77,680,232,28
+2022-23,270,Chikmagaluru,Chackmakki,7.39,180,51,3
+2022-23,271,Chikmagaluru,Gorigundi,7.22,250,96,6
+2022-23,272,Chikmagaluru,Hale Mudigere,6.84,220,101,3
+2022-23,273,Chikmagaluru,Halekoppa,6.42,100,45,2
+2022-23,274,Chikmagaluru,Handi,7.03,200,66,6
+2022-23,275,Chikmagaluru,Hariharapura,6.23,100,45,6
+2022-23,276,Chikmagaluru,Hirebyle,7.16,100,40,2
+2022-23,277,Chikmagaluru,Hirenellur,8.03,2240,278,138
+2022-23,278,Chikmagaluru,Horanad,7.49,120,51,3
+2022-23,279,Chikmagaluru,Horatti,6.79,220,71,9
+2022-23,280,Chikmagaluru,Hukkunda,7.60,650,253,30
+2022-23,281,Chikmagaluru,Hunsehalli,7.25,350,126,12
+2022-23,282,Chikmagaluru,J.N.Bylu,6.98,360,121,3
+2022-23,283,Chikmagaluru,Jakkanaki,6.47,400,116,5
+2022-23,284,Chikmagaluru,Jannapura Chiga,7.22,430,207,2
+2022-23,285,Chikmagaluru,Jayapura,6.91,120,45,2
+2022-23,286,Chikmagaluru,Kadubugere (Billukoppa),7.07,270,96,8
+2022-23,287,Chikmagaluru,Kalanaikana Katte,6.48,210,61,1
+2022-23,288,Chikmagaluru,Kanati,6.45,230,71,22
+2022-23,289,Chikmagaluru,Karthikere,8.18,2150,197,104
+2022-23,290,Chikmagaluru,Koppa,7.06,120,35,17
+2022-23,291,Chikmagaluru,Kottigehara,6.72,220,71,24
+2022-23,292,Chikmagaluru,Kudregundi,7.79,520,172,21
+2022-23,293,Chikmagaluru,Kooduvalli,7.29,650,232,44
+2022-23,294,Chikmagaluru,Lakkavalli,8.45,640,227,22
+2022-23,295,Chikmagaluru,Machcheri,8.35,2170,525,162
+2022-23,296,Chikmagaluru,Magadi Kaimara,7.40,1390,328,69
+2022-23,297,Chikmagaluru,Magundi,7.67,220,61,21
+2022-23,298,Chikmagaluru,Mahalgodu,8.02,340,116,25
+2022-23,299,Chikmagaluru,Mallidevihalli,7.71,2350,535,123
+2022-23,300,Chikmagaluru,Menase,7.34,160,61,16
+2022-23,301,Chikmagaluru,Moodavagilu,7.77,400,157,21
+2022-23,302,Chikmagaluru,Mudigere Handpost,7.22,320,91,24
+2022-23,303,Chikmagaluru,Muthinakoppa,7.48,230,86,20
+2022-23,304,Chikmagaluru,N.R.Pura,7.50,400,111,32
+2022-23,305,Chikmagaluru,Nalluru,7.43,180,71,20
+2022-23,306,Chikmagaluru,Narve,6.90,160,56,12
+2022-23,307,Chikmagaluru,Rangenahalli,7.17,1370,429,81
+2022-23,308,Chikmagaluru,Samse,7.59,160,61,12
+2022-23,309,Chikmagaluru,Seegodu,7.29,410,106,9
+2022-23,310,Chikmagaluru,Shankarapura,6.96,250,91,28
+2022-23,311,Chikmagaluru,Shanuvalli,6.76,140,51,19
+2022-23,312,Chikmagaluru,Shettikoppa,7.87,620,237,25
+2022-23,313,Chikmagaluru,Shivani R.S,7.84,980,263,55
+2022-23,314,Chikmagaluru,Sringeri,7.61,160,61,14
+2022-23,315,Chikmagaluru,Talihalla,7.69,280,106,15
+2022-23,316,Chikmagaluru,Thodlu,7.49,170,71,17
+2022-23,317,Chikmagaluru,Uppali,7.52,800,258,30
+2022-23,318,Chikmagaluru,Vastra,7.14,360,141,20
+2022-23,319,Chikmagaluru,Herur,7.39,200,81,20
+2022-23,320,Chitradurga,Garaga,10.12,1043,315,41
+2022-23,321,Chitradurga,Belagur,7.38,3080,530,103
+2022-23,322,Chitradurga,Hosadurga,7.45,2300,310,91
+2022-23,323,Chitradurga,Gutikatte,8.25,1728,345,119
+2022-23,324,Chitradurga,Hosadurga Rs Road,7.81,1319,305,177
+2022-23,325,Chitradurga,Gangasamudra,8.18,1314,165,168
+2022-23,326,Chitradurga,Ramagiri,8.40,2370,250,30
+2022-23,327,Chitradurga,R Nulenur,7.50,2250,255,111
+2022-23,328,Chitradurga,Doggenal,7.61,1735,300,117
+2022-23,329,Chitradurga,Hanumali,7.96,2400,490,81
+2022-23,330,Chitradurga,Dummi,7.85,2370,380,65
+2022-23,331,Chitradurga,Arehalli,7.78,1581,245,35
+2022-23,332,Chitradurga,Talya,8.18,629,105,18
+2022-23,333,Chitradurga,Kumminghatta,7.93,698,120,53
+2022-23,334,Chitradurga,Shivaganga,7.98,516,150,86
+2022-23,335,Chitradurga,Chitradurga,8.16,927,190,32
+2022-23,336,Chitradurga,Bommanahalli,7.74,1484,220,69
+2022-23,337,Chitradurga,Kallavana Nagatihalli,7.92,1723,245,67
+2022-23,338,Chitradurga,Muttugudaru,7.76,547,195,68
+2022-23,339,Chitradurga,Siddapura,7.94,2560,400,98
+2022-23,340,Chitradurga,Hampanur,7.94,1611,340,89
+2022-23,341,Chitradurga,Vijapura,9.28,1158,285,80
+2022-23,342,Chitradurga,Biravara,7.70,1802,260,135
+2022-23,343,Chitradurga,Siddavanadurga,8.88,1288,100,132
+2022-23,344,Chitradurga,Molakalmuru,7.44,3990,475,115
+2022-23,345,Chitradurga,Hartikote,7.75,3750,205,144
+2022-23,346,Chitradurga,Vaddikere,8.20,1820,405,125
+2022-23,347,Chitradurga,Maskallu,8.20,3370,400,144
+2022-23,348,Dakshina Kannada,Sampaje,6.17,92,50,0
+2022-23,349,Dakshina Kannada,Kallugundi,6.05,34,30,0
+2022-23,350,Dakshina Kannada,Goonadaka,6.25,181,80,0
+2022-23,351,Dakshina Kannada,Aranthodu,6.21,230,60,11
+2022-23,352,Dakshina Kannada,Alletty Mevinadaka,6.17,110,50,0
+2022-23,353,Dakshina Kannada,Ajjavara,6.33,93,40,0
+2022-23,354,Dakshina Kannada,Sulya,6.10,144,60,3
+2022-23,355,Dakshina Kannada,Sonnagiri,6.50,33,25,0
+2022-23,356,Dakshina Kannada,Jalsoor,5.72,120,40,0
+2022-23,357,Dakshina Kannada,Kavu,6.10,109,60,5
+2022-23,358,Dakshina Kannada,Chowdichar,6.13,166,70,3
+2022-23,359,Dakshina Kannada,Thingaladi,6.57,108,50,0
+2022-23,360,Dakshina Kannada,Madavu,6.44,154,85,2
+2022-23,361,Dakshina Kannada,Mannikere,6.68,104,60,0
+2022-23,362,Dakshina Kannada,Bellare,6.62,134,65,0
+2022-23,363,Dakshina Kannada,Balapa,6.70,121,45,3
+2022-23,364,Dakshina Kannada,Yenkal,6.83,76,30,0
+2022-23,365,Dakshina Kannada,Subbramannya,6.86,44,25,0
+2022-23,366,Dakshina Kannada,Bilenele,6.62,41,20,0
+2022-23,367,Dakshina Kannada,Sunkadakatte,6.56,115,35,0
+2022-23,368,Dakshina Kannada,Bantra(Mardala),6.49,78,45,0
+2022-23,369,Dakshina Kannada,Kadaba,6.57,110,40,4
+2022-23,370,Dakshina Kannada,Balya,6.49,72,25,0
+2022-23,371,Dakshina Kannada,Athoor Koyla,6.38,90,35,2
+2022-23,372,Dakshina Kannada,Kemar Hirbenadi,6.16,232,95,5
+2022-23,373,Dakshina Kannada,Nellyadi,6.23,155,55,4
+2022-23,374,Dakshina Kannada,Shiradi,6.04,64,20,0
+2022-23,375,Dakshina Kannada,Addahole,5.92,61,40,0
+2022-23,376,Dakshina Kannada,Kokkada,6.10,317,90,10
+2022-23,377,Dakshina Kannada,Nidle,6.20,111,35,2
+2022-23,378,Dakshina Kannada,Ujjare,6.12,203,55,2
+2022-23,379,Dakshina Kannada,Badanaje Machoor,6.23,122,45,0
+2022-23,380,Dakshina Kannada,Ballalu,6.21,134,45,0
+2022-23,381,Dakshina Kannada,Nidgal,6.25,97,30,3
+2022-23,382,Dakshina Kannada,Surya,6.31,186,75,5
+2022-23,383,Dakshina Kannada,Belthangady,6.18,125,35,3
+2022-23,384,Dakshina Kannada,Gerukatte,6.23,135,55,3
+2022-23,385,Dakshina Kannada,Kalleri,6.44,83,30,0
+2022-23,386,Dakshina Kannada,Adanthadka,6.38,111,30,2
+2022-23,387,Dakshina Kannada,St Prerne,6.09,136,45,0
+2022-23,388,Dakshina Kannada,Mani,6.32,337,100,17
+2022-23,389,Dakshina Kannada,Mittur,6.21,93,40,3
+2022-23,390,Dakshina Kannada,Puttur (A. Well),6.20,126,60,2
+2022-23,391,Dakshina Kannada,Kabka Puttur,6.25,140,45,3
+2022-23,392,Dakshina Kannada,Ukkada,6.08,79,35,3
+2022-23,393,Dakshina Kannada,Kudupadaru,6.39,92,40,0
+2022-23,394,Dakshina Kannada,Kanyana,6.21,80,35,0
+2022-23,395,Dakshina Kannada,Kuthamugur,6.49,86,25,0
+2022-23,396,Dakshina Kannada,Vittala,6.37,105,30,0
+2022-23,397,Dakshina Kannada,Veerakambha,7.11,251,65,0
+2022-23,398,Dakshina Kannada,Bolangadi,7.16,253,105,8
+2022-23,399,Dakshina Kannada,Subhasnagar,7.18,258,85,5
+2022-23,400,Dakshina Kannada,Bantwal,7.13,256,90,20
+2022-23,401,Dakshina Kannada,Kelaginaogga,6.91,149,45,2
+2022-23,402,Dakshina Kannada,Punjalkatte,6.72,187,60,5
+2022-23,403,Dakshina Kannada,Kavalmaduru,6.82,84,35,0
+2022-23,404,Dakshina Kannada,Nayanadu,7.14,206,85,7
+2022-23,405,Dakshina Kannada,Vennur,6.60,110,30,4
+2022-23,406,Dakshina Kannada,Kukedi,6.97,76,20,0
+2022-23,407,Dakshina Kannada,Padangadi,7.10,116,50,0
+2022-23,408,Dakshina Kannada,Alangadi,7.00,67,25,0
+2022-23,409,Dakshina Kannada,Borgadde,7.26,194,85,2
+2022-23,410,Dakshina Kannada,Shirtadi,7.68,72,30,0
+2022-23,411,Dakshina Kannada,Kesargadde,7.36,122,60,8
+2022-23,412,Dakshina Kannada,Garodi,7.01,96,35,0
+2022-23,413,Dakshina Kannada,Kinni Kambala,7.00,101,40,6
+2022-23,414,Dakshina Kannada,Perar,7.01,113,55,0
+2022-23,415,Dakshina Kannada,Permude,6.82,124,45,4
+2022-23,416,Dakshina Kannada,Kenjar,6.52,126,40,4
+2022-23,417,Dakshina Kannada,Adiyar,7.23,102,45,2
+2022-23,418,Dakshina Kannada,Padil,6.65,106,40,3
+2022-23,419,Dakshina Kannada,Thalpady,7.07,105,40,1
+2022-23,420,Dakshina Kannada,Kotekar,6.87,179,55,8
+2022-23,421,Dakshina Kannada,Ullal Beach,7.43,304,115,9
+2022-23,422,Dakshina Kannada,Mangalore -1,7.16,372,155,21
+2022-23,423,Dakshina Kannada,Mangalore -4,7.05,142,35,7
+2022-23,424,Dakshina Kannada,Mangalore - 2,7.00,116,40,4
+2022-23,425,Dakshina Kannada,Mangalore - 3,6.83,595,210,21
+2022-23,426,Dakshina Kannada,Mangalore - 5,7.37,146,50,9
+2022-23,427,Dakshina Kannada,Panembur Beach,7.31,1057,280,37
+2022-23,428,Dakshina Kannada,Surthkal,6.67,113,40,2
+2022-23,429,Dakshina Kannada,Balla,6.23,258,80,13
+2022-23,430,Dakshina Kannada,Mukka,7.73,1731,295,95
+2022-23,431,Dakshina Kannada,Haleyangadi,7.44,301,110,11
+2022-23,432,Dakshina Kannada,Pakkshi Kere,7.13,142,35,2
+2022-23,433,Dakshina Kannada,Kinnigoli,7.20,73,30,0
+2022-23,434,Dakshina Kannada,Kateel,7.04,210,85,6
+2022-23,435,Dakshina Kannada,Kenchana Kere,7.04,96,35,2
+2022-23,436,Dakshina Kannada,Elathur,7.02,83,30,2
+2022-23,437,Dakshina Kannada,Mulki,7.10,98,40,0
+2022-23,438,Davanagere,Averegere(A),7.91,835,210,38
+2022-23,439,Davanagere,Lingada Halli,8.36,1650,270,87
+2022-23,440,Davanagere,Dodda Bati,8.04,1080,260,40
+2022-23,441,Davanagere,Tole Hunse,7.52,1690,280,72
+2022-23,442,Davanagere,Kurki,8.42,739,170,17
+2022-23,443,Davanagere,Gopanal,8.26,2490,320,112
+2022-23,444,Davanagere,Attigere,7.89,1293,270,51
+2022-23,445,Davanagere,Ramagondna Halli,8.08,1602,390,78
+2022-23,446,Davanagere,Santebennur,8.54,572,140,19
+2022-23,447,Davanagere,Nallur(A),8.42,1369,220,54
+2022-23,448,Davanagere,Venkateshwara Camp,7.90,740,168,50
+2022-23,449,Davanagere,Hirekogalur,8.36,1575,350,60
+2022-23,450,Davanagere,Lokikere,8.15,1720,370,74
+2022-23,451,Davanagere,Belavanoor,8.11,941,230,15
+2022-23,452,Davanagere,Shiramagowdahalli,8.31,1092,220,71
+2022-23,453,Davanagere,Hadadi,8.32,596,210,24
+2022-23,454,Davanagere,Kammaraghatta,8.13,802,210,29
+2022-23,455,Davanagere,Basavapatna,8.09,1767,360,24
+2022-23,456,Davanagere,Honnali,7.92,1277,330,63
+2022-23,457,Davanagere,G. Bevinahally,8.01,599,220,24
+2022-23,458,Davanagere,Haliyal,8.00,1126,320,13
+2022-23,459,Davanagere,Vasana,8.17,1000,290,87
+2022-23,460,Davanagere,Kadaranayakanahalli,8.19,726,210,56
+2022-23,461,Davanagere,Nandi Tavare,8.48,1097,190,66
+2022-23,462,Dharwad,Kalghatgi,7.93,497,160,30
+2022-23,463,Dharwad,Saidur,7.81,568,250,3
+2022-23,464,Dharwad,Kelageri,8.42,600,210,5
+2022-23,465,Dharwad,Prabhunagar,7.77,640,240,28
+2022-23,466,Dharwad,Amminabhavi,7.73,1015,300,48
+2022-23,467,Dharwad,Dharwad(A) (Alternate Well),7.50,1049,200,72
+2022-23,468,Dharwad,Kadabaghatti(Alt To Arvatgi),7.52,1080,420,53
+2022-23,469,Dharwad,Nayakana Hulikatte Kere,7.63,1097,270,17
+2022-23,470,Dharwad,Annigiri (Alternate Well),7.74,1154,320,81
+2022-23,471,Dharwad,Mugad,7.85,1253,410,58
+2022-23,472,Dharwad,Devikoppa,7.93,1301,360,66
+2022-23,473,Dharwad,Sherewad,7.49,1304,250,75
+2022-23,474,Dharwad,Hebsur,8.75,1616,330,108
+2022-23,475,Dharwad,Sulla,7.52,1703,530,90
+2022-23,476,Dharwad,Adaragunj,7.25,1819,470,81
+2022-23,477,Dharwad,Bidnal,7.38,1951,420,117
+2022-23,478,Dharwad,Kundgol(A),7.77,1998,480,121
+2022-23,479,Dharwad,Gudgeri,7.39,2040,650,127
+2022-23,480,Dharwad,Gummagola,7.54,3750,770,341
+2022-23,481,Dharwad,Tale Morab,7.46,4230,650,313
+2022-23,482,Dharwad,Kalkurdi,8.17,5180,190,17
+2022-23,483,Dharwad,Morab,7.60,7600,1430,350
+2022-23,484,Gadag,Ramgeri,9.27,838,210,43
+2022-23,485,Gadag,Belhatti,7.90,1222,220,66
+2022-23,486,Gadag,Gadag,8.23,1230,220,67
+2022-23,487,Gadag,Virupapur,8.16,1252,330,60
+2022-23,488,Gadag,Hulkoti,8.20,1688,210,126
+2022-23,489,Gadag,Naregal(A),7.80,1706,400,195
+2022-23,490,Gadag,Kalikeri(A),9.03,2140,160,73
+2022-23,491,Gadag,Mudnagudi,7.24,2200,560,104
+2022-23,492,Gadag,Shirhatti,7.80,2230,370,140
+2022-23,493,Gadag,Magdi,7.58,2350,370,176
+2022-23,494,Gadag,Chabbi,8.03,2940,530,207
+2022-23,495,Gadag,Nargund,7.45,3530,770,317
+2022-23,496,Gadag,Basapur (A),8.26,3580,390,327
+2022-23,497,Gadag,Gojanur,7.44,4180,860,270
+2022-23,498,Gadag,Mundargi,7.57,4390,800,348
+2022-23,499,Gadag,Laxmeswar(A),7.74,4810,630,294
+2022-23,500,Gadag,Dass Hadagali,7.53,5720,820,350
+2022-23,501,Gadag,Hirekoppa(Alt To Chikkoppa),7.90,6940,830,333
+2022-23,502,Gadag,Hungundi,6.93,7150,1610,319
+2022-23,503,Gadag,Belavanki,7.13,8550,2740,287
+2022-23,504,Gulbarga,Mallabad,7.77,1197,300,65
+2022-23,505,Gulbarga,Alur,7.57,1554,530,83
+2022-23,506,Gulbarga,Ravanur,8.04,1935,470,141
+2022-23,507,Gulbarga,Sona,7.78,923,320,100
+2022-23,508,Gulbarga,Jeratgi,8.21,1469,200,132
+2022-23,509,Gulbarga,Chowdapur,7.72,1850,600,228
+2022-23,510,Gulbarga,Kawalaga K,7.73,921,210,55
+2022-23,511,Gulbarga,Kaalgi,7.49,2270,850,180
+2022-23,512,Gulbarga,Hasargundi,7.60,1593,570,195
+2022-23,513,Gulbarga,Chimmangere,7.50,2080,700,184
+2022-23,514,Gulbarga,Ghattarga,7.62,1816,550,231
+2022-23,515,Gulbarga,Mashal,7.71,1550,500,132
+2022-23,516,Gulbarga,M. Hippargi,7.59,2680,900,134
+2022-23,517,Gulbarga,Hosahalli,8.01,1122,240,38
+2022-23,518,Gulbarga,Patna,8.17,747,130,42
+2022-23,519,Gulbarga,Battarga,7.70,1982,500,233
+2022-23,520,Gulbarga,Marthur,8.27,2430,690,165
+2022-23,521,Gulbarga,Shahadbad,7.74,1726,350,57
+2022-23,522,Gulbarga,Aldihal,7.98,1282,380,72
+2022-23,523,Gulbarga,Karahari,8.02,890,240,36
+2022-23,524,Gulbarga,V K Salgar,8.04,1291,250,65
+2022-23,525,Gulbarga,Ladmogili,8.17,1327,260,67
+2022-23,526,Gulbarga,Belamagi,7.66,1590,330,125
+2022-23,527,Gulbarga,Mahagoan,7.96,821,280,33
+2022-23,528,Gulbarga,Ainapura,8.31,1128,370,34
+2022-23,529,Gulbarga,Sasargoan,8.13,857,210,48
+2022-23,530,Gulbarga,Mogha,7.85,756,270,68
+2022-23,531,Gulbarga,Chimmanchod,7.98,573,250,10
+2022-23,532,Gulbarga,Kollur,7.90,1230,470,62
+2022-23,533,Gulbarga,Kallur Road,8.13,1118,360,42
+2022-23,534,Gulbarga,Ravor,8.05,1950,400,210
+2022-23,535,Gulbarga,Wadi,7.91,835,210,38
+2022-23,536,Hassan,Achangi,7.98,370,136,3
+2022-23,537,Hassan,Agadalu,8.41,830,242,44
+2022-23,538,Hassan,Alur,8.17,530,126,36
+2022-23,539,Hassan,Anachihalli,8.22,660,167,29
+2022-23,540,Hassan,Anemala,7.50,370,106,12
+2022-23,541,Hassan,Anjaneyapura,7.74,690,263,54
+2022-23,542,Hassan,Ankihalli,7.80,370,126,4
+2022-23,543,Hassan,Arakalgud,8.13,980,323,42
+2022-23,544,Hassan,Arasikere,7.62,1460,293,109
+2022-23,545,Hassan,Baguru,8.42,1270,278,92
+2022-23,546,Hassan,Balasinda,7.91,1230,404,54
+2022-23,547,Hassan,Ballupet,8.26,350,81,31
+2022-23,548,Hassan,Basavapatna,8.37,490,131,16
+2022-23,549,Hassan,Belur,9.76,330,91,9
+2022-23,550,Hassan,Bidirumale Koppalu,8.10,980,273,66
+2022-23,551,Hassan,Bikkodu,8.18,670,197,31
+2022-23,552,Hassan,Budanuru (Card),7.97,1160,308,65
+2022-23,553,Hassan,Elleshapura,8.08,1370,288,90
+2022-23,554,Hassan,G.N.Koppalu,8.19,880,313,35
+2022-23,555,Hassan,Gopalapura,7.99,600,167,31
+2022-23,556,Hassan,Guddenahalli,7.71,1330,465,87
+2022-23,557,Hassan,Gulasinda,7.87,1200,394,56
+2022-23,558,Hassan,Hagare,8.03,990,278,56
+2022-23,559,Hassan,Halebeedu,8.00,730,232,44
+2022-23,560,Hassan,Halekote,8.15,1330,298,89
+2022-23,561,Hassan,Haragowdanahalli,8.35,2230,247,118
+2022-23,562,Hassan,Harihalli,8.46,220,61,1
+2022-23,563,Hassan,Harlekudi,8.88,200,61,6
+2022-23,564,Hassan,Hennalli,8.76,140,40,2
+2022-23,565,Hassan,Hethgowdanahalli,7.79,1220,288,84
+2022-23,566,Hassan,Hirenahalli Koppalu (Kalkere) (Card),8.16,1210,293,114
+2022-23,567,Hassan,Honnavara,8.01,880,283,41
+2022-23,568,Hassan,Hulikal,8.80,1300,384,64
+2022-23,569,Hassan,Hullahalli,8.99,140,51,9
+2022-23,570,Hassan,Ichanahalli,8.31,1440,212,79
+2022-23,571,Hassan,J.C.Pura,7.74,1160,316,77
+2022-23,572,Hassan,K.Mallenahalli,8.34,1230,338,92
+2022-23,573,Hassan,Kanakatte,8.42,960,242,33
+2022-23,574,Hassan,Kaniyar,8.48,660,162,28
+2022-23,575,Hassan,Kattaya,8.25,750,167,40
+2022-23,576,Hassan,Kelagadale,7.82,170,35,2
+2022-23,577,Hassan,Kenchammana Hosakote,7.70,210,86,4
+2022-23,578,Hassan,Keralapura,8.50,680,207,21
+2022-23,579,Hassan,Konanuru,8.43,490,141,8
+2022-23,580,Hassan,Kunigal,7.51,110,40,2
+2022-23,581,Hassan,Kuppalli,7.91,1040,359,78
+2022-23,582,Hassan,Kuppe,7.93,1460,424,98
+2022-23,583,Hassan,Lakkammanahalli,8.10,670,222,30
+2022-23,584,Hassan,Machegowdanahalli (Abburu Machegowdanahalli),8.05,1090,414,64
+2022-23,585,Hassan,Mallenahalli,7.99,1200,444,282
+2022-23,586,Hassan,Mudlahippe,8.96,2010,323,81
+2022-23,587,Hassan,Mulahosahalli,7.99,2600,737,240
+2022-23,588,Hassan,Mududi,8.58,2590,470,176
+2022-23,589,Hassan,Navile,8.03,860,164,12
+2022-23,590,Hassan,Nuggehalli,8.65,1690,369,107
+2022-23,591,Hassan,Nyamanahalli,8.65,710,237,34
+2022-23,592,Hassan,Parasanahalli,8.80,1050,308,56
+2022-23,593,Hassan,Ramanathapura,8.05,860,268,33
+2022-23,594,Hassan,Rameshwaranagar (Doddapura),8.25,750,217,34
+2022-23,595,Hassan,Sakaleshpura,8.18,590,152,14
+2022-23,596,Hassan,Shankaranahalli,8.45,850,242,75
+2022-23,597,Hassan,Shanthigrama,8.21,1650,389,90
+2022-23,598,Hassan,Sheradanahalli,8.27,350,51,47
+2022-23,599,Hassan,Shettihalli,8.37,1240,212,84
+2022-23,600,Hassan,Shravanabelagola,7.72,130,35,1
+2022-23,601,Hassan,Shukravarasanthe,7.64,350,76,24
+2022-23,602,Hassan,Singapurpet,8.15,390,96,5
+2022-23,603,Hassan,Srinivasapura.M.K,8.48,1220,379,44
+2022-23,604,Hassan,Vaddarahalli,8.60,920,197,36
+2022-23,605,Hassan,Vijayapura 1St Colony,8.19,1250,374,63
+2022-23,606,Hassan,Yachegowdanahalli,9.24,4890,258,165
+2022-23,607,Haveri,Hulgur,7.72,1270,350,90
+2022-23,608,Haveri,Hosur,8.25,810,160,50
+2022-23,609,Haveri,Dhundashi,8.45,470,130,60
+2022-23,610,Haveri,Kunnur,8.42,620,200,40
+2022-23,611,Haveri,Tadas(A),8.90,860,230,50
+2022-23,612,Haveri,Kalkatti,7.96,800,210,40
+2022-23,613,Haveri,Nitiginal Koppa,7.78,900,250,45
+2022-23,614,Haveri,Hangal(Allternate Well),7.85,480,140,90
+2022-23,615,Haveri,Girisinakoppa,7.83,990,210,55
+2022-23,616,Haveri,Hanumankoppa,8.20,970,245,120
+2022-23,617,Haveri,Akki Alur,7.84,810,225,90
+2022-23,618,Haveri,Hosa Huli Halli,7.40,2130,600,360
+2022-23,619,Haveri,Ranebennur(A),7.61,1790,560,260
+2022-23,620,Haveri,Vadarayanahalli,7.67,2160,640,346
+2022-23,621,Haveri,Makanur,7.55,2660,830,400
+2022-23,622,Haveri,Halgeri,8.33,1200,280,140
+2022-23,623,Haveri,Kuppelur,7.64,2010,560,106
+2022-23,624,Haveri,Mallanayakanahalli,7.81,3000,760,260
+2022-23,625,Haveri,Tumminkatti,7.73,1380,390,115
+2022-23,626,Haveri,Masur(A),8.03,1140,345,90
+2022-23,627,Haveri,Hirekerur (Allternate Well),8.17,700,215,100
+2022-23,628,Haveri,Sulkanbidri(A),7.90,740,240,105
+2022-23,629,Haveri,Satenahalli,7.97,700,205,70
+2022-23,630,Haveri,Gudde Mallapura,7.72,2280,840,197
+2022-23,631,Haveri,Tilavalli,7.83,700,195,65
+2022-23,632,Haveri,Shadukupee,7.69,1120,280,155
+2022-23,633,Kodagu,Nilvagailo,7.75,450,130,35
+2022-23,634,Kodagu,Basavanare,7.69,250,50,27
+2022-23,635,Kodagu,Kodlipet,7.85,320,95,39
+2022-23,636,Kodagu,Shivaralli,8.20,370,170,25
+2022-23,637,Kodagu,Gopalapura,8.11,550,175,38
+2022-23,638,Kodagu,Shanivarasante,7.79,390,120,29
+2022-23,639,Kodagu,Goudahalli,7.65,130,50,28
+2022-23,640,Kodagu,Khowaikatte,7.56,460,130,46
+2022-23,641,Kodagu,Somvarpet,7.80,370,105,54
+2022-23,642,Kodagu,Beluru,7.62,90,25,30
+2022-23,643,Kodagu,Igoor,8.25,550,210,54
+2022-23,644,Kodagu,Huduguru,8.15,320,105,31
+2022-23,645,Kodagu,Madalapura,8.16,500,200,39
+2022-23,646,Kodagu,Kodage Koppalu,8.18,350,110,32
+2022-23,647,Kodagu,Kushal Nagar,8.32,800,275,39
+2022-23,648,Kodagu,Basavanahalli,8.32,990,275,56
+2022-23,649,Kodagu,Hosapatna,8.34,400,160,37
+2022-23,650,Kodagu,Nanjarajpatna,8.40,450,190,35
+2022-23,651,Kodagu,Thayagathoor,8.31,740,300,47
+2022-23,652,Kodagu,Abhayath Mangala,8.37,630,215,49
+2022-23,653,Kodagu,Chattahalli,8.12,300,120,27
+2022-23,654,Kodagu,Siddapura,8.34,500,185,44
+2022-23,655,Kodagu,Injalagere,8.06,260,105,26
+2022-23,656,Kodagu,Ammatti,7.88,500,120,43
+2022-23,657,Kodagu,Ontiangandi,7.94,150,65,28
+2022-23,658,Kodagu,Hosuru Betakeri,7.80,150,60,27
+2022-23,659,Kodagu,Karekkadu,7.95,300,120,29
+2022-23,660,Kodagu,Gonikoppal,8.26,410,125,39
+2022-23,661,Kodagu,Jodubeeti,8.23,190,65,26
+2022-23,662,Kodagu,Ponnampet,7.78,120,45,26
+2022-23,663,Kodagu,Begur,8.77,100,40,27
+2022-23,664,Kodagu,Hudukeri,8.19,180,60,31
+2022-23,665,Kodagu,T.Settigere,7.74,100,45,26
+2022-23,666,Kodagu,Srimangala,8.60,190,55,25
+2022-23,667,Kodagu,Kaimane,7.90,150,60,28
+2022-23,668,Kodagu,Devapura,8.33,490,115,43
+2022-23,669,Kodagu,Titimathi,8.31,610,135,52
+2022-23,670,Kodagu,Majiyalla Ana Camp,8.20,470,170,29
+2022-23,671,Kodagu,Kunda,8.10,100,50,28
+2022-23,672,Kodagu,Haathuru,8.04,160,65,27
+2022-23,673,Kodagu,Bittangala,7.99,190,90,28
+2022-23,674,Kodagu,Chembebellur,6.80,160,40,30
+2022-23,675,Kodagu,Devanageri,7.17,120,35,28
+2022-23,676,Kodagu,Kadanur,7.53,150,50,29
+2022-23,677,Kodagu,Kakotu Parambu,7.63,90,35,26
+2022-23,678,Kodagu,Kadanga,7.80,170,65,30
+2022-23,679,Kodagu,Cheyyandane,7.68,120,55,0
+2022-23,680,Kodagu,Marandoda,7.86,150,65,28
+2022-23,681,Kodagu,Kakkabe,7.70,80,30,14
+2022-23,682,Kodagu,Nelaje,7.88,160,70,30
+2022-23,683,Kodagu,Napoklu,7.65,150,65,28
+2022-23,684,Kodagu,Hoodur,7.60,80,40,5
+2022-23,685,Kodagu,Murnad,7.56,90,35,20
+2022-23,686,Kodagu,Khegodu,8.14,160,55,29
+2022-23,687,Kodagu,Mekari,8.50,150,65,20
+2022-23,688,Kodagu,Neerkolli,7.66,440,110,35
+2022-23,689,Kodagu,Ketagal 7Th Main,8.72,310,100,30
+2022-23,690,Kodagu,Suntikoppa,8.11,240,95,30
+2022-23,691,Kodagu,Kodagarahalli Grama (Maruthi Nagar),8.46,620,225,45
+2022-23,692,Kodagu,Mercara,9.30,220,80,29
+2022-23,693,Kodagu,Katakeri,8.00,150,70,22
+2022-23,694,Kodagu,Devarakolli,7.65,70,30,21
+2022-23,695,Kodagu,Peraje,7.40,80,30,19
+2022-23,696,Kodagu,Heravanad,7.08,40,15,5
+2022-23,697,Kodagu,Bettagiri,8.00,160,65,20
+2022-23,698,Kodagu,Benguru 50 Okallu,7.85,140,60,20
+2022-23,699,Kodagu,Cheerambane,7.00,120,40,5
+2022-23,700,Kodagu,Chattamani,8.78,230,80,34
+2022-23,701,Kodagu,Bhagamandala,7.87,40,15,5
+2022-23,702,Kodagu,Ayyangeri,7.41,50,20,5
+2022-23,703,Kodagu,Ballamavathu,7.50,100,40,20
+2022-23,704,Kodagu,Ponnathumattai,8.17,440,160,27
+2022-23,705,Kolar,Vadegere,8.80,1710,400,22
+2022-23,706,Kolar,Torlakki,8.34,1660,400,12
+2022-23,707,Kolar,Budikote,8.32,1920,540,7
+2022-23,708,Kolar,Budikunte A,8.17,1790,510,17
+2022-23,709,Kolar,Bhimganapalli,8.22,1400,510,8
+2022-23,710,Kolar,Gadarajahalli,8.46,1060,250,10
+2022-23,711,Kolar,Antarganga,8.61,990,215,4
+2022-23,712,Kolar,Arabi Kollanuru,9.04,190,50,0
+2022-23,713,Kolar,Kendatti,8.65,260,100,2
+2022-23,714,Kolar,Devarayasamundra,8.59,1150,380,10
+2022-23,715,Kolar,Keilolli,8.61,950,225,5
+2022-23,716,Kolar,Avani A,8.75,350,135,8
+2022-23,717,Kolar,Angondanahalli,8.45,1070,260,6
+2022-23,718,Kolar,Sangasandra,8.70,1490,440,6
+2022-23,719,Kolar,Gudipalli,8.39,1410,440,12
+2022-23,720,Kolar,Pethandlahalli,8.26,2130,700,5
+2022-23,721,Kolar,Bairukur,8.38,1370,380,8
+2022-23,722,Kolar,Tatikallu,8.68,460,160,14
+2022-23,723,Kolar,Mulbagal,8.38,2050,410,14
+2022-23,724,Kolar,Mallasandra,8.47,2450,560,60
+2022-23,725,Kolar,Kurudmale,8.65,1150,365,155
+2022-23,726,Kolar,Bevahalli,8.68,400,165,5
+2022-23,727,Kolar,Nelam,8.15,730,260,60
+2022-23,728,Kolar,Kurugal A,8.33,3120,230,320
+2022-23,729,Koppal,Hosabandi Aralapur,7.68,600,207,21
+2022-23,730,Koppal,Hosahalli,7.87,1050,242,84
+2022-23,731,Koppal,Herur,7.03,1080,323,41
+2022-23,732,Koppal,Jaratgi,7.39,1220,263,110
+2022-23,733,Koppal,Kengunti,7.55,1270,394,90
+2022-23,734,Koppal,Tawargere,7.30,1320,313,135
+2022-23,735,Koppal,Kanakagiri,6.81,1380,293,17
+2022-23,736,Koppal,Bandi,7.21,1390,465,60
+2022-23,737,Koppal,Basapur,7.80,1460,232,77
+2022-23,738,Koppal,Igalkere,7.87,1470,354,70
+2022-23,739,Koppal,Irkalagada,7.20,1770,485,122
+2022-23,740,Koppal,Mudenur,7.28,2720,404,378
+2022-23,741,Koppal,Siddapur,7.11,2750,535,284
+2022-23,742,Koppal,Rajoors,7.28,2860,1369,341
+2022-23,743,Koppal,Talakal,7.27,2870,934,339
+2022-23,744,Koppal,K Hosur,7.69,3310,328,305
+2022-23,745,Koppal,Sanganhal,7.38,4710,1101,367
+2022-23,746,Koppal,Itagi,7.36,5110,859,364
+2022-23,747,Mandya,Nelligere,7.68,806,200,35
+2022-23,748,Mandya,Krishnarajapet,7.54,909,270,42
+2022-23,749,Mandya,Ankegowdanakoppalu,7.85,932,310,57
+2022-23,750,Mandya,Haravoo,7.73,823,220,71
+2022-23,751,Mandya,Kyatanahalli,7.60,1805,260,137
+2022-23,752,Mandya,Darasaguppe,8.21,475,220,19
+2022-23,753,Mandya,Haralahalli-A,7.93,441,180,23
+2022-23,754,Mandya,Devegowdana Koppalu,9.00,2000,450,99
+2022-23,755,Mandya,Mandya Dw,8.62,2410,440,133
+2022-23,756,Mandya,Kallahallimandya,8.22,1345,230,86
+2022-23,757,Mandya,Gopalapura,7.95,994,260,40
+2022-23,758,Mandya,Chunchunahalli,8.04,1498,460,127
+2022-23,759,Mandya,Belidegula,7.97,975,230,52
+2022-23,760,Mandya,Basaralu,7.93,870,360,49
+2022-23,761,Mandya,Tirumala Sagara Chatra,8.35,1162,230,87
+2022-23,762,Mandya,Sreenivasa Agrahara,8.10,968,220,81
+2022-23,763,Mandya,Srirangapatna,7.76,1105,370,130
+2022-23,764,Mandya,Chikapalya,8.03,1637,400,101
+2022-23,765,Mandya,Mahadevapura1,7.85,871,210,87
+2022-23,766,Mandya,Mandya Koppalu,8.08,1345,310,89
+2022-23,767,Mandya,Arakere1,8.16,1674,340,116
+2022-23,768,Mandya,Tadagavadi,7.77,767,260,37
+2022-23,769,Mandya,Anjabhuvanahalli,7.98,1139,350,86
+2022-23,770,Mandya,Yaliyur,7.28,179,90,5
+2022-23,771,Mandya,Nagamangala2,8.03,1008,460,110
+2022-23,772,Mandya,Mudlu Koppalu,8.23,1641,300,157
+2022-23,773,Mandya,Bindiganavale,7.86,1613,420,113
+2022-23,774,Mandya,Melukote-1,7.83,889,190,58
+2022-23,775,Mandya,Baligatta,7.72,884,300,89
+2022-23,776,Mandya,Maravanahalli,8.20,1650,370,103
+2022-23,777,Mandya,Honnanayakanathalli,8.16,1357,480,102
+2022-23,778,Mandya,Shivanasamudra,8.18,992,330,38
+2022-23,779,Mandya,Bachenahalli,8.36,1143,400,121
+2022-23,780,Mandya,Bharati Nagar,8.03,1158,230,71
+2022-23,781,Mandya,Chikka Arasinkere,8.01,1256,250,90
+2022-23,782,Mandya,Hunnada Doddi,8.24,923,260,79
+2022-23,783,Mandya,Maddur,7.92,723,270,49
+2022-23,784,Mandya,Shivapura,7.77,1324,350,88
+2022-23,785,Mandya,Chapura Doddi,7.93,1240,300,62
+2022-23,786,Mandya,Besegarahalli Cross,7.86,1542,430,114
+2022-23,787,Mandya,Anchedoddi,7.49,2140,700,192
+2022-23,788,Mysore,Anechaukur,8.19,650,195,22
+2022-23,789,Mysore,Bylakuppe,7.75,1645,620,102
+2022-23,790,Mysore,Punnadahalli Koppalu,7.26,940,305,52
+2022-23,791,Mysore,P. Basavanahalli,7.98,975,305,63
+2022-23,792,Mysore,Konasuru,8.05,1180,225,85
+2022-23,793,Mysore,Dhepura,8.07,1475,300,71
+2022-23,794,Mysore,Bettadapur,7.54,1680,400,50
+2022-23,795,Mysore,Attigod,7.82,1735,315,53
+2022-23,796,Mysore,Kittur,8.16,1195,365,48
+2022-23,797,Mysore,Mayagowadanahalli,8.16,1875,510,104
+2022-23,798,Mysore,Chunchanakatte,7.81,1580,440,62
+2022-23,799,Mysore,Saligrama,7.97,1285,335,83
+2022-23,800,Mysore,Yele Muddanahalli,7.90,1155,370,98
+2022-23,801,Mysore,Bheerya,8.14,2480,725,115
+2022-23,802,Mysore,Badakanakoppalu,8.17,1915,555,54
+2022-23,803,Mysore,Hampapura,8.20,1355,130,69
+2022-23,804,Mysore,K R Nagara,7.87,1160,305,52
+2022-23,805,Mysore,Gowdagere,7.79,1120,255,36
+2022-23,806,Mysore,Hejjodlu,7.70,1685,390,94
+2022-23,807,Mysore,Shiriyur,7.73,1735,465,105
+2022-23,808,Mysore,Hosaramanahalli,7.71,1680,395,63
+2022-23,809,Mysore,Hunsur,8.22,1885,445,45
+2022-23,810,Mysore,Kamalapura,8.45,1510,370,50
+2022-23,811,Mysore,Piriyapatna,8.04,1295,300,47
+2022-23,812,Mysore,Hanagod,8.17,820,245,41
+2022-23,813,Mysore,Koimuthur Colony,7.67,1650,525,71
+2022-23,814,Mysore,Rathnapuri,7.48,2745,825,131
+2022-23,815,Mysore,Nanjanayakanahalli,6.98,520,165,48
+2022-23,816,Mysore,Heggadevanakote,7.80,785,245,31
+2022-23,817,Mysore,Sargur,8.15,2685,425,84
+2022-23,818,Mysore,Mullur,7.64,1380,490,51
+2022-23,819,Mysore,Beeredevanapura,8.08,2600,660,65
+2022-23,820,Mysore,Kothanahalli,7.67,1830,390,59
+2022-23,821,Mysore,Palya,7.92,570,155,31
+2022-23,822,Mysore,Devirammanahalli,8.44,1020,270,52
+2022-23,823,Mysore,Gandhigram,8.48,865,295,28
+2022-23,824,Mysore,Hullahalli,7.54,1105,375,42
+2022-23,825,Mysore,Kannenuru,8.24,925,350,32
+2022-23,826,Mysore,Motha,8.23,1030,340,47
+2022-23,827,Mysore,Ibjala,8.07,1860,515,47
+2022-23,828,Mysore,Chikkayyana Chattra,8.11,805,265,41
+2022-23,829,Mysore,Guluru,7.81,1485,250,62
+2022-23,830,Mysore,Vidyapitha,7.37,2475,725,186
+2022-23,831,Mysore,Kahalli,7.95,1425,245,64
+2022-23,832,Mysore,Alambur,8.33,945,260,54
+2022-23,833,Mysore,Varuna,8.32,1075,275,27
+2022-23,834,Mysore,Kilanapura,7.71,1585,510,119
+2022-23,835,Mysore,Gargeshwari,7.91,1130,370,54
+2022-23,836,Mysore,Somnathapura,8.24,1245,140,45
+2022-23,837,Mysore,Kethupura,8.13,1210,285,55
+2022-23,838,Mysore,Bevinahalli,8.12,895,255,61
+2022-23,839,Mysore,Ranganathapura,8.20,1305,435,55
+2022-23,840,Mysore,Hunugunahalli,8.13,1125,240,54
+2022-23,841,Mysore,Chamundi Hill,7.80,855,275,33
+2022-23,842,Mysore,Mysore,8.06,600,185,34
+2022-23,843,Mysore,Siddalingapura,7.91,875,220,45
+2022-23,844,Mysore,Kalasthavadi,7.73,855,210,31
+2022-23,845,Mysore,Alagudu,8.40,1285,200,40
+2022-23,846,Mysore,Muguru,7.65,2070,600,103
+2022-23,847,Raichur,Gudadur,7.53,555,155,15
+2022-23,848,Raichur,Vachcnayakamthanda,7.97,720,190,55
+2022-23,849,Raichur,Chikkasarur,7.60,835,170,58
+2022-23,850,Raichur,Ambereshwar,7.49,930,200,73
+2022-23,851,Raichur,Chincherki,7.79,1145,295,55
+2022-23,852,Raichur,Galharga,7.57,1155,345,118
+2022-23,853,Raichur,Devarabupur,7.30,1180,370,125
+2022-23,854,Raichur,Turvihal,7.68,1180,230,83
+2022-23,855,Raichur,Yeragera,7.26,1185,335,100
+2022-23,856,Raichur,Buddinai,7.69,1220,330,68
+2022-23,857,Raichur,Vanukuni,8.76,1260,130,128
+2022-23,858,Raichur,Mahampur,7.46,1270,270,149
+2022-23,859,Raichur,Chikbhergi,7.45,1285,375,82
+2022-23,860,Raichur,Chkkahonakuni,8.01,1310,140,119
+2022-23,861,Raichur,Sirwar,7.87,1330,250,100
+2022-23,862,Raichur,Chhatra,7.57,1330,270,89
+2022-23,863,Raichur,Gabbur,7.38,1360,410,190
+2022-23,864,Raichur,Sindanur,7.93,1375,165,246
+2022-23,865,Raichur,Bagalwad,7.63,1435,195,274
+2022-23,866,Raichur,Maski,7.12,1450,225,137
+2022-23,867,Raichur,Bommanal,7.67,1460,235,190
+2022-23,868,Raichur,Echanal,7.62,1480,290,166
+2022-23,869,Raichur,Gorebal,7.90,1500,250,221
+2022-23,870,Raichur,Kakargal,7.69,1580,230,137
+2022-23,871,Raichur,Jawalgere,8.00,1630,175,270
+2022-23,872,Raichur,Balatagi,8.00,1680,235,242
+2022-23,873,Raichur,Rajalabanda,7.54,1705,410,274
+2022-23,874,Raichur,Kalamangi,7.93,1730,190,265
+2022-23,875,Raichur,Arakeri,7.42,1780,640,202
+2022-23,876,Raichur,Hemanur,7.81,1800,350,106
+2022-23,877,Raichur,Raichur,7.39,1815,395,240
+2022-23,878,Raichur,Pamankallu,7.50,1815,520,297
+2022-23,879,Raichur,Ulimeshwar,7.73,1940,190,348
+2022-23,880,Raichur,Gunda,7.84,2025,170,165
+2022-23,881,Raichur,Shakti Nagar,7.33,2195,395,314
+2022-23,882,Raichur,Mustur,7.96,2255,285,302
+2022-23,883,Raichur,Ankush Doddy,7.83,2285,320,282
+2022-23,884,Raichur,Jalahalli,7.84,2415,310,158
+2022-23,885,Raichur,Janekal,7.50,2980,730,280
+2022-23,886,Raichur,Hanchinal,7.55,3650,750,265
+2022-23,887,Raichur,Jakkaladinni,8.00,4295,210,330
+2022-23,888,Raichur,Hirekotankal,7.76,6100,575,382
+2022-23,889,Ramnagara,Aralalu,8.10,1350,315,88
+2022-23,890,Ramnagara,Bairanahalli Cross,7.47,2820,880,86
+2022-23,891,Ramnagara,Banavadi,9.56,880,165,63
+2022-23,892,Ramnagara,Gonaldoddi,9.02,1160,230,150
+2022-23,893,Ramnagara,Harohalli A,8.45,1140,260,48
+2022-23,894,Ramnagara,Hegganur,8.36,1240,244,64
+2022-23,895,Ramnagara,Helagalli,8.18,1010,216,59
+2022-23,896,Ramnagara,Jalamangala A,8.15,1000,208,73
+2022-23,897,Ramnagara,Kailancha,8.06,1220,248,85
+2022-23,898,Ramnagara,Kalegowdanadoddi,8.10,1010,210,70
+2022-23,899,Ramnagara,Kanakapura,8.00,1130,244,71
+2022-23,900,Ramnagara,Kengel,8.05,1170,248,95
+2022-23,901,Ramnagara,Kottahalli,7.87,1250,310,100
+2022-23,902,Ramnagara,Kailancha,8.00,1260,440,67
+2022-23,903,Ramnagara,Magadi1,7.92,1030,270,65
+2022-23,904,Ramnagara,Malagalu,10.60,1070,255,65
+2022-23,905,Ramnagara,Nunnuru,8.94,370,100,45
+2022-23,906,Ramnagara,Panayan Palya,7.87,750,140,100
+2022-23,907,Ramnagara,Ramanagara,8.08,860,152,50
+2022-23,908,Ramnagara,S.B.Doddi,7.86,1010,196,66
+2022-23,909,Ramnagara,Uyyamballi,8.07,440,145,60
+2022-23,910,Ramnagara,Veerasagara,9.01,1350,280,74
+2022-23,911,Ramnagara,Nallahalli Doddi,7.95,1320,480,57
+2022-23,912,Ramnagara,Sugganahalli,6.99,2020,348,130
+2022-23,913,Ramnagara,Naikanahalli,8.03,1390,187,82
+2022-23,914,Ramnagara,Kadasivanahalli,8.02,730,162,57
+2022-23,915,Shivmoga,Kempegowdanagara,7.83,860,212,41
+2022-23,916,Shivmoga,Masarahalli,7.93,800,268,33
+2022-23,917,Shivmoga,Hiriyur,7.92,980,343,41
+2022-23,918,Shivmoga,Hunsekatte Junction,7.85,540,197,19
+2022-23,919,Shivmoga,Umblibailu,7.82,740,232,65
+2022-23,920,Shivmoga,Hosahalli,7.63,460,182,22
+2022-23,921,Shivmoga,Gajanur,7.82,590,177,22
+2022-23,922,Shivmoga,Mandagadde,7.83,460,167,7
+2022-23,923,Shivmoga,Nidagalale,8.10,220,76,10
+2022-23,924,Shivmoga,Bagavalli,6.95,180,40,6
+2022-23,925,Shivmoga,Gabadi,6.76,150,45,4
+2022-23,926,Shivmoga,Malur (Shimoga),7.15,270,66,21
+2022-23,927,Shivmoga,Kudumallige,6.76,200,45,9
+2022-23,928,Shivmoga,Tudki,6.45,160,40,3
+2022-23,929,Shivmoga,Theerthahalli,7.42,330,86,18
+2022-23,930,Shivmoga,Nandikatte,6.84,220,40,29
+2022-23,931,Shivmoga,Kalmane,6.58,80,25,3
+2022-23,932,Shivmoga,Megaravalli,6.43,60,20,2
+2022-23,933,Shivmoga,Naluru,6.11,140,45,5
+2022-23,934,Shivmoga,Guddekeri,6.01,70,20,2
+2022-23,935,Shivmoga,Kavurehakkalu,7.08,150,61,5
+2022-23,936,Shivmoga,Agumbe,6.41,90,25,4
+2022-23,937,Shivmoga,Kodlu,7.07,120,45,2
+2022-23,938,Shivmoga,Mytheri,7.45,200,76,4
+2022-23,939,Shivmoga,Tirthamatthur,7.36,90,35,3
+2022-23,940,Shivmoga,Hulkod,6.75,130,56,5
+2022-23,941,Shivmoga,Devangi,6.31,90,30,3
+2022-23,942,Shivmoga,Taluve,6.55,170,51,2
+2022-23,943,Shivmoga,Ganapathikatte(Surani),6.03,90,30,4
+2022-23,944,Shivmoga,Araga,6.72,130,35,6
+2022-23,945,Shivmoga,Guddekoppa,6.94,120,35,2
+2022-23,946,Shivmoga,Konandur,6.47,120,25,3
+2022-23,947,Shivmoga,Konandur Ii,7.47,240,91,11
+2022-23,948,Shivmoga,Shankarahalli,7.21,170,71,3
+2022-23,949,Shivmoga,Humacha,6.96,210,71,9
+2022-23,950,Shivmoga,Humchadakatte,6.80,250,76,6
+2022-23,951,Shivmoga,Gartikere,6.71,360,51,8
+2022-23,952,Shivmoga,Heddaripura,7.13,170,61,4
+2022-23,953,Shivmoga,Riponpet,6.90,110,35,4
+2022-23,954,Shivmoga,18Th Mile (Kote Kargya),6.72,160,35,6
+2022-23,955,Shivmoga,Kodur,6.55,210,71,1
+2022-23,956,Shivmoga,Bilehalli,7.17,200,66,4
+2022-23,957,Shivmoga,Hosanagara,6.95,110,35,3
+2022-23,958,Shivmoga,Brahmeeshwara,7.14,210,76,6
+2022-23,959,Shivmoga,Kaijegebulu,6.94,200,76,2
+2022-23,960,Shivmoga,Battemallappa,6.84,240,86,4
+2022-23,961,Shivmoga,Iruvakki,6.92,210,71,2
+2022-23,962,Shivmoga,Chennakoppa,7.32,350,146,10
+2022-23,963,Shivmoga,Hosur,6.95,180,45,2
+2022-23,964,Shivmoga,Ullur(Thyagarthi Cross),6.40,120,30,1
+2022-23,965,Shivmoga,Ariivadki,7.22,200,86,2
+2022-23,966,Shivmoga,Bheemankone,6.91,150,51,2
+2022-23,967,Shivmoga,Balasagodu,6.79,170,66,4
+2022-23,968,Shivmoga,Sagar,6.48,200,51,2
+2022-23,969,Shivmoga,Madsur Lingadalli,6.73,110,40,2
+2022-23,970,Shivmoga,Hosabale,6.77,200,71,2
+2022-23,971,Shivmoga,Sorab,7.21,250,81,21
+2022-23,972,Shivmoga,Ankaravalli,7.31,190,81,2
+2022-23,973,Shivmoga,Chandraguti,7.15,360,86,15
+2022-23,974,Shivmoga,Talaguppa,7.11,220,86,20
+2022-23,975,Shivmoga,Jaddihalli,7.57,380,136,5
+2022-23,976,Shivmoga,Anavatti,7.71,1230,369,65
+2022-23,977,Shivmoga,Shikaripura(A),7.76,1190,414,65
+2022-23,978,Shivmoga,Ambligolla,7.17,440,101,10
+2022-23,979,Shivmoga,Arekoppa,7.75,850,298,69
+2022-23,980,Shivmoga,Ayanur,7.67,1120,399,71
+2022-23,981,Shivmoga,Tavare Chatnihalli,7.80,1130,343,189
+2022-23,982,Shivmoga,Malinahanswadi,7.72,1470,394,75
+2022-23,983,Shivmoga,Sugur,7.91,1640,470,85
+2022-23,984,Shivmoga,Shimoga,8.13,930,187,40
+2022-23,985,Shivmoga,Nidigi,7.87,520,182,93
+2022-23,986,Shivmoga,Purale(Alternate To Shimoga),7.53,160,61,5
+2022-23,987,Shivmoga,Pilingiri,7.09,980,303,6
+2022-23,988,Shivmoga,Holehonnur,7.57,920,182,20
+2022-23,989,Shivmoga,Arabilachi,7.58,1360,328,52
+2022-23,990,Shivmoga,Kudlikere,7.85,230,71,42
+2022-23,991,Shivmoga,Virapur,7.51,1180,328,44
+2022-23,992,Shivmoga,Bhadravati,7.57,690,227,36
+2022-23,993,Tumkur,Kunigal,8.34,797,150,230
+2022-23,994,Tumkur,Allappana Gudde,8.05,1161,120,110
+2022-23,995,Tumkur,Mavinahalli,7.91,833,215,204
+2022-23,996,Tumkur,Hunchihalli,8.30,819,140,173
+2022-23,997,Tumkur,Mayasandra,9.38,2440,130,149
+2022-23,998,Tumkur,Turuvekere,10.25,649,40,189
+2022-23,999,Tumkur,Nonavinakere,9.82,1769,205,197
+2022-23,1000,Tumkur,Karavadikodi,7.17,820,160,177
+2022-23,1001,Tumkur,Gubbi,7.59,1770,320,206
+2022-23,1002,Tumkur,Singanahalli,8.28,1921,460,250
+2022-23,1003,Tumkur,Tumkur,10.61,531,45,155
+2022-23,1004,Tumkur,Siddaganga,8.28,1950,295,221
+2022-23,1005,Tumkur,Irkasandra,8.28,197,50,40
+2022-23,1006,Tumkur,Tiptur (New Well),10.24,4194,170,115
+2022-23,1007,Tumkur,Medihalli,9.33,4050,1020,288
+2022-23,1008,Tumkur,Navile,8.88,1548,120,202
+2022-23,1009,Tumkur,Chattasandra,8.02,337,65,64
+2022-23,1010,Tumkur,Mattigatta,8.16,778,105,205
+2022-23,1011,Tumkur,Mysorappan Palya,10.92,892,25,148
+2022-23,1012,Tumkur,Suragondanahalli,8.85,2090,170,259
+2022-23,1013,Tumkur,Balavenaralu,10.57,286,30,35
+2022-23,1014,Tumkur,Rudrapura,9.51,1384,200,305
+2022-23,1015,Tumkur,Halkurki,8.23,660,210,204
+2022-23,1016,Tumkur,Lakshmipura,8.32,657,110,103
+2022-23,1017,Tumkur,Huliyar,7.87,3180,500,307
+2022-23,1018,Tumkur,Elanadu,9.54,1204,215,207
+2022-23,1019,Tumkur,Kotagudda,8.45,789,110,225
+2022-23,1020,Tumkur,Palivalli,9.82,1535,140,105
+2022-23,1021,Tumkur,Pavagada,7.95,794,180,33
+2022-23,1022,Tumkur,Kanmamedi,9.78,1187,120,82
+2022-23,1023,Tumkur,Channa Kesavapura (Ck Pura),8.96,620,155,43
+2022-23,1024,Tumkur,Karekyathanahalli,8.80,1180,130,81
+2022-23,1025,Tumkur,Bidarigere,10.68,2960,80,184
+2022-23,1026,Tumkur,Midigesi,8.37,215,65,29
+2022-23,1027,Tumkur,Chilanahalli,7.72,1230,210,142
+2022-23,1028,Tumkur,Giriyammana Palya,7.82,950,150,80
+2022-23,1029,Tumkur,Madhugiri,10.61,281,25,19
+2022-23,1030,Tumkur,Koratigere,8.30,299,60,19
+2022-23,1031,Tumkur,Sira,9.35,1240,195,85
+2022-23,1032,Tumkur,Badavanahalli,9.83,1529,140,186
+2022-23,1033,Tumkur,Gattlaholahalli,8.42,1216,200,115
+2022-23,1034,Tumkur,Neelagondanahalli,8.00,999,220,73
+2022-23,1035,Tumkur,Durgadahalli,9.75,692,170,89
+2022-23,1036,Tumkur,Nangenahalli,9.73,731,150,61
+2022-23,1037,Udupi,Arsakatte,7.86,150,35,3
+2022-23,1038,Udupi,Hosmar,6.97,140,25,10
+2022-23,1039,Udupi,Modabidri,6.57,95,20,2
+2022-23,1040,Udupi,Sampige,6.89,75,25,8
+2022-23,1041,Udupi,Thodur,7.28,150,45,4
+2022-23,1042,Udupi,Kannagauru,7.08,280,65,3
+2022-23,1043,Udupi,Uchila A,6.48,130,25,3
+2022-23,1044,Udupi,Koup Uliyargoli,6.10,175,35,20
+2022-23,1045,Udupi,Katpadi,6.97,110,20,4
+2022-23,1046,Udupi,Kunjargiri Cross,6.46,140,30,3
+2022-23,1047,Udupi,Bantkal,6.55,360,20,5
+2022-23,1048,Udupi,Kurkal,6.78,160,30,4
+2022-23,1049,Udupi,Malpe,7.78,450,185,14
+2022-23,1050,Udupi,Santekatte,7.32,305,50,7
+2022-23,1051,Udupi,Brahmavara,7.13,295,75,3
+2022-23,1052,Udupi,Barkur,7.08,200,40,5
+2022-23,1053,Udupi,Sabirikatte,7.39,155,45,4
+2022-23,1054,Udupi,Shiroor,7.16,140,35,2
+2022-23,1055,Udupi,Mairkumbe,6.87,160,45,18
+2022-23,1056,Udupi,Mandarthi,6.42,145,25,3
+2022-23,1057,Udupi,Kokkrani,6.61,170,25,4
+2022-23,1058,Udupi,Karje,6.86,105,30,2
+2022-23,1059,Udupi,Pethri,7.20,240,65,5
+2022-23,1060,Udupi,Kukkenahalli,7.09,235,65,6
+2022-23,1061,Udupi,Perdur,7.03,110,25,2
+2022-23,1062,Udupi,Jodukatteguddeangadi,6.73,145,30,3
+2022-23,1063,Udupi,Kunji Bettu,6.77,235,35,8
+2022-23,1064,Udupi,Udipi,6.53,215,45,11
+2022-23,1065,Udupi,Hangarkatta,7.62,360,110,16
+2022-23,1066,Udupi,Airodi,7.68,325,95,22
+2022-23,1067,Udupi,Sasthana,6.98,240,60,29
+2022-23,1068,Udupi,Saligrama,7.20,300,55,19
+2022-23,1069,Udupi,Kota,7.31,160,50,8
+2022-23,1070,Udupi,Mannuru,7.20,290,50,16
+2022-23,1071,Udupi,Thekatte,6.70,200,30,2
+2022-23,1072,Udupi,Kumbhasi,6.93,155,35,3
+2022-23,1073,Udupi,Gopadi,6.94,120,25,3
+2022-23,1074,Udupi,Asod Kalavara,8.83,140,35,3
+2022-23,1075,Udupi,Hunse Makki,6.54,75,20,2
+2022-23,1076,Udupi,Kandlur,8.15,365,70,47
+2022-23,1077,Udupi,Ankadakatte,7.29,145,40,25
+2022-23,1078,Udupi,Kundapura,7.21,440,135,35
+2022-23,1079,Udupi,Trasi,7.50,155,40,20
+2022-23,1080,Udupi,Marvanthe,7.16,145,35,22
+2022-23,1081,Udupi,Kirimanjeshwar,6.66,140,40,21
+2022-23,1082,Udupi,Nadanavana,6.67,130,45,28
+2022-23,1083,Udupi,Baindur,7.37,815,145,61
+2022-23,1084,Udupi,Vastre,7.14,180,35,23
+2022-23,1085,Udupi,Golihole,6.98,150,45,24
+2022-23,1086,Udupi,Areshirur,6.56,170,50,25
+2022-23,1087,Udupi,Halkal,6.89,205,50,27
+2022-23,1088,Udupi,Kollur,6.97,395,100,31
+2022-23,1089,Udupi,Idoor Kunjadi,6.78,130,25,14
+2022-23,1090,Udupi,Vandse,7.01,440,85,45
+2022-23,1091,Udupi,Neralakatte,6.94,150,30,18
+2022-23,1092,Udupi,Siddapura,7.13,270,65,25
+2022-23,1093,Udupi,Kerebailu,7.16,300,60,32
+2022-23,1094,Udupi,Shankaranarayana,7.01,210,30,18
+2022-23,1095,Udupi,Haliyadi Jn,6.85,220,40,14
+2022-23,1096,Udupi,Goliangadi,6.56,135,30,17
+2022-23,1097,Udupi,Aradi,6.87,210,45,24
+2022-23,1098,Udupi,Madamakki,7.12,135,35,18
+2022-23,1099,Udupi,Someshwar,6.92,140,45,24
+2022-23,1100,Udupi,Hebbri,6.87,160,50,25
+2022-23,1101,Udupi,Mudardi,7.32,270,65,33
+2022-23,1102,Udupi,Mata Bettu Maniyala,7.03,205,35,24
+2022-23,1103,Udupi,Ajekar,6.87,160,30,18
+2022-23,1104,Udupi,Yenni Hole,7.07,155,40,21
+2022-23,1105,Udupi,Nitte,6.76,160,35,22
+2022-23,1106,Udupi,Kukandaur,6.94,195,45,26
+2022-23,1107,Udupi,Bailur,7.13,300,65,29
+2022-23,1108,Udupi,Badami Katte,6.69,160,35,22
+2022-23,1109,Udupi,Miyar,6.61,190,40,22
+2022-23,1110,Udupi,Bajgoli,7.36,135,45,8
+2022-23,1111,Uttara Kannada,Kanagod,7.33,160,51,0
+2022-23,1112,Uttara Kannada,Siddapura Nk,6.54,340,76,39
+2022-23,1113,Uttara Kannada,Sunkatti,6.79,90,30,0
+2022-23,1114,Uttara Kannada,Golgod,6.86,190,81,3
+2022-23,1115,Uttara Kannada,Hosalli,7.09,110,40,0
+2022-23,1116,Uttara Kannada,Hematemane,7.18,60,20,0
+2022-23,1117,Uttara Kannada,Mavinagundi,6.93,90,30,0
+2022-23,1118,Uttara Kannada,Basvanabail,6.88,90,30,4
+2022-23,1119,Uttara Kannada,Kabbinahakkalu,6.76,130,40,0
+2022-23,1120,Uttara Kannada,Gerusoppa Kpc Colony,6.73,170,51,0
+2022-23,1121,Uttara Kannada,Moodkani (Gudekeri),6.88,130,45,0
+2022-23,1122,Uttara Kannada,Dibbangal,6.74,280,81,8
+2022-23,1123,Uttara Kannada,Hirematha,6.80,470,141,24
+2022-23,1124,Uttara Kannada,Idagunji,7.20,140,51,0
+2022-23,1125,Uttara Kannada,Shirali,7.39,90,30,0
+2022-23,1126,Uttara Kannada,Bhatkal,7.00,260,86,21
+2022-23,1127,Uttara Kannada,Murudeswar,7.31,300,96,13
+2022-23,1128,Uttara Kannada,Manki,7.61,170,61,5
+2022-23,1129,Uttara Kannada,Haldipur,7.40,190,71,6
+2022-23,1130,Uttara Kannada,Dhareshwara,7.60,100,30,5
+2022-23,1131,Uttara Kannada,Kumta,7.30,170,51,3
+2022-23,1132,Uttara Kannada,Chandavar(Mallapur),7.23,150,45,0
+2022-23,1133,Uttara Kannada,Deevalli,7.10,130,45,0
+2022-23,1134,Uttara Kannada,Badal,7.06,90,25,0
+2022-23,1135,Uttara Kannada,Dodamane.K,6.94,80,25,0
+2022-23,1136,Uttara Kannada,Vandatte,6.74,120,35,0
+2022-23,1137,Uttara Kannada,Bilgi,6.79,190,51,6
+2022-23,1138,Uttara Kannada,Uppadike-Haladota Cross,6.68,470,212,0
+2022-23,1139,Uttara Kannada,Mandlikoppa,7.49,130,30,0
+2022-23,1140,Uttara Kannada,Sampagod,7.32,210,71,2
+2022-23,1141,Uttara Kannada,Tyagli,7.49,90,30,0
+2022-23,1142,Uttara Kannada,Kansur,7.09,300,91,23
+2022-23,1143,Uttara Kannada,Amminahalli,7.12,120,30,0
+2022-23,1144,Uttara Kannada,Kolgibis,6.89,150,56,0
+2022-23,1145,Uttara Kannada,Kursi,6.96,90,25,5
+2022-23,1146,Uttara Kannada,Bandal,7.01,110,35,0
+2022-23,1147,Uttara Kannada,Ragi Hosalli,6.79,260,81,12
+2022-23,1148,Uttara Kannada,Alakod,6.89,110,30,0
+2022-23,1149,Uttara Kannada,Antarvalli,7.00,90,25,0
+2022-23,1150,Uttara Kannada,Mirjan,7.28,80,25,0
+2022-23,1151,Uttara Kannada,Bargi,7.27,180,45,2
+2022-23,1152,Uttara Kannada,Torke,7.60,240,81,3
+2022-23,1153,Uttara Kannada,Gokarna(A),7.86,200,61,6
+2022-23,1154,Uttara Kannada,Madangeri,7.91,330,91,5
+2022-23,1155,Uttara Kannada,Ankola,7.73,170,56,7
+2022-23,1156,Uttara Kannada,Keni,7.79,160,61,8
+2022-23,1157,Uttara Kannada,Belikere(Nk),7.68,160,45,2
+2022-23,1158,Uttara Kannada,Amadalli,8.14,370,116,11
+2022-23,1159,Uttara Kannada,Arge Karwar,7.90,240,71,6
+2022-23,1160,Uttara Kannada,Sadashivgad,8.10,550,212,18
+2022-23,1161,Uttara Kannada,Majalli,8.23,240,146,4
+2022-23,1162,Uttara Kannada,Karwar,7.99,690,258,32
+2022-23,1163,Uttara Kannada,Asnoti,8.21,300,121,22
+2022-23,1164,Uttara Kannada,Honakona,8.26,170,71,0
+2022-23,1165,Uttara Kannada,Gopishitta,8.39,180,66,0
+2022-23,1166,Uttara Kannada,Hapkarni,8.27,120,40,0
+2022-23,1167,Uttara Kannada,Gotegali,8.20,200,66,0
+2022-23,1168,Uttara Kannada,Kadra(Alt),8.06,330,96,10
+2022-23,1169,Uttara Kannada,Anashi,8.14,240,91,2
+2022-23,1170,Uttara Kannada,Nujje,8.10,160,61,0
+2022-23,1171,Uttara Kannada,Kumbarwada,8.19,160,61,2
+2022-23,1172,Uttara Kannada,Joida,8.14,380,146,9
+2022-23,1173,Uttara Kannada,Dandeli,8.19,750,263,40
+2022-23,1174,Uttara Kannada,Kulgi,8.22,1440,591,56
+2022-23,1175,Uttara Kannada,Bhagavathi,8.59,450,162,23
+2022-23,1176,Uttara Kannada,Douginala,8.44,890,328,20
+2022-23,1177,Uttara Kannada,Kannegeri,7.56,270,96,0
+2022-23,1178,Uttara Kannada,Yellapur,7.91,680,187,36
+2022-23,1179,Uttara Kannada,Madanur,8.24,640,263,26
+2022-23,1180,Uttara Kannada,Mainalli,8.06,810,333,21
+2022-23,1181,Uttara Kannada,Mundgod,8.15,1400,515,62
+2022-23,1182,Uttara Kannada,Katur,8.48,360,101,8
+2022-23,1183,Uttara Kannada,Malagi,8.09,240,66,3
+2022-23,1184,Uttara Kannada,Vadageri,8.12,460,126,41
+2022-23,1185,Uttara Kannada,Yekkombe,8.25,310,91,17
+2022-23,1186,Uttara Kannada,Islur,8.24,440,162,18
+2022-23,1187,Uttara Kannada,Sirsi,8.33,220,81,0
+2022-23,1188,Uttara Kannada,Arekoppa,8.51,140,51,0
+2022-23,1189,Uttara Kannada,Unchalli,8.19,280,96,0
+2022-23,1190,Uttara Kannada,Banavasi,8.17,350,131,10
+2022-23,1191,Vijayanagara,Ittigudi,7.11,2460,818,105
+2022-23,1192,Vijayanagara,Ananthanahalli,7.69,2580,444,118
+2022-23,1193,Vijayanagara,D.Mallapura,7.84,1450,207,79
+2022-23,1194,Vijayanagara,Harpanahalli(Alternativ e),7.95,1180,192,61
+2022-23,1195,Vijayanagara,Harkanalu,7.53,1840,566,102
+2022-23,1196,Vijayanagara,Magala,7.61,4070,833,450
+2022-23,1197,Vijayanagara,Hagaranur,7.73,2110,424,104
+2022-23,1198,Vijayanagara,Jogikallu,7.86,1710,268,100
+2022-23,1199,Vijayanagara,Yeshwanthnagar,7.60,3710,1151,182
+2022-23,1200,Vijayanagara,Sandur (Alternate Well),9.16,1340,247,89
+2022-23,1201,Vijayanagara,Sotri Ganganpura,8.31,1860,278,101
+2022-23,1202,Vijayanagara,Hospet(A),8.17,710,152,26
+2022-23,1203,Vijayanagara,Hampi(A),7.20,590,167,33
+2022-23,1204,Vijayanagara,Mariyamanhalli(A),7.78,1030,242,95
+2022-23,1205,Vijayanagara,Danapura,7.52,3870,1015,317
+2022-23,1206,Vijayanagara,Kamalapuram(A),7.42,1570,379,114
+2022-23,1207,Vijayanagara,76 Venkatapura,8.46,2130,258,91
+2022-23,1208,Vijayanagara,No.10 Muddapura,8.66,750,187,63
+2022-23,1209,Vijayanagara,Kurugodu,8.02,900,187,64
+2022-23,1210,Yadgir,Madarkki,7.91,660,170,75
+2022-23,1211,Yadgir,Mudubal,8.05,900,225,80
+2022-23,1212,Yadgir,Gurmitakal,7.81,900,320,107
+2022-23,1213,Yadgir,Balashettihalli,7.77,960,255,101
+2022-23,1214,Yadgir,Wajjal,7.73,1308,320,200
+2022-23,1215,Yadgir,Kakkeri,7.85,1388,220,140
+2022-23,1216,Yadgir,Hulkal,8.37,1800,270,264
+2022-23,1217,Yadgir,Shahpur,8.05,1850,360,190
+2022-23,1218,Yadgir,Shantapura,8.54,2150,580,50
+2022-23,1219,Yadgir,Malla K,8.17,2200,320,533
+2022-23,1220,Yadgir,Ukkinal,8.25,2490,300,100
+2022-23,1221,Yadgir,Hebbal,8.30,2840,340,470
+2022-23,1222,Yadgir,Hunsagi,8.26,2990,440,320
+2022-23,1223,Yadgir,Managinahal,8.75,4860,420,240
+2022-23,1224,Yadgir,Khembhavi,7.49,6700,1860,576

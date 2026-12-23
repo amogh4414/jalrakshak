@@ -78,7 +78,7 @@ Response fields: `sample_id`, `schema_version` (`"1"`), `status` (`complete`/`pa
 - **422** returns `{"detail":[{"field":"ph","message":"…"}]}`. **503** if all models unavailable.
 - **GET /health** returns HTTP 200 `{status, components, limitation}` (session-protected on `public_app:app`).
 - **POST /api/v1/screen-csv** accepts raw UTF-8 CSV (`Content-Type: text/csv`, max 100 rows / 256 KiB). Valid rows include canonical `measurements` alongside `result`. Saved automatically to the active job in hosted mode.
-- **POST /api/v1/analyst** (`mode`: `sample`, `question`, `disagreement`, `batch` 1–100 rows, `lab_report`; optional `use_gemini`, max 64 KiB). In hosted mode, resolves previously saved `sample_id` + exact canonical measurements inside the active job; returns **`409`** if unscreened. Provider failures gracefully return HTTP 200 deterministic evidence with `fallback_reason`. See [AI Analyst handoff](handoff/AI_ANALYST.md).
+- **POST /api/v1/analyst** accepts conversational questions and ID-based saved evidence. See [Analyst request formats](#analyst-request-formats) for authenticated access, saved sample and investigation context, and legacy v1 measurement requests. Provider failures return HTTP 200 deterministic evidence with a fallback reason.
 
 ---
 
@@ -175,3 +175,307 @@ Allowed headers: `Content-Type`, `X-Jalrakshak-Request`, `X-Jalrakshak-Job`. Alw
 
 ## 8. Shared QA & Muse Coordination Notes
 See [handoff/INTEGRATION_QA.md](handoff/INTEGRATION_QA.md) for the exact API mismatch list between `muse-frontend/API_REQUIREMENTS.md` and the live backend, proxy gaps, concurrency QA results, and multi-port startup checklist.
+
+## 9. Investigation reports, corrective work and referrals
+
+These routes use the authenticated `public_app`. Browser clients use the
+existing secure session cookie. Android clients use
+`Authorization: Bearer <access_token>`. Writes require
+`X-Jalrakshak-Request: 1` and `Content-Type: application/json`. Operator
+routes require `X-Jalrakshak-Job: <job_id>` and an active assignment.
+Administrator routes use the report or job ID in the path. All responses
+use `Cache-Control: no-store`. Timestamps are Unix seconds.
+
+| Method and full path | Role | Request | HTTP 200 response |
+|---|---|---|---|
+| POST /api/v1/operator/report | Assigned operator | Draft input; include current `version` to revise a returned report | Report |
+| GET /api/v1/operator/report | Assigned operator | None | Report and history |
+| PATCH /api/v1/operator/report | Assigned draft author | Draft input with `version` | Report with refreshed draft evidence |
+| POST /api/v1/operator/report/submit | Assigned draft author | `{version}` | Report |
+| GET /api/v1/operator/investigation-status | Assigned operator | None | Investigation status |
+| GET /api/v1/admin/investigations/{job_id}/status | Admin | None | Investigation status |
+| GET /api/v1/admin/reports | Admin | Optional `after` cursor and `status` of `submitted` or `in_review` | Review queue items with a nullable `next` cursor |
+| GET /api/v1/admin/reports/{report_id} | Admin | None | Report and full decision history |
+| POST /api/v1/admin/reports/{report_id}/decisions | Admin | Decision input | Report |
+| POST /api/v1/admin/reports/{report_id}/corrective-work | Admin | Corrective decision input | Decision event and nullable `work_order`. Lab-testing branch returns Report. |
+| GET /api/v1/admin/reports/{report_id}/work-order | Admin | None | WorkOrder |
+| POST /api/v1/admin/reports/{report_id}/work-order/status | Admin | Work progress input | WorkOrder |
+| POST /api/v1/admin/reports/{report_id}/referral | Admin | Referral input | Referral |
+| GET /api/v1/admin/reports/{report_id}/referral | Admin | None | Referral |
+| POST /api/v1/admin/reports/{report_id}/referral/status | Admin | Referral progress input | Referral |
+| GET /api/v1/admin/reports/{report_id}/export | Admin | None | Reviewed report as a secure JSON attachment |
+
+Draft input uses optional `observations`, `recommendations` (each up to 4,000
+characters), and `location` (up to 500 characters). Linked complaints supply a
+default location. Unlinked investigations must set a location before submitting.
+Draft creation requires screened evidence. A save refreshes the evidence preview.
+Submission freezes the preview on that version. AI analysis is optional.
+
+Decision input uses `{version, decision, justification?, remarks?, priority?,
+recommended_action?, summary_text?}`. `justification` needs 12–4,000 characters
+for every decision except `review`. `summary_text` is required for `publish`.
+`recommended_action` is required for `recommend_intervention`. Priority defaults to
+`routine`. Decision values are `review`, `approve`, `return_for_revision`,
+`request_testing`, `recommend_intervention`, `publish`, and `resolve`.
+
+Corrective decision input uses `{version, decision, confirmed: true, justification,
+priority?, public_summary?, work_description?, recommended_action?,
+responsible_authority?, target_completion_date?, remarks?}`. Decision values are
+`corrective_work_required`, `no_corrective_work_required`, and
+`additional_laboratory_testing_required`. The first two require an approved report
+and the original linked complaint. Both require a separate public summary.
+Required work also needs a work description (12–4,000 characters), corrective
+action and responsible authority (up to 500 characters each), and accepts a target
+date in YYYY-MM-DD format. The laboratory option applies to a submitted report
+awaiting an outcome and uses the standard `request_testing` transition. It
+returns the Report. If the decision is no corrective work, its event's `remarks`
+holds the public summary.
+
+Work progress input uses `{version, status, confirmed: true, justification,
+remarks?, completion_evidence?, verification_details?}`. `assigned` and
+`in_progress` require a meaningful internal note in `remarks`. `completed`
+requires `completion_evidence`. `completion_verified` requires
+`verification_details`. Evidence fields are text or references and require
+12–4,000 characters. The decision `resolve` closes the job and marks verified
+work `resolved`. All work assignments refer to recorded internal workflow.
+External government submission is recorded through the referral workflow.
+
+Referral input uses `{version, confirmed: true, authority, evidence_summary,
+verified_recipient?, recipient_verification?}`. `evidence_summary` requires
+12–4,000 characters. Provide both recipient details and the verification reference
+or omit both. Referral preparation uses the recorded intervention decision's
+priority and recommended action. The authority enum is `gram_panchayat`,
+`municipal_water_department`, `district_administration`,
+`public_health_department`, `water_supply_authority`,
+`pollution_control_authority`, and `other_authorized_authority`.
+
+Referral progress input uses `{version, confirmed: true, status,
+evidence_reference, channel?}`. The reference requires 12–4,000 characters.
+A channel is required for external submission and acknowledgement. Save the
+actual receipt, registry reference, or auditable manual confirmation text.
+The API stores the channel and evidence in the audit event.
+
+Priority values are `routine`, `requires_attention`, `urgent`, and `critical`.
+Intervention actions are `further_laboratory_testing`, `water_source_inspection`,
+`distribution_system_investigation`, `treatment_or_remediation_assessment`,
+`alternative_water_supply_assessment`, and `continued_monitoring`.
+
+### Response shapes
+
+```text
+ReportVersion = {report_id: string, version: integer, operator_id: string,
+  status: ReportStatus, evidence: Evidence, observations: string,
+  recommendations: string, created: integer, submitted: integer|null}
+Report = ReportVersion + {job_id: string, versions: ReportVersion[], events: Event[],
+  investigation_status: string, work_order?: WorkOrder|null}
+Evidence = {complaint_id: string|null, job_name: string, location: string|null,
+  samples: {record_id: integer, sample_id: string|null, created: integer,
+            measurements: object, screening: ScreenResponse}[],
+  analysis: {record_id: integer, result: AnalystResponse}|null, limitations: string[]}
+Event = {id: string, report_id: string, version: integer, type: string, created: integer,
+  actor_id?: string, remarks?: string, justification?: string, priority?: string,
+  recommended_action?: string}
+ReviewQueueItem = {report_id: string, version: integer, status: ReportStatus,
+  operator_id: string, submitted: integer, job_id: string, job_name: string}
+InvestigationStatus = {job_id: string, investigation_status: string,
+  events: {type: string, version?: integer, created: integer|null}[]}
+WorkOrder = {id: string, complaint_id: string, tracking_number: string, job_id: string,
+  report_id: string, version: integer, decision_id: string, status: WorkStatus,
+  details: {work_description: string, recommended_action: string, responsible_authority: string,
+    priority: string, target_completion_date: string|null, public_summary: string,
+    administrative_remarks: string},
+  approved_by: string, approved_at: integer, updated: integer,
+  completion_evidence: string|null, verification_details: string|null}
+Referral = {id: string, report_id: string, version: integer, status: ReferralStatus,
+  created: integer, details: {job_id: string, location: string, authority: string,
+    verified_recipient: string|null, recipient_verification: string|null, evidence_summary: string,
+    decision: Event, supporting_report: string, limitation: string}}
+```
+
+Existing village complaint list and detail responses add `workflow_status`,
+`progress_updates: string[]`, and
+`corrective_work: {work_order_id: string|null, status: string, summary: string}|null`.
+Use `workflow_status` for the current display state and `progress_updates` for
+public milestone codes. The existing CMP ID and legacy `status` remain available.
+Public workflows use `concern_received`, `complaint_verified`,
+`investigation_assigned`, `samples_analysed`, `report_submitted`,
+`under_administrative_review`, `additional_testing_requested`,
+`corrective_work_approved`, `no_corrective_work_recommended`,
+`work_awaiting_assignment`, `work_assigned`, `work_in_progress`, `work_completed`,
+`completion_verified`, `complaint_resolved`, `referral_prepared`,
+`referred_to_relevant_authority`, `reviewed_findings_available`,
+`investigation_resolved`, and `complaint_rejected` as applicable.
+
+Example approval request and relevant fields on the original complaint:
+
+```json
+{
+  "version": 2,
+  "decision": "corrective_work_required",
+  "confirmed": true,
+  "justification": "The reviewed evidence supports inspecting the affected distribution line.",
+  "work_description": "Inspect the distribution line serving the school tap.",
+  "recommended_action": "Inspect and document the affected section",
+  "responsible_authority": "Municipal Water Department",
+  "priority": "urgent",
+  "target_completion_date": "2027-01-15",
+  "public_summary": "Corrective inspection has been approved internally."
+}
+```
+
+```json
+{
+  "id": "CMP-8D4A7C32",
+  "status": "assigned",
+  "workflow_status": "work_awaiting_assignment",
+  "progress_updates": ["concern_received", "complaint_verified", "investigation_assigned",
+    "samples_analysed", "report_submitted", "corrective_work_approved", "work_awaiting_assignment"],
+  "corrective_work": {
+    "work_order_id": "WRK-000001",
+    "status": "work_awaiting_assignment",
+    "summary": "Corrective inspection has been approved internally."
+  }
+}
+```
+
+### Transitions and errors
+
+- An assigned operator takes screened samples into `draft`, then submits that
+  version to `submitted`. An admin can mark it `in_review`. Both states are
+  in the review queue. Either review state can move to `approved`,
+  `revision_required`, or `additional_testing_requested`. The last two
+  allow a new draft version. Submitted evidence remains historical.
+- Report approval allows a separate corrective-work decision. The required-work
+  branch creates a single work order with the original complaint's CMP ID and
+  updates its tracking projection atomically. Work moves from
+  `awaiting_assignment` to `assigned`, `in_progress`, `completed`,
+  `completion_verified`, then `resolved`. The no-work branch creates a
+  decision and updates the same CMP tracker.
+- An approved report can be published, recommended for intervention, or
+  resolved by an admin subject to outstanding work and referral checks.
+  Prepare a referral after recording the intervention recommendation.
+  Preparation yields `prepared`. The draft value is reserved for unsent
+  drafts. `prepared` can move to `awaiting_external_submission` or
+  `submitted_through_verified_channel`. Awaiting submission can move to
+  confirmed submission. Confirmed submission can move to `acknowledged`
+  or `action_pending`. Acknowledgement can also advance to pending action.
+  An admin can close a referral from acknowledged or pending action through
+  the investigation's `resolve` decision. External actions are manual.
+- Existing operator requests remain available, including additional lab
+  requests. The legacy publish-summary endpoint remains available for jobs
+  without a first-class report. Once a report exists, publish through the
+  report decision using `decision: "publish"`.
+- Errors use `{"detail":"…"}` except existing field validation arrays.
+  `401` requires sign-in, `403` indicates role, assignment or write-header
+  failure, `404` indicates an unavailable record, `409` indicates a
+  stale version, incompatible transition or conflicting replay, `413`
+  indicates an oversized request, and `422` indicates invalid input.
+  Exact consequential decision retries are replayed, and conflicting
+  outcomes are serialized through SQLite write transactions.
+
+### Analyst request formats
+
+Use a signed-in admin or operator session and `X-Jalrakshak-Request: 1`.
+Pass `X-Jalrakshak-Job` for saved evidence. The server rejects an invalid
+or unauthorized job header. A general question can omit the job header.
+The response retains `schema_version`, `mode`, `title`, `source`, `model`,
+`fallback_reason`, `sample_ids`, `sections`, and `limitation`.
+
+| Purpose | JSON body |
+|---|---|
+| Greeting or general question | `{"mode":"question","question":"Hi","use_gemini":true}` |
+| Ask about the active investigation | `{"mode":"question","question":"Analyse my investigation and tell me what to do next"}` |
+| Force investigation context | `{"mode":"investigation","question":"Explain the flags"}` |
+| Explain one saved sample | `{"mode":"sample","sample_id":"WQ-0047"}` |
+| Ask about one saved sample | `{"mode":"question","sample_id":"WQ-0047","question":"Why was it flagged?"}` |
+
+Investigation questions use up to 100 of the most recently saved screenings,
+including CSV uploads. The response identifies when that set is a subset.
+An authorized empty investigation returns a message explaining how to add
+evidence. Sample ID lookup is scoped to the active job and uses the latest
+saved row for that ID. Missing IDs return 404. Existing callers may still
+pass one canonical `sample` object or 1?100 canonical `samples` in batch
+mode. In the hosted app those legacy measurements must match saved
+screenings in the active job. The request body limit is 64 KiB.
+
+## 10. Validated missing-measurement screening
+
+Browser clients use `?missing_policy=validated` on `POST /api/v1/screen`,
+`POST /api/v1/screen-csv` and `POST /api/v1/screen-csv/upload`. The existing
+session, job and request headers are required. The original v1 validation and
+DTO behavior remain the default for callers that omit the query parameter.
+
+In validated mode, unavailable measurements may be null or omitted. CSVs may
+contain a subset of the canonical measurement columns with at least one
+measurement header. Present values use the original numerical validation and
+source units. Each validated result adds:
+
+```text
+measurement_evidence = {
+  policy: "validated",
+  status: "measured" | "estimated" | "insufficient",
+  measured: { [measurement]: number },
+  estimated: { [measurement]: { value: number, lower: number, upper: number, nominal_coverage: number } },
+  unavailable: string[],
+  message: string|null
+}
+```
+
+A missing pattern can be estimated only if its exact combination passed the
+predeclared checks for every missing target. Available inputs have to be inside
+the supporting training ranges. An estimated screening remains `partial` and
+requires measurement verification. If the pattern is unsupported, inference
+is withheld and HTTP 200 returns `status: "partial"`, unavailable component
+results, and `summary.action: "Insufficient data — laboratory testing required."`
+A valid CSV row with insufficient evidence is a screening outcome, while an
+invalid input remains a row validation error. The current trained manifest has
+zero approved patterns. Saved sample measurements remain raw, with estimates
+and evidence inside the screening output. Investigation snapshots and reviewed
+exports preserve both.
+
+## 11. Optional Karnataka groundwater comparison
+
+Append `&groundwater_profile=karnataka` to any of the three validated screening
+routes in section 10. The query option also works with the legacy policy and
+preserves its required fields. An omitted option preserves the original output.
+An unknown region returns 422. Authentication and job isolation are unchanged.
+Only select this option for Karnataka groundwater, and for a CSV only if all
+rows meet that condition.
+
+`POST /api/v1/screen?missing_policy=validated&groundwater_profile=karnataka`
+accepts this subset from CGWB 2022–23 serial 10.
+
+```json
+{"Conductivity":1690,"Hardness":379,"Sulfate":100}
+```
+
+Conductivity must be measured in µS/cm at 25 °C, total hardness in mg/L as
+CaCO₃ and sulfate in mg/L. The additional field in the returned screening
+result or valid CSV row result has this shape.
+
+```json
+{
+  "groundwater_profile": {
+    "status":"ok",
+    "model_id":"cgwb-karnataka-2019-20-k2-v1",
+    "label":"Lower mineralization profile",
+    "measured":{"Conductivity":1690,"Hardness":379,"Sulfate":100},
+    "training_medians":{"Conductivity":591.5,"Hardness":160.0,"Sulfate":52.0},
+    "limitation":"Descriptive Karnataka groundwater chemistry only. No potability labels or safety inference."
+  }
+}
+```
+
+The example still returns `status: "partial"` at the top level and requires
+laboratory testing. The regional label can describe higher or lower
+mineralization. Missing, out-of-range inputs or an unavailable regional model
+produce `{status:"unavailable",model_id:string,reason:string}` in that field.
+No estimated values enter this comparison. It is stored in the screening
+snapshot and has no effect on any original decision.
+
+For staff, `GET /api/v1/evaluation/metrics` keeps the nine-field held-out score
+in `metrics.cluster`. When the regional model is loaded, the separate top-level
+`groundwater_profile` includes `weighted_silhouette`, `weighted_validation_silhouette`,
+`scored_folds`, `scored_rows`, `fold_silhouettes` (array of numbers),
+`folds_passing_size_and_separation` and `in_range` (the same test fields
+restricted to measured values within each training fold's ranges).

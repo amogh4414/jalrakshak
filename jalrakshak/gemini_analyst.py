@@ -4,8 +4,8 @@ import json
 import os
 import time
 
-DEFAULT_MODEL = "gemini-3.5-flash-lite"
-TIMEOUT_SECONDS = 8
+DEFAULT_MODEL = "gemini-3.5-flash"
+TIMEOUT_SECONDS = 12
 SYSTEM = (
     "Select the evidence blocks that answer the water-screening request. Order them by relevance. "
     "Use only supplied section IDs. If the evidence cannot answer a question, return an empty list. "
@@ -17,7 +17,8 @@ SYSTEM = (
 
 class GeminiAnalyst:
     def __init__(self):
-        self.key = os.environ.get("GEMINI_API_KEY", "").strip()
+        self.key = (os.environ.get("GEMINI_API_KEY", "").strip()
+                    or os.environ.get("GOOGLE_API_KEY", "").strip())
         self.model = os.environ.get("GEMINI_ANALYST_MODEL", DEFAULT_MODEL).strip() or DEFAULT_MODEL
         self.client = None
         self.verified = False
@@ -59,9 +60,9 @@ class GeminiAnalyst:
                 if question:
                     question = question.replace(self.key, "[redacted]")
                 config = {"system_instruction": SYSTEM, "response_mime_type": "application/json",
-                          "response_json_schema": schema, "max_output_tokens": 180}
-                if self.model.removeprefix("models/") == DEFAULT_MODEL:
-                    config["thinking_config"] = {"thinking_level": "minimal"}
+                          "response_json_schema": schema, "max_output_tokens": 512}
+                if self.model.removeprefix("models/") in (DEFAULT_MODEL, "gemini-3.5-flash-lite"):
+                    config["thinking_config"] = {"thinking_level": "low"}
                 response = await self.client.models.generate_content(
                     model=self.model, contents=json.dumps({
                         "mode": mode, "question": question, "facts": evidence,
@@ -83,11 +84,18 @@ class GeminiAnalyst:
         except (ValueError, TypeError):
             self.retry_after = time.monotonic() + 30
             return None, "gemini_invalid_selection"
-        except Exception:
+        except ImportError:
+            self.retry_after = time.monotonic() + 30
+            return None, "gemini_sdk_unavailable"
+        except Exception as exc:
             # Provider exceptions can carry request metadata. Do not log or return them.
             self.verified = False
-            self.retry_after = time.monotonic() + 30
-            return None, "gemini_unavailable"
+            status = getattr(exc, "code", None)
+            self.retry_after = time.monotonic() + (60 if status == 429 else 30)
+            reason = {400: "gemini_request_rejected", 401: "gemini_authentication_failed",
+                      403: "gemini_authentication_failed", 404: "gemini_model_unavailable",
+                      429: "gemini_rate_limited"}.get(status, "gemini_unavailable")
+            return None, reason
         finally:
             self.busy = False
 

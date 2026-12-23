@@ -6,7 +6,7 @@ Native Kotlin + Jetpack Compose + Material 3 Android application for **JalRaksha
 
 ## Technology Stack
 
-- **Language:** Kotlin (built-in KGP via AGP `9.4.1`)
+- **Language:** Kotlin (built-in KGP via AGP `9.5.3`)
 - **UI:** Jetpack Compose + Material 3 (light & dark themes)
 - **Architecture:** MVVM + Repository pattern + Coroutines & `StateFlow`
 - **Navigation:** Navigation Compose with role-based graphs (`village`, `operator`, `admin`)
@@ -44,7 +44,7 @@ android-app/
 
 ## Opening in Android Studio (Windows)
 
-1. Open Android Studio (`2026.2.3` or compatible with AGP `9.4.1`).
+1. Open Android Studio (`2026.2.3` or compatible with AGP `9.5.3`).
 2. Select **Open** and choose the `android-app/` folder inside the repository.
 3. Wait for Gradle Sync to finish (uses Android Studio's embedded JBR).
 4. Run on an Android Emulator (API 26+) or physical Android device with USB debugging enabled.
@@ -54,7 +54,7 @@ android-app/
 1. On the **Sign In** screen, tap **Connected Backend → Configure**.
 2. Enter the **port 8000 HTTPS URL** from VS Code Dev Tunnels (without trailing slash), e.g.:
    ```text
-   https://xxxxx-8000.inc1.devtunnels.ms
+   https://your-backend.example.org
    ```
 3. Remote backends **must** use HTTPS. Plain HTTP is allowed only for local development:
    - Emulator reaching host loopback: `http://10.0.2.2:8000`

@@ -1,0 +1,104 @@
+{
+  "limitation": "Screening prototype only. Confirm findings with appropriate laboratory testing. This tool cannot certify drinking water.",
+  "selected": "random_forest",
+  "validation_review_budget": 0.4,
+  "thresholds": {
+    "random_forest": 0.667818280732547
+  },
+  "validation": {
+    "random_forest": {
+      "n": 655,
+      "average_precision_class_0": 0.750357247495473,
+      "roc_auc_class_0": 0.6774019607843137,
+      "balanced_accuracy": 0.6220098039215687,
+      "confusion_matrix_labels_0_1": [
+        [
+          198,
+          202
+        ],
+        [
+          64,
+          191
+        ]
+      ],
+      "per_class": {
+        "0": {
+          "precision": 0.7557251908396947,
+          "recall": 0.495,
+          "f1-score": 0.5981873111782477,
+          "support": 400.0
+        },
+        "1": {
+          "precision": 0.4860050890585242,
+          "recall": 0.7490196078431373,
+          "f1-score": 0.5895061728395061,
+          "support": 255.0
+        },
+        "accuracy": 0.5938931297709924,
+        "macro avg": {
+          "precision": 0.6208651399491094,
+          "recall": 0.6220098039215687,
+          "f1-score": 0.5938467420088769,
+          "support": 655.0
+        },
+        "weighted avg": {
+          "precision": 0.6507196550317581,
+          "recall": 0.5938931297709924,
+          "f1-score": 0.594807631366982,
+          "support": 655.0
+        }
+      },
+      "flag_fraction": 0.4,
+      "pr_auc_class_0": 0.7495711713652571,
+      "brier_score_class_0": 0.21326372100399443
+    }
+  },
+  "test": {
+    "random_forest": {
+      "n": 656,
+      "average_precision_class_0": 0.7398566383209829,
+      "roc_auc_class_0": 0.6595800781250001,
+      "balanced_accuracy": 0.5862499999999999,
+      "confusion_matrix_labels_0_1": [
+        [
+          169,
+          231
+        ],
+        [
+          64,
+          192
+        ]
+      ],
+      "per_class": {
+        "0": {
+          "precision": 0.7253218884120172,
+          "recall": 0.4225,
+          "f1-score": 0.5339652448657188,
+          "support": 400.0
+        },
+        "1": {
+          "precision": 0.45390070921985815,
+          "recall": 0.75,
+          "f1-score": 0.5655375552282769,
+          "support": 256.0
+        },
+        "accuracy": 0.5503048780487805,
+        "macro avg": {
+          "precision": 0.5896112988159377,
+          "recall": 0.5862499999999999,
+          "f1-score": 0.5497514000469979,
+          "support": 656.0
+        },
+        "weighted avg": {
+          "precision": 0.6194014282394673,
+          "recall": 0.5503048780487805,
+          "f1-score": 0.5462861464706196,
+          "support": 656.0
+        }
+      },
+      "flag_fraction": 0.3551829268292683,
+      "pr_auc_class_0": 0.7391546724977728,
+      "brier_score_class_0": 0.21477568200133862
+    }
+  }
+}
