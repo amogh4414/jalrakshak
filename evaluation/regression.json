@@ -1,0 +1,60 @@
+{
+  "limitation": "Screening prototype only. Confirm findings with appropriate laboratory testing. This tool cannot certify drinking water.",
+  "selected": "ridge",
+  "selection": "Lowest validation MAE among the two regressors",
+  "train_measured_target_n": 1678,
+  "validation": {
+    "median": {
+      "n": 559,
+      "mae": 1.2248788221199503,
+      "rmse": 1.567695108576776,
+      "r2": -3.643302088995881e-05
+    },
+    "ridge": {
+      "n": 559,
+      "mae": 1.215059710766428,
+      "rmse": 1.5534777329077842,
+      "r2": 0.01801991322556873
+    },
+    "random_forest": {
+      "n": 559,
+      "mae": 1.2378557451426493,
+      "rmse": 1.5971475845936294,
+      "r2": -0.03796501055632029
+    }
+  },
+  "test": {
+    "median": {
+      "n": 548,
+      "mae": 1.2368471274465682,
+      "rmse": 1.6153501099803929,
+      "r2": -0.0008825752768009121
+    },
+    "ridge": {
+      "n": 548,
+      "mae": 1.2359885179713754,
+      "rmse": 1.6092950549524394,
+      "r2": 0.0066068729718185
+    },
+    "random_forest": {
+      "n": 548,
+      "mae": 1.2368963525414431,
+      "rmse": 1.629403348462801,
+      "r2": -0.01837330454710684
+    }
+  },
+  "test_selected_by_predictor_availability": {
+    "all_observed": {
+      "n": 399,
+      "mae": 1.201182166153985,
+      "rmse": 1.569494585633807,
+      "r2": 0.011023523315491945
+    },
+    "at_least_one_missing": {
+      "n": 149,
+      "mae": 1.3291947889454612,
+      "rmse": 1.7113226683673357,
+      "r2": -0.008911118731396828
+    }
+  }
+}

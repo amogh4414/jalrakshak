@@ -1,0 +1,390 @@
+{
+  "limitation": "Screening prototype only. Confirm findings with appropriate laboratory testing. This tool cannot certify drinking water.",
+  "split_id": "44a7bf61ee90a80f498421e4d46af285b3b122e084063a31089fa28298a4e6ad",
+  "incumbent_hashes": {
+    "classification": "9564ec51a4b6872b09c93a0a441577587ab084555621e066882f2b8abf7a26aa",
+    "regression": "7d29cb20aebab90be50aaf76769cd9d1cd88091a7b3e6d3c4932bdb28c68e39f",
+    "cluster": "de616eefb9b1a719230330bb63b33e4c84cc20b645702d1d5dd88c2117285ff9",
+    "anomaly": "7c13d66301fd907afdfa9114bbfab3c64e20d7cd71e9b494b32480b5ce65a50f"
+  },
+  "classification": {
+    "selected": "incumbent",
+    "selected_threshold": 0.655286688822873,
+    "selection_rule": "At 40% validation cap: gain at least 1 percentage point recall, lose at most 2 points precision, and do not lower average precision.",
+    "train_label_counts": {
+      "0": 1198,
+      "1": 767
+    },
+    "external_boosting_available": {
+      "lightgbm": false,
+      "xgboost": false,
+      "catboost": false
+    },
+    "comparison": {
+      "incumbent": {
+        "0.3": {
+          "cutoff": 0.6762573017260517,
+          "review_fraction": 0.29923664122137406,
+          "average_precision": 0.7410600120048572,
+          "precision": 0.7551020408163265,
+          "recall": 0.37,
+          "f1-score": 0.4966442953020134
+        },
+        "0.4": {
+          "cutoff": 0.655286688822873,
+          "review_fraction": 0.3984732824427481,
+          "average_precision": 0.7410600120048572,
+          "precision": 0.7394636015325671,
+          "recall": 0.4825,
+          "f1-score": 0.583963691376702
+        },
+        "0.5": {
+          "cutoff": 0.6295775479966653,
+          "review_fraction": 0.49923664122137407,
+          "average_precision": 0.7410600120048572,
+          "precision": 0.7247706422018348,
+          "recall": 0.5925,
+          "f1-score": 0.6519944979367263
+        },
+        "0.6": {
+          "cutoff": 0.600976520075785,
+          "review_fraction": 0.6,
+          "average_precision": 0.7410600120048572,
+          "precision": 0.7048346055979644,
+          "recall": 0.6925,
+          "f1-score": 0.6986128625472888
+        }
+      },
+      "logistic_phase2": {
+        "0.3": {
+          "cutoff": 0.6210961692023405,
+          "review_fraction": 0.29923664122137406,
+          "average_precision": 0.6033450329544993,
+          "precision": 0.6173469387755102,
+          "recall": 0.3025,
+          "f1-score": 0.40604026845637586
+        },
+        "0.4": {
+          "cutoff": 0.6154808054500033,
+          "review_fraction": 0.4,
+          "average_precision": 0.6033450329544993,
+          "precision": 0.6221374045801527,
+          "recall": 0.4075,
+          "f1-score": 0.49244712990936557
+        },
+        "0.5": {
+          "cutoff": 0.6091880464360108,
+          "review_fraction": 0.49923664122137407,
+          "average_precision": 0.6033450329544993,
+          "precision": 0.617737003058104,
+          "recall": 0.505,
+          "f1-score": 0.5557083906464925
+        },
+        "0.6": {
+          "cutoff": 0.6030436758060912,
+          "review_fraction": 0.6,
+          "average_precision": 0.6033450329544993,
+          "precision": 0.6157760814249363,
+          "recall": 0.605,
+          "f1-score": 0.6103404791929382
+        }
+      },
+      "logistic_balanced": {
+        "0.3": {
+          "cutoff": 0.5115552331114285,
+          "review_fraction": 0.29923664122137406,
+          "average_precision": 0.6051555685804896,
+          "precision": 0.6275510204081632,
+          "recall": 0.3075,
+          "f1-score": 0.412751677852349
+        },
+        "0.4": {
+          "cutoff": 0.5059567263307647,
+          "review_fraction": 0.4,
+          "average_precision": 0.6051555685804896,
+          "precision": 0.6221374045801527,
+          "recall": 0.4075,
+          "f1-score": 0.49244712990936557
+        },
+        "0.5": {
+          "cutoff": 0.4995207742769706,
+          "review_fraction": 0.49923664122137407,
+          "average_precision": 0.6051555685804896,
+          "precision": 0.6146788990825688,
+          "recall": 0.5025,
+          "f1-score": 0.5529573590096286
+        },
+        "0.6": {
+          "cutoff": 0.493165037025198,
+          "review_fraction": 0.6,
+          "average_precision": 0.6051555685804896,
+          "precision": 0.6157760814249363,
+          "recall": 0.605,
+          "f1-score": 0.6103404791929382
+        }
+      },
+      "forest_balanced": {
+        "0.3": {
+          "cutoff": 0.6048884275446775,
+          "review_fraction": 0.29923664122137406,
+          "average_precision": 0.7391931460254821,
+          "precision": 0.7602040816326531,
+          "recall": 0.3725,
+          "f1-score": 0.5
+        },
+        "0.4": {
+          "cutoff": 0.576793056981718,
+          "review_fraction": 0.4,
+          "average_precision": 0.7391931460254821,
+          "precision": 0.7519083969465649,
+          "recall": 0.4925,
+          "f1-score": 0.595166163141994
+        },
+        "0.5": {
+          "cutoff": 0.5494663754682135,
+          "review_fraction": 0.49923664122137407,
+          "average_precision": 0.7391931460254821,
+          "precision": 0.709480122324159,
+          "recall": 0.58,
+          "f1-score": 0.6382393397524071
+        },
+        "0.6": {
+          "cutoff": 0.5244422466902148,
+          "review_fraction": 0.6,
+          "average_precision": 0.7391931460254821,
+          "precision": 0.6997455470737913,
+          "recall": 0.6875,
+          "f1-score": 0.6935687263556116
+        }
+      },
+      "forest_class0_weighted": {
+        "0.3": {
+          "cutoff": 0.7431880123767702,
+          "review_fraction": 0.29923664122137406,
+          "average_precision": 0.7474729752835212,
+          "precision": 0.7704081632653061,
+          "recall": 0.3775,
+          "f1-score": 0.5067114093959731
+        },
+        "0.4": {
+          "cutoff": 0.7204429309116805,
+          "review_fraction": 0.4,
+          "average_precision": 0.7474729752835212,
+          "precision": 0.7404580152671756,
+          "recall": 0.485,
+          "f1-score": 0.5861027190332326
+        },
+        "0.5": {
+          "cutoff": 0.6953733683184151,
+          "review_fraction": 0.49923664122137407,
+          "average_precision": 0.7474729752835212,
+          "precision": 0.709480122324159,
+          "recall": 0.58,
+          "f1-score": 0.6382393397524071
+        },
+        "0.6": {
+          "cutoff": 0.6701066917151474,
+          "review_fraction": 0.6,
+          "average_precision": 0.7474729752835212,
+          "precision": 0.6997455470737913,
+          "recall": 0.6875,
+          "f1-score": 0.6935687263556116
+        }
+      },
+      "hist_gradient_boosting": {
+        "0.3": {
+          "cutoff": 0.7548622635329008,
+          "review_fraction": 0.29923664122137406,
+          "average_precision": 0.7305055911710097,
+          "precision": 0.75,
+          "recall": 0.3675,
+          "f1-score": 0.49328859060402686
+        },
+        "0.4": {
+          "cutoff": 0.7148721032362055,
+          "review_fraction": 0.4,
+          "average_precision": 0.7305055911710097,
+          "precision": 0.7290076335877863,
+          "recall": 0.4775,
+          "f1-score": 0.5770392749244713
+        },
+        "0.5": {
+          "cutoff": 0.6690490300334685,
+          "review_fraction": 0.49923664122137407,
+          "average_precision": 0.7305055911710097,
+          "precision": 0.7247706422018348,
+          "recall": 0.5925,
+          "f1-score": 0.6519944979367263
+        },
+        "0.6": {
+          "cutoff": 0.6140858953640937,
+          "review_fraction": 0.6,
+          "average_precision": 0.7305055911710097,
+          "precision": 0.7048346055979644,
+          "recall": 0.6925,
+          "f1-score": 0.6986128625472888
+        }
+      },
+      "hist_gradient_boosting_balanced": {
+        "0.3": {
+          "cutoff": 0.685732624131423,
+          "review_fraction": 0.29923664122137406,
+          "average_precision": 0.729676534275569,
+          "precision": 0.7602040816326531,
+          "recall": 0.3725,
+          "f1-score": 0.5
+        },
+        "0.4": {
+          "cutoff": 0.6329577865521061,
+          "review_fraction": 0.4,
+          "average_precision": 0.729676534275569,
+          "precision": 0.732824427480916,
+          "recall": 0.48,
+          "f1-score": 0.5800604229607251
+        },
+        "0.5": {
+          "cutoff": 0.5724785882836918,
+          "review_fraction": 0.49923664122137407,
+          "average_precision": 0.729676534275569,
+          "precision": 0.7186544342507645,
+          "recall": 0.5875,
+          "f1-score": 0.6464924346629987
+        },
+        "0.6": {
+          "cutoff": 0.5290758623414724,
+          "review_fraction": 0.6,
+          "average_precision": 0.729676534275569,
+          "precision": 0.6997455470737913,
+          "recall": 0.6875,
+          "f1-score": 0.6935687263556116
+        }
+      }
+    }
+  },
+  "regression": {
+    "selected": "incumbent",
+    "selection_rule": "At least 2% lower validation MAE with no higher RMSE.",
+    "comparison": {
+      "incumbent": {
+        "n": 559,
+        "mae": 1.215059710766428,
+        "rmse": 1.5534777329077842,
+        "r2": 0.01801991322556873
+      },
+      "median_phase2": {
+        "n": 559,
+        "mae": 1.2248788221199503,
+        "rmse": 1.567695108576776,
+        "r2": -3.643302088995881e-05
+      },
+      "forest_phase2": {
+        "n": 559,
+        "mae": 1.2378557451426493,
+        "rmse": 1.5971475845936294,
+        "r2": -0.03796501055632051
+      },
+      "gradient_boosting": {
+        "n": 559,
+        "mae": 1.2308122105573533,
+        "rmse": 1.5829642388058194,
+        "r2": -0.019611730216100076
+      },
+      "extra_trees": {
+        "n": 559,
+        "mae": 1.2155051281416147,
+        "rmse": 1.5605322804506194,
+        "r2": 0.009081060434113497
+      }
+    }
+  },
+  "cluster": {
+    "incumbent": {
+      "counts": {
+        "0": 291,
+        "1": 364
+      },
+      "coverage": 1.0,
+      "standard_space_silhouette": 0.0742779132353934
+    },
+    "robust_kmeans": {
+      "2": {
+        "counts": {
+          "0": 355,
+          "1": 300
+        },
+        "coverage": 1.0,
+        "standard_space_silhouette": 0.06751180912541423,
+        "robust_space_silhouette": 0.09502315025001291,
+        "alternate_seed_ari": 0.8987135614023776
+      },
+      "3": {
+        "counts": {
+          "0": 129,
+          "1": 260,
+          "2": 266
+        },
+        "coverage": 1.0,
+        "standard_space_silhouette": 0.06327072901216044,
+        "robust_space_silhouette": 0.08681951225067129,
+        "alternate_seed_ari": 0.9489587780211332
+      },
+      "4": {
+        "counts": {
+          "0": 104,
+          "1": 222,
+          "2": 87,
+          "3": 242
+        },
+        "coverage": 1.0,
+        "standard_space_silhouette": 0.05894579638342282,
+        "robust_space_silhouette": 0.08569883976461518,
+        "alternate_seed_ari": 0.9172927569176542
+      }
+    },
+    "dbscan": {
+      "0.25": {
+        "eps": 1.625667311394324,
+        "counts": {
+          "-1": 306,
+          "0": 349
+        },
+        "coverage": 0.5328244274809161,
+        "standard_space_silhouette": null
+      },
+      "0.5": {
+        "eps": 1.88111156552166,
+        "counts": {
+          "-1": 142,
+          "0": 513
+        },
+        "coverage": 0.783206106870229,
+        "standard_space_silhouette": null
+      },
+      "0.75": {
+        "eps": 2.2457361987339612,
+        "counts": {
+          "-1": 40,
+          "0": 615
+        },
+        "coverage": 0.9389312977099237,
+        "standard_space_silhouette": null
+      },
+      "0.9": {
+        "eps": 2.5956887850914576,
+        "counts": {
+          "-1": 11,
+          "0": 644
+        },
+        "coverage": 0.983206106870229,
+        "standard_space_silhouette": null
+      }
+    },
+    "pca_explained_variance_ratio": [
+      0.13933495886968814,
+      0.12520930253350052
+    ],
+    "visualized_robust_k": 2,
+    "dbscan_assignment": "Nearest training core point within eps; otherwise noise.",
+    "comparison_space": "All reported standard-space silhouettes use the incumbent train-fitted geometry."
+  }
+}

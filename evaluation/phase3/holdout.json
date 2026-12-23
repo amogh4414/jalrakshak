@@ -1,0 +1,94 @@
+{
+  "limitation": "Screening prototype only. Confirm findings with appropriate laboratory testing. This tool cannot certify drinking water.",
+  "split_id": "44a7bf61ee90a80f498421e4d46af285b3b122e084063a31089fa28298a4e6ad",
+  "model_hashes_verified": {
+    "classification": "9564ec51a4b6872b09c93a0a441577587ab084555621e066882f2b8abf7a26aa",
+    "regression": "7d29cb20aebab90be50aaf76769cd9d1cd88091a7b3e6d3c4932bdb28c68e39f",
+    "cluster": "de616eefb9b1a719230330bb63b33e4c84cc20b645702d1d5dd88c2117285ff9",
+    "anomaly": "7c13d66301fd907afdfa9114bbfab3c64e20d7cd71e9b494b32480b5ce65a50f"
+  },
+  "evaluation_protocol": "Retained configurations only. Phase 2 previously reported this holdout; Phase 3 selected configurations using training and validation.",
+  "classification": {
+    "n": 656,
+    "average_precision_class_0": 0.730676365765556,
+    "roc_auc_class_0": 0.666474609375,
+    "balanced_accuracy": 0.59984375,
+    "confusion_matrix_labels_0_1": [
+      [
+        183,
+        217
+      ],
+      [
+        66,
+        190
+      ]
+    ],
+    "per_class": {
+      "0": {
+        "precision": 0.7349397590361446,
+        "recall": 0.4575,
+        "f1-score": 0.5639445300462249,
+        "support": 400.0
+      },
+      "1": {
+        "precision": 0.4668304668304668,
+        "recall": 0.7421875,
+        "f1-score": 0.5731523378582202,
+        "support": 256.0
+      },
+      "accuracy": 0.5685975609756098,
+      "macro avg": {
+        "precision": 0.6008851129333057,
+        "recall": 0.59984375,
+        "f1-score": 0.5685484339522225,
+        "support": 656.0
+      },
+      "weighted avg": {
+        "precision": 0.6303117425656362,
+        "recall": 0.5685975609756098,
+        "f1-score": 0.5675378208996865,
+        "support": 656.0
+      }
+    },
+    "flag_fraction": 0.3795731707317073
+  },
+  "regression": {
+    "n": 548,
+    "mae": 1.2359885179713754,
+    "rmse": 1.6092950549524394,
+    "r2": 0.0066068729718185
+  },
+  "cluster": {
+    "counts": {
+      "0": 295,
+      "1": 361
+    },
+    "coverage": 1.0,
+    "standard_space_silhouette": 0.07474472482961267
+  },
+  "anomaly": {
+    "n": 656,
+    "flagged": 71,
+    "classification_without_anomaly": 235,
+    "anomaly_without_classification": 57
+  },
+  "unchanged_disagreement_ids": 292,
+  "demo_cases": [
+    {
+      "row_id": "WQ-0047",
+      "Potability": 0,
+      "classification_score": 0.7093660829230681,
+      "anomaly_score": 0.4294858133982843,
+      "classification_flag": true,
+      "anomaly_flag": false
+    },
+    {
+      "row_id": "WQ-0113",
+      "Potability": 0,
+      "classification_score": 0.5324069955779513,
+      "anomaly_score": 0.4898389106772806,
+      "classification_flag": false,
+      "anomaly_flag": true
+    }
+  ]
+}

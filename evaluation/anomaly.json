@@ -1,0 +1,12 @@
+{
+  "limitation": "Screening prototype only. Confirm findings with appropriate laboratory testing. This tool cannot certify drinking water.",
+  "cutoff": 0.488370142331003,
+  "validation_nominal_flag_budget": 0.1,
+  "validation_flag_fraction": 0.10076335877862595,
+  "test_n": 656,
+  "test_flagged": 71,
+  "test_flag_fraction": 0.10823170731707317,
+  "classification_without_anomaly": 235,
+  "anomaly_without_classification": 57,
+  "evaluation_limit": "No anomaly ground truth. Flag rates describe detector behavior."
+}

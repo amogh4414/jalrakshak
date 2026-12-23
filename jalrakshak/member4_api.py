@@ -1,0 +1,262 @@
+"""Local screening API. Loads only trusted, locally generated artifacts."""
+import csv
+import io
+import json
+import logging
+import math
+from contextlib import asynccontextmanager
+
+import joblib
+import numpy as np
+import pandas as pd
+import sklearn
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.staticfiles import StaticFiles
+from starlette.concurrency import run_in_threadpool
+
+from .schema import FEATURES, LIMITATION, NULLABLE, PH_FEATURES
+from .training import ARTIFACTS, ROOT
+
+LOG = logging.getLogger(__name__)
+RESULT_FIELDS = {
+    "regression": ("target", "unit", "estimate", "observed", "residual"),
+    "classification": ("dataset_label", "score", "threshold"),
+    "anomaly": ("score", "cutoff", "flag", "deviations"),
+    "cluster": ("id", "label", "comparisons"),
+}
+
+
+def load_models(directory):
+    models = {}
+    for name in RESULT_FIELDS:
+        try:
+            meta = json.loads((directory / f"{name}.json").read_text(encoding="utf-8"))
+            features = PH_FEATURES if name == "regression" else FEATURES
+            if (meta["component"] != name or meta["version"] != "1"
+                    or meta["sklearn_version"] != sklearn.__version__ or tuple(meta["features"]) != features):
+                raise ValueError("Artifact manifest is incompatible")
+            model = joblib.load(directory / f"{name}.joblib")
+            if tuple(model.feature_names_in_) != features:
+                raise ValueError("Model feature schema is incompatible")
+            # A fixed accumulation order preserves exact single-sample/CSV score parity.
+            if "model__n_jobs" in model.get_params():
+                model.set_params(model__n_jobs=1)
+            models[name] = (model, meta)
+        except Exception:
+            LOG.warning("Could not load screening component %s", name, exc_info=True)
+    if len({meta["split_id"] for _, meta in models.values()}) > 1:
+        LOG.error("Artifacts reference different data splits; regenerate the complete bundle")
+        return {}
+    return models
+
+
+def validate(payload):
+    if not isinstance(payload, dict):
+        raise HTTPException(422, [{"field": "body", "message": "Expected a JSON object."}])
+    errors = [{"field": key, "message": "Unknown field."}
+              for key in sorted(payload.keys() - set(FEATURES) - {"sample_id"})]
+    if payload.get("sample_id") is not None and not isinstance(payload["sample_id"], str):
+        errors.append({"field": "sample_id", "message": "Expected a string or null."})
+    sample = {field: payload.get(field) for field in FEATURES}
+    missing = [field for field, value in sample.items() if value is None]
+    for field, value in sample.items():
+        if value is None:
+            if field not in NULLABLE or len(missing) > 1:
+                errors.append({"field": field, "message": "Provide this measurement. At most one supported field may be blank."})
+            continue
+        try:
+            valid = type(value) in (float, int) and math.isfinite(value) and value >= 0
+        except OverflowError:
+            valid = False
+        if not valid or (field == "ph" and value > 14):
+            message = "Enter a finite pH between 0 and 14." if field == "ph" else "Enter a finite nonnegative number."
+            errors.append({"field": field, "message": message})
+    if errors:
+        raise HTTPException(422, errors)
+    return sample, missing
+
+
+def regress(model, meta, frame, sample):
+    estimate = float(model.predict(frame)[0])
+    observed = sample["ph"]
+    return {"target": "ph", "unit": "pH", "estimate": estimate, "observed": observed,
+            "residual": observed - estimate if observed is not None else None}
+
+
+def classify(model, meta, frame, sample):
+    score = float(model.predict_proba(frame)[0, list(model.classes_).index(0)])
+    return {"dataset_label": 0 if score >= meta["threshold"] else 1,
+            "score": score, "threshold": meta["threshold"]}
+
+
+def detect(model, meta, frame, sample):
+    score = float(-model.score_samples(frame)[0])
+    flag = score >= meta["cutoff"]
+    deviations = []
+    if flag:
+        for feature, reference in meta.get("deviation_reference", {}).items():
+            observed = sample[feature]
+            iqr = reference["q3"] - reference["q1"]
+            if observed is None or iqr <= 0:
+                continue
+            offset = (observed - reference["median"]) / iqr
+            if math.isfinite(offset):
+                deviations.append({"feature": feature, "observed": observed,
+                                   "training_median": reference["median"], "training_q1": reference["q1"],
+                                   "training_q3": reference["q3"], "offset_in_iqrs": offset})
+        deviations.sort(key=lambda item: abs(item["offset_in_iqrs"]), reverse=True)
+    return {"score": score, "cutoff": meta["cutoff"], "flag": flag, "deviations": deviations[:3]}
+
+
+def profile(model, meta, frame, sample):
+    cluster = int(model.predict(frame)[0])
+    info = meta["profiles"][str(cluster)]
+    return {"id": cluster, "label": info["label"], "comparisons": [
+        {"feature": key, "observed": sample[key], "median": info["medians"][key],
+         "reference_median": meta["reference_medians"][key]} for key in info["salient_features"]
+    ]}
+
+
+PREDICTORS = {"regression": regress, "classification": classify, "anomaly": detect, "cluster": profile}
+
+
+def screen(models, sample_id, sample, missing):
+    results, flags, reasons = {}, [], []
+    outside = set()
+    for name, fields in RESULT_FIELDS.items():
+        result = dict.fromkeys(fields)
+        status, reason, version = "unavailable", "Model artifact is unavailable.", None
+        if name in models:
+            model, meta = models[name]
+            columns = meta["features"]
+            version = meta["version"]
+            for key, (lower, upper) in meta["training_ranges"].items():
+                if sample[key] is not None and not lower <= sample[key] <= upper:
+                    outside.add(key)
+            frame = pd.DataFrame([[np.nan if sample[key] is None else sample[key] for key in columns]],
+                                 columns=columns, dtype=float)
+            try:
+                result.update(PREDICTORS[name](model, meta, frame, sample))
+                status, reason = "ok", None
+            except (ValueError, OverflowError, FloatingPointError):
+                LOG.warning("Screening component %s could not process a sample", name, exc_info=True)
+                reason = "Model could not process these measurements."
+        results[name] = {**result, "status": status, "reason": reason, "artifact_version": version}
+
+    for key in missing:
+        flags.append(f"{key} is missing; models that use it apply their training median.")
+    for key in sorted(outside):
+        flags.append(f"{key} is outside the observed training range. Verify its value and units.")
+    classification_flag = results["classification"]["dataset_label"] == 0
+    anomaly_flag = results["anomaly"]["flag"] is True
+    if classification_flag:
+        reasons.append("Classifier reached its review threshold for dataset label 0.")
+    if anomaly_flag:
+        reasons.append("Detector flagged a measurement pattern unusual for the training data.")
+    if results["classification"]["status"] == results["anomaly"]["status"] == "ok" and classification_flag != anomaly_flag:
+        reasons.append("The models assess different signals: dataset-label association and statistical rarity.")
+    if models.get("regression") and not models["regression"][1]["validation_beats_median"]:
+        reasons.append("The pH model did not improve on the validation median baseline.")
+    if results["regression"]["status"] == "ok":
+        validation_r2 = models["regression"][1]["validation_r2"]
+        reasons.append(f"pH estimate evidence: validation R² {validation_r2:.3f}. Use a measurement for decisions.")
+    if results["cluster"]["status"] == "ok":
+        silhouette = models["cluster"][1]["validation_silhouette"]
+        reasons.append(f"Water profile evidence: validation silhouette {silhouette:.3f}. Profile membership is descriptive.")
+    ready = sum(result["status"] == "ok" for result in results.values())
+    if not ready:
+        raise HTTPException(503, "No screening component could return a result.")
+    if ready < len(results):
+        flags.append("Some analytical components are unavailable.")
+    if flags:
+        priority = "verify_measurements"
+        action = "Verify measurements and review available signals."
+    elif classification_flag or anomaly_flag:
+        priority = "review_for_followup"
+        action = "Review flagged signals for possible laboratory follow-up."
+    else:
+        priority = "no_model_flag"
+        action = "No model flag in this screen."
+    return {"sample_id": sample_id, "schema_version": "1", "status": "complete" if ready == len(results) else "partial",
+            **results, "summary": {"action": action, "priority": priority, "reasons": reasons,
+                                   "data_quality_flags": flags, "limitation": LIMITATION}}
+
+
+def screen_csv(models, body):
+    if not models:
+        raise HTTPException(503, "No screening component is available.")
+    try:
+        reader = csv.DictReader(io.StringIO(body.decode("utf-8-sig"), newline=""), strict=True)
+        headers = reader.fieldnames or []
+        required = set(FEATURES) - NULLABLE
+        allowed = {*FEATURES, "sample_id"}
+        if len(headers) != len(set(headers)) or set(headers) - allowed or required - set(headers):
+            raise HTTPException(422, [{"field": "csv", "message": "Use unique canonical measurement headers and optional sample_id."}])
+        rows = list(reader)
+    except (UnicodeError, csv.Error):
+        raise HTTPException(422, [{"field": "csv", "message": "Expected a valid UTF-8 CSV."}]) from None
+    if not 1 <= len(rows) <= 100:
+        raise HTTPException(422, [{"field": "csv", "message": "Supply 1–100 sample records."}])
+    results = []
+    for record, row in enumerate(rows, start=1):
+        sample_id = row.pop("sample_id", None) or None
+        fields = {}
+        for key, value in row.items():
+            if key is None or value is None:
+                fields["csv_column_count"] = "Record width differs from header"
+                continue
+            value = value.strip()
+            try:
+                fields[key] = float(value) if value else None
+            except ValueError:
+                fields[key] = value
+        try:
+            sample, missing = validate(fields)
+            result = screen(models, sample_id, sample, missing)
+            results.append({"record": record, "sample_id": sample_id, "result": result, "errors": []})
+        except HTTPException as error:
+            detail = error.detail if isinstance(error.detail, list) else [{"field": "sample", "message": error.detail}]
+            results.append({"record": record, "sample_id": sample_id, "result": None, "errors": detail})
+    return {"schema_version": "1", "rows": results, "limitation": LIMITATION}
+
+
+def create_app(artifact_dir=ARTIFACTS):
+    @asynccontextmanager
+    async def lifespan(app):
+        app.state.models = load_models(artifact_dir)
+        yield
+
+    app = FastAPI(title="JalRakshak", version="1", description=LIMITATION, lifespan=lifespan)
+
+    @app.get("/health")
+    def health(request: Request):
+        models = request.app.state.models
+        components = {name: name in models for name in RESULT_FIELDS}
+        state = "ready" if all(components.values()) else "partial" if models else "unavailable"
+        return {"status": state, "components": components, "limitation": LIMITATION}
+
+    @app.post("/api/v1/screen")
+    async def analyze(request: Request):
+        try:
+            payload = await request.json()
+        except (ValueError, UnicodeError):
+            raise HTTPException(422, [{"field": "body", "message": "Expected valid JSON."}]) from None
+        sample, missing = validate(payload)
+        return await run_in_threadpool(screen, request.app.state.models, payload.get("sample_id"), sample, missing)
+
+    @app.post("/api/v1/screen-csv")
+    async def analyze_csv(request: Request):
+        if request.headers.get("content-type", "").split(";", 1)[0].strip().lower() != "text/csv":
+            raise HTTPException(415, "Send the CSV as a raw request body with Content-Type: text/csv.")
+        content = bytearray()
+        async for chunk in request.stream():
+            content.extend(chunk)
+            if len(content) > 256 * 1024:
+                raise HTTPException(413, "Maximum CSV size is 256 KiB.")
+        return await run_in_threadpool(screen_csv, request.app.state.models, bytes(content))
+
+    app.mount("/", StaticFiles(directory=ROOT / "frontend", html=True, check_dir=False), name="frontend")
+    return app
+
+
+app = create_app()

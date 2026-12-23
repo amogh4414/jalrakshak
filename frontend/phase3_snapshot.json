@@ -1,0 +1,51 @@
+{
+  "validation": {
+    "classification": {
+      "selected": "incumbent",
+      "selected_threshold": 0.655286688822873,
+      "selection_rule": "At 40% validation cap: gain at least 1 percentage point recall, lose at most 2 points precision, and do not lower average precision.",
+      "models": [
+        { "key": "incumbent", "label": "Random Forest (incumbent)", "precision": 0.7395, "recall": 0.4825, "f1": 0.5840, "ap": 0.7411, "selected": true },
+        { "key": "logistic_phase2", "label": "Logistic Regression", "precision": 0.6221, "recall": 0.4075, "f1": 0.4924, "ap": 0.6033, "selected": false },
+        { "key": "logistic_balanced", "label": "Balanced Logistic Regression", "precision": 0.6221, "recall": 0.4075, "f1": 0.4924, "ap": 0.6052, "selected": false },
+        { "key": "forest_balanced", "label": "Balanced Random Forest", "precision": 0.7519, "recall": 0.4925, "f1": 0.5952, "ap": 0.7392, "selected": false },
+        { "key": "forest_class0_weighted", "label": "Class-0-weighted Random Forest", "precision": 0.7405, "recall": 0.4850, "f1": 0.5861, "ap": 0.7475, "selected": false },
+        { "key": "hist_gradient_boosting", "label": "Histogram Gradient Boosting", "precision": 0.7290, "recall": 0.4775, "f1": 0.5770, "ap": 0.7305, "selected": false },
+        { "key": "hist_gradient_boosting_balanced", "label": "Balanced Histogram GB", "precision": 0.7328, "recall": 0.4800, "f1": 0.5801, "ap": 0.7297, "selected": false }
+      ],
+      "review_budget": [
+        { "cap": 0.30, "cutoff": 0.6763, "precision": 0.7551, "recall": 0.3700, "f1": 0.4966, "active": false },
+        { "cap": 0.40, "cutoff": 0.6553, "precision": 0.7395, "recall": 0.4825, "f1": 0.5840, "active": true },
+        { "cap": 0.50, "cutoff": 0.6296, "precision": 0.7248, "recall": 0.5925, "f1": 0.6520, "active": false },
+        { "cap": 0.60, "cutoff": 0.6010, "precision": 0.7048, "recall": 0.6925, "f1": 0.6986, "active": false }
+      ]
+    },
+    "regression": {
+      "selected": "incumbent",
+      "selection_rule": "At least 2% lower validation MAE with no higher RMSE.",
+      "models": [
+        { "key": "median_phase2", "label": "Median baseline", "mae": 1.2249, "rmse": 1.5677, "r2": 0.0000, "selected": false },
+        { "key": "incumbent", "label": "Ridge (incumbent)", "mae": 1.2151, "rmse": 1.5535, "r2": 0.0180, "selected": true },
+        { "key": "extra_trees", "label": "Extra Trees", "mae": 1.2155, "rmse": 1.5605, "r2": 0.0091, "selected": false },
+        { "key": "gradient_boosting", "label": "Gradient Boosting", "mae": 1.2308, "rmse": 1.5830, "r2": -0.0196, "selected": false },
+        { "key": "forest_phase2", "label": "Random Forest", "mae": 1.2379, "rmse": 1.5971, "r2": -0.0380, "selected": false }
+      ]
+    },
+    "cluster": {
+      "pca_pc1_pct": 13.9,
+      "pca_pc2_pct": 12.5,
+      "standard_k2_silhouette": 0.0743,
+      "standard_k2_ari": 0.7649,
+      "robust_k2_std_silhouette": 0.0675,
+      "robust_k2_own_silhouette": 0.0950,
+      "robust_k2_ari": 0.8987
+    }
+  },
+  "demo_ids": {
+    "cls_only": "WQ-0047",
+    "ano_only": "WQ-0113",
+    "dual": "WQ-2750",
+    "missing": "WQ-0015",
+    "below": "WQ-0315"
+  }
+}

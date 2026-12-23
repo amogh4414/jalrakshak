@@ -1,0 +1,91 @@
+# Environment variables and API keys
+.env
+.env.*
+!.env.example
+*.env
+*gemini*key*
+
+# Credentials, secrets, and tokens
+*.key
+*.pem
+*.p12
+*.pfx
+*.crt
+*secret*
+*credential*
+*credentials*.json
+*token*.json
+*.netrc
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# Node dependencies and builds
+node_modules/
+dist/
+build/
+.next/
+
+# Python caches and packaging
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg-info/
+.eggs/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Temporary files, logs, and OS/IDE/agent-local configuration
+*.log
+*.tmp
+*.bak
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+.gemini/
+.claude/
+.codex/
+.agent/
+.agents/
+.cursor/
+scratch/
+
+# Unverified raw and row-level derived datasets (see data/README.md)
+data/*.csv
+data/*.xlsx
+data/*.parquet
+evaluation/screening_predictions.csv
+evaluation/heldout_disagreements.csv
+evaluation/regression_predictions.csv
+evaluation/demo_samples.csv
+frontend/evaluation_snapshot.json
+
+# Large generated or archive artifacts (bundled small artifacts/*.joblib are tracked)
+*.pkl
+*.pickle
+*.h5
+*.hdf5
+*.pt
+*.pth
+*.onnx
+*.safetensors
+*.bin
+*.zip
+*.tar
+*.tar.gz
+*.7z
+*.joblib
+!artifacts/*.joblib
+!artifacts/comparators/*.joblib

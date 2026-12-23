@@ -1,0 +1,139 @@
+{
+  "limitation": "Screening prototype only. Confirm findings with appropriate laboratory testing. This tool cannot certify drinking water.",
+  "selected_k": 2,
+  "selection": "Best validation silhouette with minimum 5% per cluster",
+  "validation": {
+    "2": {
+      "silhouette": 0.0742779132353934,
+      "counts": [
+        291,
+        364
+      ],
+      "alternate_seed_ari": 0.7648820589332229
+    },
+    "3": {
+      "silhouette": 0.07378497500433516,
+      "counts": [
+        182,
+        238,
+        235
+      ],
+      "alternate_seed_ari": 0.9140404193393387
+    },
+    "4": {
+      "silhouette": 0.07096659693740529,
+      "counts": [
+        140,
+        193,
+        166,
+        156
+      ],
+      "alternate_seed_ari": 0.6924486627415433
+    },
+    "5": {
+      "silhouette": 0.06729207463800073,
+      "counts": [
+        157,
+        139,
+        132,
+        122,
+        105
+      ],
+      "alternate_seed_ari": 0.328758815421548
+    },
+    "6": {
+      "silhouette": 0.06654902970931237,
+      "counts": [
+        107,
+        94,
+        114,
+        104,
+        99,
+        137
+      ],
+      "alternate_seed_ari": 0.4883914679314476
+    }
+  },
+  "test": {
+    "silhouette": 0.07474472482961267,
+    "counts": [
+      295,
+      361
+    ]
+  },
+  "training_profiles": {
+    "0": {
+      "label": "Higher dissolved solids profile",
+      "training_count": 893,
+      "medians": {
+        "ph": 6.596384137786547,
+        "Hardness": 191.13551196917274,
+        "Solids": 26931.243483430993,
+        "Chloramines": 6.7361180268094865,
+        "Sulfate": 314.79959828380953,
+        "Conductivity": 444.6785787552245,
+        "Organic_carbon": 14.083608352195483,
+        "Trihalomethanes": 65.30441362142098,
+        "Turbidity": 4.154685423680439
+      },
+      "observed_counts": {
+        "ph": 760,
+        "Hardness": 893,
+        "Solids": 893,
+        "Chloramines": 893,
+        "Sulfate": 699,
+        "Conductivity": 893,
+        "Organic_carbon": 893,
+        "Trihalomethanes": 855,
+        "Turbidity": 893
+      },
+      "salient_features": [
+        "Solids",
+        "Sulfate",
+        "ph"
+      ]
+    },
+    "1": {
+      "label": "Lower dissolved solids profile",
+      "training_count": 1072,
+      "medians": {
+        "ph": 7.462031884700995,
+        "Hardness": 201.62997642366042,
+        "Solids": 16717.345039003892,
+        "Chloramines": 7.364304108542703,
+        "Sulfate": 349.92322923848394,
+        "Conductivity": 406.7095226498143,
+        "Organic_carbon": 14.219417715548758,
+        "Trihalomethanes": 67.50300434801802,
+        "Turbidity": 3.8437092413228298
+      },
+      "observed_counts": {
+        "ph": 918,
+        "Hardness": 1072,
+        "Solids": 1072,
+        "Chloramines": 1072,
+        "Sulfate": 799,
+        "Conductivity": 1072,
+        "Organic_carbon": 1072,
+        "Trihalomethanes": 1011,
+        "Turbidity": 1072
+      },
+      "salient_features": [
+        "Solids",
+        "Sulfate",
+        "ph"
+      ]
+    }
+  },
+  "training_reference_medians": {
+    "ph": 7.031761612177098,
+    "Hardness": 197.4604694131885,
+    "Solids": 20784.56786015565,
+    "Chloramines": 7.108190294038022,
+    "Sulfate": 333.06765179567105,
+    "Conductivity": 424.461151952724,
+    "Organic_carbon": 14.175316537284402,
+    "Trihalomethanes": 66.6716171510681,
+    "Turbidity": 3.965993969608624
+  }
+}

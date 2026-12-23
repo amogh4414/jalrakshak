@@ -1,0 +1,114 @@
+{
+  "component": "anomaly",
+  "version": "1",
+  "features": [
+    "ph",
+    "Hardness",
+    "Solids",
+    "Chloramines",
+    "Sulfate",
+    "Conductivity",
+    "Organic_carbon",
+    "Trihalomethanes",
+    "Turbidity"
+  ],
+  "sklearn_version": "1.9.1",
+  "split_id": "44a7bf61ee90a80f498421e4d46af285b3b122e084063a31089fa28298a4e6ad",
+  "training_ranges": {
+    "ph": [
+      0.22749905020219874,
+      13.541240236567981
+    ],
+    "Hardness": [
+      47.432,
+      323.124
+    ],
+    "Solids": [
+      320.942611274359,
+      61227.19600771213
+    ],
+    "Chloramines": [
+      1.6839925807280034,
+      13.043806107761025
+    ],
+    "Sulfate": [
+      129.00000000000003,
+      481.03064230599716
+    ],
+    "Conductivity": [
+      181.483753985146,
+      708.2263644667531
+    ],
+    "Organic_carbon": [
+      4.371898608441143,
+      27.00670661116601
+    ],
+    "Trihalomethanes": [
+      8.175876384274268,
+      120.03007700530675
+    ],
+    "Turbidity": [
+      1.4922066153042484,
+      6.739
+    ]
+  },
+  "limitation": "Screening prototype only. Confirm findings with appropriate laboratory testing. This tool cannot certify drinking water.",
+  "cutoff": 0.488370142331003,
+  "score_direction": "higher_is_more_unusual",
+  "deviation_reference": {
+    "ph": {
+      "q1": 6.092415011828861,
+      "median": 7.031761612177098,
+      "q3": 8.089523530484003,
+      "n_observed": 1678
+    },
+    "Hardness": {
+      "q1": 176.8960327834092,
+      "median": 197.4604694131885,
+      "q3": 216.76215866041707,
+      "n_observed": 1965
+    },
+    "Solids": {
+      "q1": 15335.511432930905,
+      "median": 20784.56786015565,
+      "q3": 27071.118618299002,
+      "n_observed": 1965
+    },
+    "Chloramines": {
+      "q1": 6.113607757078626,
+      "median": 7.108190294038022,
+      "q3": 8.105638488191751,
+      "n_observed": 1965
+    },
+    "Sulfate": {
+      "q1": 307.5532594661808,
+      "median": 333.06765179567105,
+      "q3": 360.6542717278721,
+      "n_observed": 1498
+    },
+    "Conductivity": {
+      "q1": 366.37072364754437,
+      "median": 424.461151952724,
+      "q3": 484.8433398184718,
+      "n_observed": 1965
+    },
+    "Organic_carbon": {
+      "q1": 12.092166763172713,
+      "median": 14.175316537284402,
+      "q3": 16.402773463358926,
+      "n_observed": 1965
+    },
+    "Trihalomethanes": {
+      "q1": 55.52571216634076,
+      "median": 66.6716171510681,
+      "q3": 77.00876264783497,
+      "n_observed": 1866
+    },
+    "Turbidity": {
+      "q1": 3.4217668494012576,
+      "median": 3.965993969608624,
+      "q3": 4.5104053244440205,
+      "n_observed": 1965
+    }
+  }
+}

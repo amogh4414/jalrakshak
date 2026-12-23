@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>JalRakshak — Screening API Foundation</title>
+  <style>
+    :root { color-scheme: light; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+    body { margin: 0; background: #f2f5f8; color: #0b1f33; line-height: 1.55; }
+    header { background: #071926; color: #fff; padding: 1.25rem 1.5rem; }
+    header h1 { margin: 0; font-size: 1.25rem; letter-spacing: 0.01em; }
+    header p { margin: 0.25rem 0 0; opacity: 0.82; font-size: 0.9rem; }
+    main { max-width: 760px; margin: 1.5rem auto; padding: 0 1.25rem 2.5rem; }
+    .notice { background: #fff; border-left: 4px solid #0a7b74; padding: 0.9rem 1rem; border-radius: 4px; margin-bottom: 1.25rem; }
+    .panel { background: #fff; border: 1px solid #d5dfe8; border-radius: 6px; padding: 1.1rem 1.25rem; margin-bottom: 1rem; }
+    .panel h2 { margin: 0 0 0.5rem; font-size: 1rem; }
+    a { color: #0a7b74; }
+    code { background: #eef3f7; padding: 0.1rem 0.35rem; border-radius: 3px; font-size: 0.88em; }
+    ul { margin: 0.4rem 0 0; padding-left: 1.25rem; }
+    img { max-width: 100%; height: auto; border: 1px solid #d5dfe8; border-radius: 4px; margin-top: 0.5rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>JalRakshak — Shared API Foundation</h1>
+    <p>Water-quality screening prototype (Phase 3 verified backend contract)</p>
+  </header>
+  <main>
+    <div class="notice">
+      <strong>Screening prototype only.</strong> Confirm findings with appropriate laboratory testing.
+      This tool cannot certify drinking water.
+    </div>
+    <div class="panel">
+      <h2>Frontend Status</h2>
+      <p>
+        This minimal page keeps the FastAPI root route operational while the redesigned Instrument v2
+        dashboard and optional AI Analyst drawer are under active development and pending pull request review.
+      </p>
+    </div>
+    <div class="panel">
+      <h2>Available Endpoints</h2>
+      <ul>
+        <li><a href="/health"><code>GET /health</code></a> — Model bundle readiness and limitation text</li>
+        <li><code>POST /api/v1/screen</code> — Single-sample JSON screening request</li>
+        <li><code>POST /api/v1/screen-csv</code> — Raw UTF-8 <code>text/csv</code> batch screening (max 100 rows / 256 KiB)</li>
+        <li><a href="/docs"><code>GET /docs</code></a> — Interactive FastAPI OpenAPI explorer</li>
+      </ul>
+    </div>
+    <div class="panel">
+      <h2>Validation PCA Profile View</h2>
+      <p>Train-fitted PCA projection of the retained K-Means (k=2) validation assignments (PC1 + PC2 = 26.5% variance).</p>
+      <img src="/validation_profiles.png" alt="Validation PCA cluster profile projection">
+    </div>
+  </main>
+</body>
+</html>
