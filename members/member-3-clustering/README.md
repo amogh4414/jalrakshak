@@ -1,7 +1,8 @@
 # Member 3 — Data Audit & Clustering
 
 **Branch:** `member-3-clustering`  
-**Owned scripts:** [`jalrakshak/member3_data.py`](../../jalrakshak/member3_data.py), [`jalrakshak/member3_clustering.py`](../../jalrakshak/member3_clustering.py)  
+**Owned scripts:** [`jalrakshak/member3_data.py`](../../jalrakshak/member3_data.py), [`jalrakshak/member3_clustering.py`](../../jalrakshak/member3_clustering.py), [`jalrakshak/member3_eda.py`](../../jalrakshak/member3_eda.py)  
+**Diagnostics & tests:** [`REPORT.md`](REPORT.md), [`evaluation/member3_eda.json`](../../evaluation/member3_eda.json), [`test_member3.py`](test_member3.py)  
 **Shared dependencies:** [`jalrakshak/schema.py`](../../jalrakshak/schema.py), [`jalrakshak/training.py`](../../jalrakshak/training.py)
 
 ## Assigned Task

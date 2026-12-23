@@ -33,7 +33,8 @@ def prepare(path, source):
         clean.loc[subset.index, "split"] = label
 
     DATA.mkdir(parents=True, exist_ok=True)
-    clean.to_csv(DATA / "cleaned.csv", index=False)
+    # Match the frozen CRLF line endings so split_sha256 is identical across Windows/macOS/Linux.
+    clean.to_csv(DATA / "cleaned.csv", index=False, lineterminator="\r\n")
     write_json(REPORTS / "dataset_audit.json", {
         "limitation": LIMITATION, "download_source": source, "sha256": digest(path),
         "columns": expected, "raw_rows": len(frame), "clean_rows": len(clean),
