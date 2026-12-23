@@ -12,7 +12,10 @@ import pandas as pd
 import sklearn
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.staticfiles import StaticFiles
+from python_multipart.exceptions import MultipartParseError
 from starlette.concurrency import run_in_threadpool
+from starlette.datastructures import UploadFile
+from starlette.formparsers import MultiPartException, MultiPartParser
 
 from .analyst_api import attach_analyst, read_evaluation
 from .gemini_analyst import GeminiAnalyst
@@ -230,6 +233,8 @@ def create_app(artifact_dir=ARTIFACTS, workspace=None):
         if workspace is not None:
             await run_in_threadpool(workspace.store.initialize)
         app.state.models = load_models(artifact_dir)
+        if workspace is not None and hasattr(workspace, "seed_demo_job"):
+            await run_in_threadpool(workspace.seed_demo_job, app.state.models)
         app.state.analyst_metrics = read_evaluation()
         app.state.analyst = GeminiAnalyst()
         try:
@@ -267,15 +272,41 @@ def create_app(artifact_dir=ARTIFACTS, workspace=None):
                                     request.state.identity["id"], [(sample, result)])
         return result
 
+    @app.post("/api/v1/screen-csv/upload", openapi_extra={"requestBody": {
+        "required": True, "content": {"multipart/form-data": {"schema": {
+            "type": "object", "required": ["file"],
+            "properties": {"file": {"type": "string", "format": "binary"}},
+        }}}}},
+    )
     @app.post("/api/v1/screen-csv")
     async def analyze_csv(request: Request):
-        if request.headers.get("content-type", "").split(";", 1)[0].strip().lower() != "text/csv":
-            raise HTTPException(415, "Send the CSV as a raw request body with Content-Type: text/csv.")
+        multipart = request.url.path.rstrip("/").endswith("/upload")
+        media_type = request.headers.get("content-type", "").split(";", 1)[0].strip().lower()
+        expected = "multipart/form-data" if multipart else "text/csv"
+        if media_type != expected:
+            raise HTTPException(415, f"Expected Content-Type: {expected}.")
         content = bytearray()
+        limit = 256 * 1024 + (8192 if multipart else 0)
         async for chunk in request.stream():
+            if len(content) + len(chunk) > limit:
+                raise HTTPException(413, "Maximum CSV file size is 256 KiB.")
             content.extend(chunk)
-            if len(content) > 256 * 1024:
-                raise HTTPException(413, "Maximum CSV size is 256 KiB.")
+        if multipart:
+            async def buffered():
+                yield bytes(content)
+            try:
+                form = await MultiPartParser(request.headers, buffered(), max_files=1, max_fields=0).parse()
+            except (MultiPartException, MultipartParseError):
+                raise HTTPException(422, "Expected one multipart file part named file.") from None
+            try:
+                file = form.get("file")
+                if not isinstance(file, UploadFile):
+                    raise HTTPException(422, "Expected one multipart file part named file.")
+                content = await file.read(256 * 1024 + 1)
+                if len(content) > 256 * 1024:
+                    raise HTTPException(413, "Maximum CSV file size is 256 KiB.")
+            finally:
+                await form.close()
         result = await run_in_threadpool(screen_csv, request.app.state.models, bytes(content))
         if workspace:
             pairs = [(row["measurements"], row["result"]) for row in result["rows"] if row["result"] is not None]
