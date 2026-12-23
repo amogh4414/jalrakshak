@@ -4,6 +4,8 @@
 
 ## Native additions — implementation status
 
+The routes marked new are present in the updated local backend. They require its restart and forwarding before Android can use them. Existing routes are shared with the browser portals.
+
 | Method and path | Status in this handoff | Contract |
 |---|---|---|
 | POST `/api/v1/mobile/login` | New | JSON `{"user_id":"operator-one","password":"<password>"}`. Send `X-Jalrakshak-Request: 1`. Returns `200 {"access_token":"m1_…","token_type":"Bearer","expires_in":28800,"user":{"id":"operator-one","role":"operator","status":"active","display_name":null,"village_name":null,"location":null}}`. No session cookie. |
@@ -87,3 +89,19 @@ All paths below are under `/api/v1/admin` and require an active admin bearer.
 ## Error handling
 
 Errors use `{"detail":"message"}` or a validation array such as `{"detail":[{"field":"ph","message":"…"}]}`. Standard FastAPI path/query validation can also emit `loc`, `msg`, and `type` entries. 401: missing, expired or revoked credential. 403: insufficient role, unauthorized/missing job, or missing write header. 404: absent resource or complaint owned by another village. 409: duplicate/conflicting state or Analyst input has no saved match. 413: oversized upload. 415: wrong media type. 422: invalid fields. 429: rate limit. 503: models unavailable. Do not retry authorization failures automatically.
+
+## Response DTO details
+
+Screen response component objects all include `status` (`ok` or `unavailable`), nullable `reason` (string), and nullable `artifact_version` (string). Component-specific fields may be null if unavailable.
+
+| Component | Fields and types |
+|---|---|
+| regression | `target`, `unit` strings; `estimate`, `observed`, `residual` numbers, with observed and residual also null when pH is missing |
+| classification | `dataset_label` integer 0 or 1; `score`, `threshold` numbers |
+| anomaly | `score`, `cutoff` numbers; `flag` boolean; `deviations` array with string `feature` and numbers `observed`, `training_median`, `training_q1`, `training_q3`, `offset_in_iqrs` |
+| cluster | `id` integer, `label` string and `comparisons` array of `{feature, observed, median, reference_median}`, where the measurement values are numeric and observed may be null |
+| summary | `action`, `priority`, `limitation` strings; `reasons`, `data_quality_flags` string arrays. Priorities are `verify_measurements`, `review_for_followup`, and `no_model_flag`. |
+
+Complaint objects contain string fields `id`, `village_user_id`, `village_name`, `location_details`, `affected_area`, `description`, `submission_date` (ISO date), `status`, and `limitation`; nullable strings `observations`, `review_reason`, `reviewed_by`, `job_id`; integer Unix time fields `created`, `updated`, and nullable `reviewed_at`. `published_summary` is null or `{text,reviewed_by,reviewed_at,limitation}`. A village response always hides the raw job ID. Admin details can include a linked `job` object.
+
+Job history returns `{job_id,samples,analyst,samples_next,analyst_next}`. Sample rows contain `id,user_id,created,measurements,result`. Analyst rows contain `id,user_id,created,question,result`. Cursors are numeric IDs or null. Dates represented as numbers are Unix seconds. Keep the Job ID header unchanged when following cursors.
