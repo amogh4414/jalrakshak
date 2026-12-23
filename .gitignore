@@ -89,3 +89,9 @@ frontend/evaluation_snapshot.json
 *.joblib
 !artifacts/*.joblib
 !artifacts/comparators/*.joblib
+
+# Ephemeral Graphify internals (keep GRAPH_REPORT.md, graph.json, graph.html)
+graphify-out/.graphify_*
+graphify-out/manifest.json
+graphify-out/cost.json
+graphify-out/cache/

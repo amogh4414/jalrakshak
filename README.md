@@ -62,6 +62,20 @@ All results are cautious screening indicators on the 656-row holdout partition (
 - **Anomaly detector (Isolation Forest, 10% validation budget):** flagged `71/656` holdout rows (`57` anomaly-only, `235` classifier-only disagreements). No anomaly ground truth exists.
 - **Clustering (K-Means, `k=2`):** holdout silhouette `0.075` (`295` / `361` split). Weak separation; descriptive context only.
 
+## AI Agent Onboarding & Knowledge Graph
+
+A persistent Graphify knowledge graph of this verified Phase 3 codebase is stored in `graphify-out/`:
+
+- [`graphify-out/GRAPH_REPORT.md`](graphify-out/GRAPH_REPORT.md) — Human- and agent-readable summary (community hubs, god nodes, surprising connections, hyperedges, suggested questions).
+- [`graphify-out/graph.json`](graphify-out/graph.json) — Queryable graph data (`863` nodes, `1,333` edges, `60` communities, `6` hyperedges).
+- [`graphify-out/graph.html`](graphify-out/graph.html) — Interactive browser visualization.
+
+**Incoming AI agents should:**
+1. Read [`AGENTS.md`](AGENTS.md) and [`graphify-out/GRAPH_REPORT.md`](graphify-out/GRAPH_REPORT.md) **first** before scanning files broadly.
+2. Use targeted queries (`graphify query "<question>"`, `graphify path "<A>" "<B>"`, `graphify explain "<node>"`) to explore architecture, pipelines, contracts, and member ownership.
+3. Always verify critical facts, thresholds, schemas, and line-level behavior directly against the actual source files.
+4. Regenerate `graphify-out/` after final frontend/backend integration so the graph accurately reflects the completed application.
+
 ## Repository Layout
 
 ```text
@@ -70,8 +84,10 @@ artifacts/         Selected trusted pipelines (.joblib + .json manifests) and co
 evaluation/        Aggregate audit and metric JSON files (+ non-row-level cluster_predictions.csv)
 data/              Dataset acquisition instructions (CSV files gitignored)
 frontend/          Minimal verification shell + Phase 3 snapshots and PCA figure
+graphify-out/      Persistent Graphify knowledge graph (GRAPH_REPORT.md, graph.json, graph.html)
 handoff/           LAN startup guide
 members/           Per-member task briefs and integration contracts
+AGENTS.md          Instructions for incoming AI coding agents
 test_mvp.py        Contract, parity, validation, concurrency, and degradation tests
 ```
 
