@@ -1,0 +1,36 @@
+# Local and machine-specific configuration
+local.properties
+*.iml
+.idea/
+.gradle/
+
+# Build outputs
+build/
+app/build/
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Signing keys and secrets
+*.jks
+*.keystore
+*.p12
+*.pem
+*.key
+keystore.properties
+signing.properties
+.env
+.env.*
+*secret*
+*gemini*key*
+
+# Generated APK/AAB artifacts (kept outside git tracking unless explicitly released)
+*.apk
+*.aab
+*.ap_
+*.dex
+
+# Logs and OS files
+*.log
+.DS_Store
+Thumbs.db
